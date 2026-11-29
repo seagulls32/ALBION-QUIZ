@@ -75,7 +75,7 @@ function selectMode(together) {
   $('choose-together').setAttribute('aria-pressed', together);
   if (together && !togetherReady) {
     $('team-status').textContent = 'Connecting to Play Together…';
-    togetherReady = import('./topten-together.js')
+    togetherReady = import('./topten-together.js?v=2')
       .then(({ startTogether }) => startTogether({ questions: raw, normalize: norm, match, renderBoard }))
       .catch(() => {
         togetherReady = null;

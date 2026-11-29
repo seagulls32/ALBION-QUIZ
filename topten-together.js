@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { getDatabase, get, onValue, ref, runTransaction } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
+import { getDatabase, get, onValue, push, ref, runTransaction, serverTimestamp, set } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyCTF7TwSVH3gsOC1DDf6aOQ7PF7YF2BNAE',
@@ -9,7 +9,7 @@ const firebaseConfig = {
   databaseURL: 'https://albion-quiz-multiplayer-default-rtdb.europe-west1.firebasedatabase.app/',
   appId: '1:92166175608:web:02c73c5b62d842746ce68d',
 };
-const roomMode = 'albion-top-ten-v1';
+const roomMode = 'albion-top-ten-v2';
 const codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 function shuffledDeck(size) {
@@ -24,21 +24,61 @@ function shuffledDeck(size) {
 function closeQuestion(room, message) {
   room.phase = room.round === room.deck.length - 1 ? 'finished' : 'revealed';
   room.message = message;
-  return room;
 }
 
 function recordGuess(room, answerIndex) {
-  const found = room.found || [];
-  if (found.includes(answerIndex)) return;
-  if (answerIndex === undefined) {
+  if (room.found.includes(answerIndex)) return;
+
+  if (answerIndex === -1) {
     room.lives--;
     room.message = 'Incorrect guess. One life lost.';
-    return room.lives === 0 ? closeQuestion(room, 'No lives left.') : room;
+    if (room.lives === 0) closeQuestion(room, 'No lives left.');
+    return;
   }
-  room.found = [...found, answerIndex];
+
+  room.found.push(answerIndex);
   room.score++;
   room.message = 'Correct answer found!';
-  return room.found.length === 10 ? closeQuestion(room, 'Full ten!') : room;
+  if (room.found.length === 10) closeQuestion(room, 'Full ten!');
+}
+
+function sharedState(savedRoom) {
+  const state = {
+    host: savedRoom.host,
+    deck: savedRoom.deck,
+    phase: 'play',
+    round: 0,
+    score: 0,
+    lives: 3,
+    found: [],
+    message: ''
+  };
+  const events = [];
+  for (const [player, profile] of Object.entries(savedRoom.players || {})) {
+    for (const [round, guesses] of Object.entries(profile.results || {})) {
+      for (const [key, event] of Object.entries(guesses || {})) {
+        if (event && Number.isFinite(event.at)) events.push({ ...event, player, key, round: Number(round) });
+      }
+    }
+  }
+  events.sort((first, second) => first.at - second.at || (first.key < second.key ? -1 : 1));
+
+  for (const event of events) {
+    if (event.round !== state.round || state.phase === 'finished') continue;
+    if (event.type === 'guess' && state.phase === 'play') {
+      if (Number.isInteger(event.answer) && event.answer >= -1 && event.answer < 10) recordGuess(state, event.answer);
+      continue;
+    }
+    if (event.player !== state.host) continue;
+    if (event.type === 'reveal' && state.phase === 'play') {
+      closeQuestion(state, 'Remaining answers revealed.');
+    } else if (event.type === 'next' && state.phase === 'revealed') {
+      Object.assign(state, { phase: 'play', round: state.round + 1, lives: 3, found: [], message: '' });
+    } else if (event.type === 'end') {
+      Object.assign(state, { phase: 'finished', message: 'The host ended the game.' });
+    }
+  }
+  return state;
 }
 
 export async function startTogether({ questions, normalize, match, renderBoard }) {
@@ -96,7 +136,7 @@ export async function startTogether({ questions, normalize, match, renderBoard }
       try {
         await work();
       } catch (error) {
-        status(error.code?.toLowerCase().includes('permission_denied')
+        status(String(error.code || error.message).toLowerCase().includes('permission_denied')
           ? 'This room could not be accessed. Check the room code and try again.'
           : error.message || 'Something went wrong. Please try again.');
       } finally {
@@ -115,7 +155,7 @@ export async function startTogether({ questions, normalize, match, renderBoard }
 
   function showRoom(roomCode, initialRoom) {
     code = roomCode;
-    room = initialRoom;
+    room = sharedState(initialRoom);
     $('guess').value = '';
     $('link').hidden = true;
     updateRoomUrl(code);
@@ -127,8 +167,9 @@ export async function startTogether({ questions, normalize, match, renderBoard }
         status('This room is no longer available.');
         return;
       }
-      if (room.round !== next.round) $('guess').value = '';
-      room = next;
+      const updated = sharedState(next);
+      if (room.round !== updated.round) $('guess').value = '';
+      room = updated;
       render();
     }, () => {
       leaveRoom();
@@ -145,28 +186,24 @@ export async function startTogether({ questions, normalize, match, renderBoard }
     render();
   }
 
-  async function changeRoundState(update) {
-    const { round, phase } = room;
-    return runTransaction(roomAt(code), current => {
-      if (current?.mode !== roomMode || current.round !== round || current.phase !== phase) return;
-      return update(current);
-    }, { applyLocally: false });
+  function addEvent(type, details = {}) {
+    const events = ref(database, `rooms/${code}/players/${uid}/results/${room.round}`);
+    return set(push(events), { type, at: serverTimestamp(), ...details });
   }
 
-  function hostAction(update, confirmation) {
+  function hostAction(type, requiredPhase, confirmation) {
     return action(async () => {
       if (room?.host !== uid || room.phase === 'finished') return;
+      if (requiredPhase && room.phase !== requiredPhase) return;
       if (confirmation && !window.confirm(confirmation)) return;
-      await changeRoundState(current => {
-        if (current.host === uid) return update(current);
-      });
+      await addEvent(type);
     });
   }
 
   $('create').onclick = action(async () => {
     const newRoom = {
       mode: roomMode, host: uid, deck: shuffledDeck(questions.length),
-      phase: 'play', round: 0, score: 0, lives: 3
+      phase: 'play', players: { [uid]: { name: 'Host' } }
     };
     for (let attempt = 0; attempt < 3; attempt++) {
       const roomCode = Array.from(crypto.getRandomValues(new Uint8Array(6)), byte => codeAlphabet[byte % codeAlphabet.length]).join('');
@@ -185,6 +222,9 @@ export async function startTogether({ questions, normalize, match, renderBoard }
     if (!/^[A-Z2-9]{6}$/.test(roomCode)) throw Error('Enter the six-character Top Ten room code.');
     const existing = (await get(roomAt(roomCode))).val();
     if (existing?.mode !== roomMode) throw Error('Top Ten room not found. Check the code and try again.');
+    if (!existing.players?.[uid]) {
+      await set(ref(database, `rooms/${roomCode}/players/${uid}/name`), 'Player');
+    }
     showRoom(roomCode, existing);
   });
 
@@ -197,27 +237,18 @@ export async function startTogether({ questions, normalize, match, renderBoard }
       status('Please enter the full name.');
       return;
     }
-    const submittedRound = room.round;
-    const result = await changeRoundState(current => recordGuess(current, matches[0]));
+    const answer = matches[0] ?? -1;
     $('guess').value = '';
-    if (!result.committed) {
-      const current = result.snapshot.val();
-      const alreadyFound = current?.round === submittedRound && current.found?.includes(matches[0]);
-      status(alreadyFound ? 'Already found. No life lost.' : 'That question has closed or changed.');
+    if (room.found.includes(answer)) {
+      status('Already found. No life lost.');
+      return;
     }
+    await addEvent('guess', { answer });
   });
 
-  $('reveal').onclick = hostAction(current => {
-    if (current.phase === 'play') return closeQuestion(current, 'Remaining answers revealed.');
-  });
-  $('next').onclick = hostAction(current => {
-    if (current.phase !== 'revealed') return;
-    return { ...current, phase: 'play', round: current.round + 1, lives: 3, found: null, message: '' };
-  });
-  $('end').onclick = hostAction(
-    current => ({ ...current, phase: 'finished', message: 'The host ended the game.' }),
-    'End the game for everyone?'
-  );
+  $('reveal').onclick = hostAction('reveal', 'play');
+  $('next').onclick = hostAction('next', 'revealed');
+  $('end').onclick = hostAction('end', null, 'End the game for everyone?');
 
   $('leave').onclick = () => {
     leaveRoom();
