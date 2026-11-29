@@ -61,7 +61,7 @@ function sharedState(savedRoom) {
       }
     }
   }
-  events.sort((first, second) => first.at - second.at || (first.key < second.key ? -1 : 1));
+  events.sort((first, second) => first.at - second.at || (first.key > second.key) - (first.key < second.key));
 
   for (const event of events) {
     if (event.round !== state.round || state.phase === 'finished') continue;
@@ -89,7 +89,7 @@ export async function startTogether({ questions, normalize, match, renderBoard }
   const { uid } = auth.currentUser || (await signInAnonymously(auth)).user;
 
   const $ = id => document.getElementById('team-' + id);
-  const roomAt = code => ref(database, 'rooms/' + code);
+  const roomAt = code => ref(database, 'topTenRooms/' + code);
   const status = text => { $('status').textContent = text; };
   let code, room, stopListening;
   let busy = false;
@@ -187,7 +187,7 @@ export async function startTogether({ questions, normalize, match, renderBoard }
   }
 
   function addEvent(type, details = {}) {
-    const events = ref(database, `rooms/${code}/players/${uid}/results/${room.round}`);
+    const events = ref(database, `topTenRooms/${code}/players/${uid}/results/${room.round}`);
     return set(push(events), { type, at: serverTimestamp(), ...details });
   }
 
@@ -203,7 +203,7 @@ export async function startTogether({ questions, normalize, match, renderBoard }
   $('create').onclick = action(async () => {
     const newRoom = {
       mode: roomMode, host: uid, deck: shuffledDeck(questions.length),
-      phase: 'play', players: { [uid]: { name: 'Host' } }
+      players: { [uid]: { name: 'Host' } }
     };
     for (let attempt = 0; attempt < 3; attempt++) {
       const roomCode = Array.from(crypto.getRandomValues(new Uint8Array(6)), byte => codeAlphabet[byte % codeAlphabet.length]).join('');
@@ -223,7 +223,7 @@ export async function startTogether({ questions, normalize, match, renderBoard }
     const existing = (await get(roomAt(roomCode))).val();
     if (existing?.mode !== roomMode) throw Error('Top Ten room not found. Check the code and try again.');
     if (!existing.players?.[uid]) {
-      await set(ref(database, `rooms/${roomCode}/players/${uid}/name`), 'Player');
+      await set(ref(database, `topTenRooms/${roomCode}/players/${uid}/name`), 'Player');
     }
     showRoom(roomCode, existing);
   });

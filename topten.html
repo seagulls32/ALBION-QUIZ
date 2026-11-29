@@ -1,4 +1,50 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Albion Top Ten</title><style> *{box-sizing:border-box}body{background:linear-gradient(#0057b8,#071d49);min-height:100vh;color:white;font:16px Arial;margin:0}main{max-width:600px;margin:auto;padding:12px}h1,h2,p{text-align:center}h1{font-size:25px}h2{font-size:20px}.slot{background:#1750b7;padding:10px;margin:5px 0;border-radius:9px;display:flex;gap:12px;min-height:39px}.slot b{flex:1}.correct{background:#168a50}.revealed{background:#5b667d}button,input{font:inherit;padding:11px;border:0;border-radius:8px}button{background:#d8ff3e;color:#071d49;font-weight:bold;cursor:pointer}input{flex:1;min-width:0}.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.controls{position:sticky;bottom:0;background:#071d49;padding:8px;border-radius:10px}small{display:block;text-align:center}button:disabled{opacity:.5}</style><main><h1>ALBION TOP TEN</h1><small>Solo demo • 15 categories • supplied statistics not verified</small><p id="stats"></p><h2 id="question"></h2><div id="board"></div><div class="controls"><form id="form" class="row"><input id="guess" placeholder="Enter answer" autocomplete="off"><button id="submit">Guess</button></form><div class="row"><button id="skip">Reveal / skip</button><button id="next" hidden>Next question</button><button id="end">End game</button><button id="restart" hidden>New game</button></div><p id="message" aria-live="polite"></p></div></main><script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Albion Top Ten</title><style> *{box-sizing:border-box}body{background:linear-gradient(#0057b8,#071d49);min-height:100vh;color:white;font:16px Arial;margin:0}main{max-width:600px;margin:auto;padding:12px}h1,h2,p{text-align:center}h1{font-size:25px}h2{font-size:20px}.slot{background:#1750b7;padding:10px;margin:5px 0;border-radius:9px;display:flex;gap:12px;min-height:39px}.slot b{flex:1}.correct{background:#168a50}.revealed{background:#5b667d}button,input{font:inherit;padding:11px;border:0;border-radius:8px}button{background:#d8ff3e;color:#071d49;font-weight:bold;cursor:pointer}input{flex:1;min-width:0}.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.controls{position:sticky;bottom:0;background:#071d49;padding:8px;border-radius:10px}small{display:block;text-align:center}button:disabled{opacity:.5}[hidden]{display:none!important}.mode-picker{justify-content:center}.mode-picker button[aria-pressed="false"]{background:#dce9ff}.room-card{background:#112d62;border-radius:10px;padding:10px}.hub-link{color:white;display:inline-block;padding:8px 0}</style><main><a class="hub-link" href="hub.html">← Albion Games</a>
+<h1>ALBION TOP TEN</h1>
+<small>15 categories • supplied statistics not verified</small>
+<nav class="row mode-picker" aria-label="Game mode">
+  <button id="choose-solo" type="button" aria-pressed="true">Solo</button>
+  <button id="choose-together" type="button" aria-pressed="false">Play Together</button>
+</nav>
+<section id="solo" aria-label="Solo game"><p id="stats"></p><h2 id="question"></h2><div id="board"></div><div class="controls"><form id="form" class="row"><input id="guess" placeholder="Enter answer" autocomplete="off"><button id="submit">Guess</button></form><div class="row"><button id="skip">Reveal / skip</button><button id="next" hidden>Next question</button><button id="end">End game</button><button id="restart" hidden>New game</button></div><p id="message" aria-live="polite"></p></div></section>
+<section id="together" aria-label="Play Together" hidden>
+  <div id="team-entry" class="room-card">
+    <p>Share one board, three lives per question and a team score. Everyone can guess.</p>
+    <button id="team-create" type="button" disabled>Create room</button>
+    <form id="team-join">
+      <label for="team-code">Room code</label>
+      <div class="row">
+        <input id="team-code" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        <button id="team-join-button" type="submit" disabled>Join room</button>
+      </div>
+    </form>
+  </div>
+  <div id="team-room" hidden>
+    <div class="room-card">
+      <h2 id="team-room-title"></h2>
+      <div class="row mode-picker">
+        <button id="team-share" type="button">Share room link</button>
+        <button id="team-leave" type="button">Leave room</button>
+      </div>
+      <input id="team-link" aria-label="Room link" readonly hidden>
+    </div>
+    <p id="team-stats" aria-live="polite"></p>
+    <h2 id="team-question"></h2>
+    <div id="team-board"></div>
+    <div class="controls">
+      <form id="team-guess-form" class="row">
+        <input id="team-guess" aria-label="Answer" placeholder="Enter answer" autocomplete="off" maxlength="80">
+        <button id="team-submit" type="submit">Guess</button>
+      </form>
+      <div class="row" id="team-host-controls" hidden>
+        <button id="team-reveal" type="button">Reveal / skip</button>
+        <button id="team-next" type="button" hidden>Next question</button>
+        <button id="team-end" type="button">End game</button>
+      </div>
+      <p id="team-feedback" aria-live="polite"></p>
+    </div>
+  </div>
+  <p id="team-status" role="status"></p>
+</section></main><script>
 const raw=[
 ["Biggest player sales (supplied list)","Moises Caicedo|Carlos Baleba|Marc Cucurella|Joao Pedro|Jan Paul van Hecke|Ben White|Alexis Mac Allister|Yves Bissouma|Deniz Undav|Carl Rushworth","€116m|€75.9m|€65.3m|€63.7m|€60m|€58.5m|€42m|€29.2m|€26.7m|€25.7m"],
 ["Most expensive signings (supplied list)","Luka Vuskovic|Georginio Rutter|Joao Pedro|Yankuba Minteh|Mats Wieffer|Charalampos Kostoulas|Matt O'Riley|Brajan Gruda|Ferdi Kadioglu|Carlos Baleba","£46m|£42.5m|£30m|£30m|£30m|£29.8m|£25m|£25m|£25m|£23.2m"],
@@ -17,5 +63,28 @@ const raw=[
 ["Goalkeeper clean-sheet seasons (enter name AND season)","David Stockdale 2016/17|Casper Ankergren 2010/11|David Stockdale 2015/16|Tomasz Kuszczak 2013/14|Tomasz Kuszczak 2012/13|Michel Kuipers 2007/08|David Stockdale 2014/15|Robert Sanchez 2021/22|Robert Sanchez 2020/21|Mathew Ryan 2017/18","20|20|17|17|17|14|12|11|10|10"]];
 const $=id=>document.getElementById(id), norm=s=>s.toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/[^a-z0-9]/g,'');const extra={'Wolverhampton Wanderers':['wolves','wolverhampton'],'Manchester United':['man utd','man united'],'Manchester City':['man city'],'Tottenham Hotspur':['spurs','tottenham'],'Crystal Palace':['palace'],'Nottingham Forest':['forest'],'Alexis Mac Allister':['mac allister'],'Jan Paul van Hecke':['van hecke'],'Roberto De Zerbi':['de zerbi'],'West Ham United':['west ham'],'Newcastle United':['newcastle'],'Ireland':['republic of ireland']};function aliases(n,season){let p=n.split(' ');return [n,season?p.slice(-2).join(' '):p.at(-1),...(extra[n]||[])].map(norm)}
 function distance(a,b){const d=Array.from({length:a.length+1},(_,i)=>Array.from({length:b.length+1},(_,j)=>i===0?j:j===0?i:0));for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+Number(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
-function match(g){const season=q===raw[14];const scores=names.map(n=>Math.min(...aliases(n,season).map(a=>{if(season&&g.match(/\d+$/)?.[0]!==a.match(/\d+$/)?.[0])return Infinity;return distance(g,a)})));const best=Math.min(...scores);return best<=(g.length>=9?2:g.length>=5?1:0)?scores.flatMap((v,i)=>v===best?[i]:[]):[]}
-let deck=[],q,names,values,found,lives,score,ended,finished,count;function render(){ $('stats').textContent=`Lives: ${lives} • Score: ${score} • Round ${count}/${raw.length}`;$('question').textContent=q[0];$('board').replaceChildren(...names.map((n,i)=>{let d=document.createElement('div');d.className='slot '+(found.has(i)?'correct':ended?'revealed':'');let r=document.createElement('span'),b=document.createElement('b'),v=document.createElement('span');r.textContent=i+1;b.textContent=found.has(i)||ended?n:'—';v.textContent=found.has(i)||ended?values[i]:'';d.append(r,b,v);return d}));$('guess').disabled=$('submit').disabled=$('skip').disabled=ended;$('next').hidden=!ended||finished||!deck.length;$('restart').hidden=!finished;$('end').disabled=finished}function next(){if(!deck.length)return finish();q=raw[deck.pop()];names=q[1].split('|');values=q[2].split('|');found=new Set();lives=3;ended=false;count++;$('message').textContent='';render()}function start(){deck=raw.map((_,i)=>i);for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}score=0;count=0;finished=false;next()}function close(msg){ended=true;if(!deck.length&&!finished){finished=true;msg+=` Final score: ${score}/${count*10}`}$('message').textContent=msg;render()}function finish(){finished=true;close(`Game over. Score: ${score}/${count*10}`)}$('form').onsubmit=e=>{e.preventDefault();if(ended)return;let g=norm($('guess').value);$('guess').value='';if(!g)return;let matches=match(g);if(matches.length>1){$('message').textContent='Please enter the full name.';return}let i=matches[0];if(found.has(i)){$('message').textContent='Already found — no life lost.';return}if(i!==undefined){found.add(i);score++;$('message').textContent='Correct!';if(found.size===10)return close('Full ten!')}else{lives--;$('message').textContent='Incorrect';if(!lives)return close('No lives left.')}render()};$('skip').onclick=()=>close('Remaining answers revealed.');$('next').onclick=next;$('end').onclick=()=>{if(confirm('End this game?'))finish()};$('restart').onclick=start;start();</script></html>
+function match(g, names, question){const season=question===raw[14];const scores=names.map(n=>Math.min(...aliases(n,season).map(a=>{if(season&&g.match(/\d+$/)?.[0]!==a.match(/\d+$/)?.[0])return Infinity;return distance(g,a)})));const best=Math.min(...scores);return best<=(g.length>=9?2:g.length>=5?1:0)?scores.flatMap((v,i)=>v===best?[i]:[]):[]}
+function renderBoard(board,names,values,found,ended){board.replaceChildren(...names.map((n,i)=>{let d=document.createElement('div');d.className='slot '+(found.has(i)?'correct':ended?'revealed':'');let r=document.createElement('span'),b=document.createElement('b'),v=document.createElement('span');r.textContent=i+1;b.textContent=found.has(i)||ended?n:'—';v.textContent=found.has(i)||ended?values[i]:'';d.append(r,b,v);return d}))}
+let deck=[],q,names,values,found,lives,score,ended,finished,count;function render(){ $('stats').textContent=`Lives: ${lives} • Score: ${score} • Round ${count}/${raw.length}`;$('question').textContent=q[0];renderBoard($('board'),names,values,found,ended);$('guess').disabled=$('submit').disabled=$('skip').disabled=ended;$('next').hidden=!ended||finished||!deck.length;$('restart').hidden=!finished;$('end').disabled=finished}function next(){if(!deck.length)return finish();q=raw[deck.pop()];names=q[1].split('|');values=q[2].split('|');found=new Set();lives=3;ended=false;count++;$('message').textContent='';render()}function start(){deck=raw.map((_,i)=>i);for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}score=0;count=0;finished=false;next()}function close(msg){ended=true;if(!deck.length&&!finished){finished=true;msg+=` Final score: ${score}/${count*10}`}$('message').textContent=msg;render()}function finish(){finished=true;close(`Game over. Score: ${score}/${count*10}`)}$('form').onsubmit=e=>{e.preventDefault();if(ended)return;let g=norm($('guess').value);$('guess').value='';if(!g)return;let matches=match(g,names,q);if(matches.length>1){$('message').textContent='Please enter the full name.';return}let i=matches[0];if(found.has(i)){$('message').textContent='Already found — no life lost.';return}if(i!==undefined){found.add(i);score++;$('message').textContent='Correct!';if(found.size===10)return close('Full ten!')}else{lives--;$('message').textContent='Incorrect';if(!lives)return close('No lives left.')}render()};$('skip').onclick=()=>close('Remaining answers revealed.');$('next').onclick=next;$('end').onclick=()=>{if(confirm('End this game?'))finish()};$('restart').onclick=start;start();
+
+let togetherReady;
+function selectMode(together) {
+  $('solo').hidden = together;
+  $('together').hidden = !together;
+  $('choose-solo').setAttribute('aria-pressed', !together);
+  $('choose-together').setAttribute('aria-pressed', together);
+  if (together && !togetherReady) {
+    $('team-status').textContent = 'Connecting to Play Together…';
+    togetherReady = import('./topten-together.js?v=3')
+      .then(({ startTogether }) => startTogether({ questions: raw, normalize: norm, match, renderBoard }))
+      .catch(() => {
+        togetherReady = null;
+        $('team-create').disabled = $('team-join-button').disabled = true;
+        $('team-status').textContent = 'Could not connect. Check your connection and tap Play Together to retry.';
+      });
+  }
+}
+$('choose-solo').onclick = () => selectMode(false);
+$('choose-together').onclick = () => selectMode(true);
+if (new URL(location.href).searchParams.has('room')) selectMode(true);
+</script></html>
