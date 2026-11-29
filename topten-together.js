@@ -9,7 +9,8 @@ const firebaseConfig = {
   databaseURL: 'https://albion-quiz-multiplayer-default-rtdb.europe-west1.firebasedatabase.app/',
   appId: '1:92166175608:web:02c73c5b62d842746ce68d',
 };
-const roomMode = 'albion-top-ten-v2';
+const previousRoomMode = 'albion-top-ten-v2';
+const roomMode = 'albion-top-ten-v3';
 const codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 function shuffledDeck(size) {
@@ -44,6 +45,7 @@ function recordGuess(room, answerIndex) {
 
 function sharedState(savedRoom) {
   const state = {
+    mode: savedRoom.mode,
     host: savedRoom.host,
     deck: savedRoom.deck,
     phase: 'play',
@@ -81,7 +83,7 @@ function sharedState(savedRoom) {
   return state;
 }
 
-export async function startTogether({ questions, normalize, match, renderBoard }) {
+export async function startTogether({ questions, previousBank, normalize, match, renderBoard }) {
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const database = getDatabase(app);
@@ -91,6 +93,7 @@ export async function startTogether({ questions, normalize, match, renderBoard }
   const $ = id => document.getElementById('team-' + id);
   const roomAt = code => ref(database, 'topTenRooms/' + code);
   const status = text => { $('status').textContent = text; };
+  const banks = new Map([[previousRoomMode, previousBank], [roomMode, questions]]);
   let code, room, stopListening;
   let busy = false;
   let online = false;
@@ -109,7 +112,7 @@ export async function startTogether({ questions, normalize, match, renderBoard }
     const isHost = room.host === uid;
     const isPlaying = room.phase === 'play';
     const isFinished = room.phase === 'finished';
-    const [question, names, values] = questions[room.deck[room.round]];
+    const [question, names, values] = banks.get(room.mode)[room.deck[room.round]];
     const actionDisabled = busy || !online;
     $('room-title').textContent = 'Room ' + code + (isHost ? ' · Host' : '');
     $('stats').textContent = isFinished
@@ -162,7 +165,7 @@ export async function startTogether({ questions, normalize, match, renderBoard }
     render();
     stopListening = onValue(roomAt(code), snapshot => {
       const next = snapshot.val();
-      if (next?.mode !== roomMode) {
+      if (next?.mode !== room.mode) {
         leaveRoom();
         status('This room is no longer available.');
         return;
@@ -221,7 +224,7 @@ export async function startTogether({ questions, normalize, match, renderBoard }
     const roomCode = $('code').value.trim().toUpperCase();
     if (!/^[A-Z2-9]{6}$/.test(roomCode)) throw Error('Enter the six-character Top Ten room code.');
     const existing = (await get(roomAt(roomCode))).val();
-    if (existing?.mode !== roomMode) throw Error('Top Ten room not found. Check the code and try again.');
+    if (!banks.has(existing?.mode)) throw Error('Top Ten room not found. Check the code and try again.');
     if (!existing.players?.[uid]) {
       await set(ref(database, `topTenRooms/${roomCode}/players/${uid}/name`), 'Player');
     }
@@ -231,7 +234,7 @@ export async function startTogether({ questions, normalize, match, renderBoard }
   $('guess-form').onsubmit = action(async () => {
     const guess = normalize($('guess').value);
     if (!guess || room?.phase !== 'play') return;
-    const question = questions[room.deck[room.round]];
+    const question = banks.get(room.mode)[room.deck[room.round]];
     const matches = match(guess, question[1].split('|'), question);
     if (matches.length > 1) {
       status('Please enter the full name.');
