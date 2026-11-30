@@ -161,6 +161,7 @@ export async function startTogether({ questions, previousBank, normalize, match,
     room = sharedState(initialRoom);
     $('guess').value = '';
     $('link').hidden = true;
+    window.AlbionEffects?.clearFeedback($('feedback'));
     updateRoomUrl(code);
     render();
     stopListening = onValue(roomAt(code), snapshot => {
@@ -171,9 +172,23 @@ export async function startTogether({ questions, previousBank, normalize, match,
         return;
       }
       const updated = sharedState(next);
-      if (room.round !== updated.round) $('guess').value = '';
+      const previous = room;
       room = updated;
+      if (previous.round !== room.round) $('guess').value = '';
       render();
+
+      // Compare accepted changes so duplicate snapshots and room joins stay quiet.
+      let cue;
+      if (room.score > previous.score) {
+        cue = room.found.length === 10 ? 'finish' : 'correct';
+      } else if (room.round !== previous.round) {
+        window.AlbionEffects?.clearFeedback($('feedback'));
+      } else if (room.lives < previous.lives) {
+        cue = 'miss';
+      } else if (room.phase !== previous.phase) {
+        cue = room.phase === 'finished' ? 'finish' : 'clue';
+      }
+      if (cue) window.AlbionEffects?.feedback(cue, $('feedback'));
     }, () => {
       leaveRoom();
       status('Could not load this room. Try joining again.');

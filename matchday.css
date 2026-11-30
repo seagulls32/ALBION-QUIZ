@@ -1,0 +1,184 @@
+:root {
+  --navy: #081b37;
+  --blue: #075dbf;
+  --pale: #ebf3ff;
+  --ink: #122847;
+  --line: #cbd9eb;
+  --lime: #ddf675;
+}
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: linear-gradient(163deg, #dbe8fd, #f1f6ff 340px, #edf3fa);
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.matchday-toolbar {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.matchday-toolbar a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.matchday-toolbar a:hover { text-decoration: underline; }
+button.sound-toggle {
+  width: auto;
+  min-height: 44px;
+  margin: 0 0 0 auto;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid #768fb1;
+  border-radius: 24px;
+  color: var(--ink);
+  background: white;
+  cursor: pointer;
+  font: 700 .84rem system-ui, sans-serif;
+}
+.sound-toggle > span:last-child {
+  background: var(--pale);
+  border-radius: 14px;
+  padding: 2px 7px;
+}
+.sound-toggle[aria-pressed="true"] > span:last-child {
+  background: var(--lime);
+  color: var(--navy);
+}
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #296ed3;
+  outline-offset: 3px;
+}
+.matchday-hero {
+  color: white;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(90deg, #071a37 0%, #081c3bd9 37%, #0a224f40 100%),
+              url("./amex-stadium.webp") center 55% / cover, #0b326b;
+  border-radius: 19px;
+  padding: clamp(20px, 5vw, 32px);
+  box-shadow: 0 12px 24px #132e5526;
+}
+.matchday-hero h1 {
+  color: inherit;
+  text-align: left;
+  font-size: clamp(1.8rem, 6.8vw, 3rem);
+  line-height: 1.02;
+  letter-spacing: -.045em;
+  margin: 0;
+}
+.matchday-hero p, .matchday-hero small {
+  color: #e1edff;
+  text-align: left;
+  margin: 10px 0 0;
+}
+.score-strip, .xi .stats, .xi .who-stat {
+  background: var(--navy);
+  color: #f1f6ff;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: clamp(.8rem, 3vw, .96rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.xi .pitch {
+  border: 1px solid #173f42;
+  background: repeating-linear-gradient(0deg, #1a603d 0 52px, #246d46 52px 104px);
+  box-shadow: inset 0 0 24px #041c1a66;
+}
+.xi .found .name { color: var(--navy); background: var(--lime); }
+.xi #who-clues > * { box-shadow: 0 2px 8px #173a6d16; }
+[data-feedback="correct"], [data-feedback="finish"] { color: #15613e; }
+[data-feedback="miss"] { color: #a22b38; }
+[data-feedback="clue"] { color: #23568d; }
+.hub, .topten { background: #081b37; color: #f1f6ff; }
+.hub main, .topten main { max-width: 660px; }
+.hub main { margin: auto; padding: 12px 16px; }
+.hub .matchday-hero {
+  display: flex;
+  min-height: 225px;
+  flex-direction: column;
+  justify-content: end;
+  background-image: linear-gradient(0deg, #071a37 0%, #071a37c9 20%, #081c3b10 62%), url("./amex-stadium.webp");
+  background-position: center, center 44%;
+  background-size: cover;
+}
+.hub h2 { color: #d9e7ff; font-size: .95rem; margin: 25px 0 9px; }
+.hub .game-grid { display: grid; gap: 8px; }
+.hub .game-card {
+  border: 1px solid #50709b;
+  background: #102b50;
+  color: #f2f6ff;
+  padding: 11px 14px;
+  min-height: 66px;
+  border-radius: 13px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  text-decoration: none;
+}
+.hub .game-card:hover { border-color: #a6c7ff; background: #173a69; }
+.hub .game-card small { display: block; color: #d5e3f7; margin-top: 3px; }
+.hub .game-mark {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #84b6fa;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #f1f7ff;
+  background: #164b94;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+.hub .game-mark.xi-mark {
+  background:
+    radial-gradient(circle closest-side, #eef6ff 93%, transparent) 50% 18% / 6px 6px no-repeat,
+    radial-gradient(circle closest-side, #eef6ff 93%, transparent) 24% 48% / 6px 6px no-repeat,
+    radial-gradient(circle closest-side, #eef6ff 93%, transparent) 50% 48% / 6px 6px no-repeat,
+    radial-gradient(circle closest-side, #eef6ff 93%, transparent) 76% 48% / 6px 6px no-repeat,
+    radial-gradient(circle closest-side, #eef6ff 93%, transparent) 50% 80% / 6px 6px no-repeat,
+    #164b94;
+}
+.hub footer { text-align: center; color: #b9c9e0; font-size: .78rem; margin: 20px 0; }
+.hub footer a { color: inherit; }
+.topten .matchday-hero small { display: block; }
+.topten .score-strip { background: #143961; border: 1px solid #446895; }
+.topten .slot { background: #173961; border: 1px solid #3d5f8a; align-items: center; overflow-wrap: anywhere; }
+.topten .slot b { min-width: 0; }
+.topten .slot > span:first-child {
+  background: #0c264a;
+  border-radius: 6px;
+  padding: 2px 0;
+  width: 1.8rem;
+  text-align: center;
+  flex: none;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.topten .slot.correct { background: #204b42; border-color: #61a28b; }
+.topten .slot.correct > span:first-child { background: var(--lime); color: var(--navy); }
+.topten .slot.revealed { background: #26354d; border-color: #5e7292; }
+.topten .controls { background: #081b37; }
+.topten [data-feedback="correct"], .topten [data-feedback="finish"] { color: var(--lime); }
+.topten [data-feedback="miss"] { color: #ffafb3; }
+.topten [data-feedback="clue"] { color: #c5ddff; }
+.battle { font-size: 1rem; }
+.battle #clock { color: #fff; background: var(--navy); padding: 8px 12px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+.battle #clues { padding-inline-start: 1.35rem; }
+.battle #clues li, .battle #scores p {
+  background: var(--pale);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 7px 0;
+}
