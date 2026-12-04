@@ -26,10 +26,10 @@
     for(let i=9;i>=(rank<0?0:rank);i--){
       if(!valid())return;
       if(old.found.has(i))continue;
-      const slot=board.children[i];slot?.classList.add('tt-scan');tone(360+(9-i)*45,.075);
-      await wait(115+(9-i)*14);if(!valid())return;slot?.classList.remove('tt-scan');
+      const slot=board.children[i];slot?.classList.add('tt-scan');tone(360+(9-i)*45,.12);
+      await wait(300+(9-i)*35);if(!valid())return;slot?.classList.remove('tt-scan');
     }
-    if(rank<0){board.children[0]?.classList.add('tt-miss');tone(105,.55,'sawtooth',.09);await wait(550);}
+    if(rank<0){board.children[0]?.classList.add('tt-miss');tone(105,.55,'sawtooth',.09);await wait(850);}
     if(!valid())return;
     draw(board,next);if(rank>=0){board.children[rank]?.classList.add('tt-win');tone(740,.17);await wait(100);if(!valid())return;tone(990,.25);}
     if(!valid())return;lock(board,false);state.running=false;
