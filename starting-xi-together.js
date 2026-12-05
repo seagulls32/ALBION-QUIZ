@@ -52,7 +52,12 @@ function render() {
   const playing = Boolean(room.startedAt) && !finished;
   $('score').textContent = (finished ? 'Final team score: ' : 'Team score: ') + count + '/11';
   const isHost = room.host === uid;
-  const waitingMessage = isHost ? 'Share the invite, then start the 3-minute game.' : 'Waiting for the host to start';
+  const guestCount = Object.keys(room.joined || {}).length;
+  const joinedMessage = guestCount === 1 ? '1 player has joined.' : guestCount + ' players have joined.';
+  const joinNotice = isHost && guestCount ? joinedMessage : '';
+  if ($('joined').textContent !== joinNotice) $('joined').textContent = joinNotice;
+  const hostMessage = guestCount ? 'Start the 3-minute game when you’re ready.' : 'Share the invite, then start the 3-minute game.';
+  const waitingMessage = isHost ? hostMessage : 'Waiting for the host to start';
   $('clock').textContent = room.startedAt ? Math.ceil(time / 1000) + ' seconds left' : waitingMessage;
   $('clock').hidden = finished;
   $('guess-form').hidden = !playing;
@@ -150,6 +155,9 @@ $('join-form').onsubmit = action(async () => {
   if (!roomCodePattern.test(roomCode)) throw Error('Enter the ten-character room code from the invite.');
   const existing = (await get(roomRef(roomCode))).val();
   if (!existing || !matches[existing.match]) throw Error('Room not found. Check the code or ask for a fresh invite.');
+  if (existing.host !== uid && !existing.joined?.[uid]) {
+    await set(roomRef(roomCode, '/joined/' + uid), true);
+  }
   watchRoom(roomCode, existing);
 });
 
@@ -184,6 +192,7 @@ $('guess-form').onsubmit = action(async () => {
 
 function shareLink() {
   const link = new URL(location.pathname, location.href);
+  link.searchParams.set('v', '3');
   link.searchParams.set('room', code);
   return link.href;
 }

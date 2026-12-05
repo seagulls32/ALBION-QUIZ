@@ -16,6 +16,8 @@
     button:disabled { opacity: .5; cursor: default; }
     #start { font-weight: 700; }
     #feedback:empty { display: none; }
+    #joined { color: #114b31; font-weight: 700; }
+    #joined:empty { display: none; }
     #pitch { background: #17643f; color: white; border-radius: 12px; padding: 12px 5px; }
     .line { display: flex; justify-content: center; gap: 4px; margin: 5px 0; }
     .position { flex: 0 1 18%; overflow-wrap: anywhere; background: #114b31; text-align: center; padding: 6px 2px; border-radius: 6px; font-size: clamp(.68rem, 2.8vw, 1rem); }
@@ -42,6 +44,7 @@
   <section id="room" hidden>
     <h2 id="room-title"></h2>
     <p id="fixture"></p>
+    <p id="joined" role="status"></p>
     <p id="clock"></p>
     <div class="room-actions">
       <button id="start" type="button" hidden>Start game</button>
@@ -61,6 +64,6 @@
     </form>
   </section>
 </main>
-<script type="module" src="starting-xi-together.js?v=2"></script>
+<script type="module" src="starting-xi-together.js?v=3"></script>
 </body>
 </html>
