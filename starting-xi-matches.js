@@ -1,0 +1,28 @@
+// Stable match order for shared rooms. Append new matches without reordering existing ones.
+export const matches = [
+  {"date": "2001-05-01", "opponent": "Chesterfield", "rows": [["Zamora"], ["Brooker", "Carpenter", "Oatway", "Rogers", "Hart"], ["Mayo", "Cullip", "Crosby", "Watson"], ["Kuipers"]]},
+  {"date": "2002-04-01", "opponent": "Bristol City", "rows": [["Gray", "Hart"], ["Brooker", "Lewis", "Carpenter"], ["Mayo", "Jones", "Morgan", "Cullip", "Watson"], ["Kuipers"]]},
+  {"date": "2004-05-30", "opponent": "Bristol City (play-off final)", "rows": [["Knight", "Iwelumo"], ["Jones", "Oatway", "Carpenter", "Hart"], ["Harding", "Butters", "Cullip", "Virgo"], ["Roberts"]]},
+  {"date": "2005-08-29", "opponent": "Plymouth", "rows": [["Knight", "Robinson"], ["Jarrett", "Hammond", "Carpenter", "Carole"], ["Reid", "Butters", "McShane", "Hart"], ["Henderson"]]},
+  {"date": "2005-11-20", "opponent": "Crystal Palace", "rows": [["Knight", "Robinson"], ["Frutos", "Hammond", "Oatway", "Carole"], ["Reid", "Butters", "El-Abd", "Hart"], ["Blayney"]]},
+  {"date": "2010-04-01", "opponent": "Southampton", "rows": [["Murray"], ["Carole", "Dicker", "Navarro", "Crofts", "Bennett"], ["Painter", "Elphick", "El-Abd", "Calderon"], ["Brezovan"]]},
+  {"date": "2010-08-14", "opponent": "Rochdale", "rows": [["Barnes", "Murray"], ["Smith", "Dicker", "Kishishev", "Bennett"], ["Painter", "Elphick", "Greer", "Calderon"], ["Ankergren"]]},
+  {"date": "2010-10-09", "opponent": "Bournemouth", "rows": [["Barnes", "Murray"], ["LuaLua", "Dicker", "Kishishev", "Bennett"], ["Painter", "El-Abd", "Elphick", "Calderon"], ["Ankergren"]]},
+  {"date": "2011-08-06", "opponent": "Doncaster", "rows": [["Barnes", "Mackail-Smith"], ["LuaLua", "Dicker", "Bridcutt", "Sparrow"], ["Painter", "Dunk", "Greer", "Calderon"], ["Ankergren"]]},
+  {"date": "2012-01-28", "opponent": "Newcastle (FA Cup)", "rows": [["Barnes", "Mackail-Smith", "Buckley"], ["Forster-Caskey", "Bridcutt", "Sparrow"], ["El-Abd", "Dunk", "Greer", "Calderon"], ["Brezovan"]]},
+  {"date": "2017-02-28", "opponent": "Newcastle", "rows": [["Baldock", "Murray"], ["Murphy", "Sidwell", "Stephens", "Knockaert"], ["Pocognoli", "Dunk", "Duffy", "Bruno"], ["Stockdale"]]},
+  {"date": "2017-04-17", "opponent": "Wigan", "rows": [["Murray", "Hemed"], ["March", "Kayal", "Stephens", "Knockaert"], ["Bong", "Dunk", "Hünemeier", "Bruno"], ["Stockdale"]]},
+  {"date": "2017-09-24", "opponent": "Newcastle", "rows": [["Hemed"], ["March", "Groß", "Knockaert"], ["Pröpper", "Stephens"], ["Suttner", "Dunk", "Duffy", "Bruno"], ["Ryan"]]},
+  {"date": "2017-12-13", "opponent": "Tottenham", "rows": [["Hemed"], ["Izquierdo", "Kayal", "Knockaert"], ["Stephens", "Pröpper"], ["Bong", "Dunk", "Duffy", "Schelotto"], ["Ryan"]]},
+  {"date": "2018-03-17", "opponent": "Manchester United (FA Cup)", "rows": [["Locadia", "Ulloa"], ["March", "Kayal", "Pröpper", "Groß"], ["Suttner", "Dunk", "Duffy", "Schelotto"], ["Krul"]]},
+  {"date": "2019-04-06", "opponent": "Manchester City (FA Cup)", "rows": [["Jahanbakhsh", "Murray", "Knockaert"], ["Bissouma", "Stephens", "Pröpper"], ["Bernardo", "Dunk", "Duffy", "Montoya"], ["Ryan"]]},
+  {"date": "2022-05-07", "opponent": "Manchester United", "rows": [["Welbeck"], ["Mac Allister", "Groß"], ["Trossard", "Caicedo", "Bissouma", "March"], ["Cucurella", "Dunk", "Veltman"], ["Sánchez"]]},
+  {"date": "2022-08-13", "opponent": "Newcastle", "rows": [["Welbeck"], ["Lallana", "Groß"], ["Trossard", "Caicedo", "Mac Allister", "March"], ["Webster", "Dunk", "Veltman"], ["Sánchez"]]},
+  {"date": "2023-04-23", "opponent": "Manchester United (FA Cup)", "rows": [["Welbeck"], ["Mitoma", "Enciso", "March"], ["Mac Allister", "Caicedo"], ["Estupiñán", "Dunk", "Webster", "Groß"], ["Sánchez"]]},
+  {"date": "2023-10-26", "opponent": "Ajax", "rows": [["Fati", "João Pedro"], ["Mitoma", "Gilmour", "Groß", "Adingra"], ["Veltman", "van Hecke", "Dunk", "Milner"], ["Steele"]]},
+  {"date": "2023-11-09", "opponent": "Ajax (away)", "rows": [["João Pedro"], ["Mitoma", "Fati", "Adingra"], ["Groß", "Dahoud"], ["Veltman", "Dunk", "van Hecke", "Milner"], ["Verbruggen"]]},
+  {"date": "2023-11-30", "opponent": "AEK Athens (away)", "rows": [["João Pedro"], ["Mitoma", "Ferguson", "Adingra"], ["Gilmour", "Groß"], ["Hinshelwood", "Igor Julio", "Dunk", "Veltman"], ["Verbruggen"]]},
+  {"date": "2023-12-14", "opponent": "Marseille", "rows": [["João Pedro"], ["Mitoma", "Buonanotte", "Adingra"], ["Groß", "Gilmour"], ["Igor Julio", "Dunk", "van Hecke", "Hinshelwood"], ["Steele"]]},
+  {"date": "2023-12-21", "opponent": "Crystal Palace (away)", "rows": [["João Pedro"], ["Mitoma", "Groß", "Adingra"], ["Gilmour", "Baleba"], ["Igor Julio", "Dunk", "van Hecke", "Hinshelwood"], ["Verbruggen"]]},
+  {"date": "2024-03-14", "opponent": "Roma", "rows": [["Welbeck"], ["Enciso", "Lallana", "Adingra"], ["Groß", "Gilmour"], ["Estupiñán", "Dunk", "van Hecke", "Lamptey"], ["Verbruggen"]]}
+];

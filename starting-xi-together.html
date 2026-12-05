@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Starting XI Play Together | Albion Games</title>
+  <link rel="stylesheet" href="matchday.css">
+  <style>
+    body { margin: 0; background: #edf3fa; color: #142b48; font: 17px system-ui, sans-serif; }
+    main { max-width: 640px; margin: auto; padding: 16px; }
+    form, .room-actions { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; margin: 12px 0; }
+    label { display: grid; gap: 4px; flex: 1 1 150px; }
+    button, input, select { box-sizing: border-box; font: inherit; padding: 10px; border-radius: 8px; }
+    input, select { min-width: 0; width: 100%; border: 1px solid #8495a9; }
+    button { border: 0; background: #0054a6; color: white; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    #pitch { background: #17643f; color: white; border-radius: 12px; padding: 12px 5px; }
+    .line { display: flex; justify-content: center; gap: 4px; margin: 5px 0; }
+    .position { flex: 0 1 18%; overflow-wrap: anywhere; background: #114b31; text-align: center; padding: 6px 2px; border-radius: 6px; font-size: clamp(.68rem, 2.8vw, 1rem); }
+    .found { color: #142b48; background: white; font-weight: 700; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="matchday-toolbar"><a href="hub.html">← Albion Games</a></div>
+  <header class="matchday-hero"><h1>Starting XI Play Together</h1></header>
+  <section id="entry">
+    <form id="create-form">
+      <label>Classic match <select id="match"></select></label>
+      <button id="create" disabled>Create room</button>
+    </form>
+    <form id="join-form">
+      <label>Room code <input id="code" maxlength="10" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+      <button id="join" disabled>Join room</button>
+    </form>
+  </section>
+  <section id="room" hidden>
+    <h2 id="room-title"></h2>
+    <p id="fixture"></p>
+    <div class="room-actions">
+      <button id="invite" type="button">Share invite</button>
+      <button id="copy" type="button">Copy invite link</button>
+      <button id="leave" type="button">Leave room</button>
+    </div>
+    <input id="invite-link" aria-label="Invite link" readonly hidden>
+    <p id="score"></p>
+    <p id="clock"></p>
+    <div id="pitch" aria-label="Starting line-up"></div>
+    <div class="room-actions">
+      <button id="start" type="button" hidden>Start 3-minute timer</button>
+      <button id="end" type="button" hidden>End game</button>
+    </div>
+    <form id="guess-form" hidden>
+      <label>Player surname <input id="guess" maxlength="60" autocomplete="off" autocapitalize="off"></label>
+      <button id="submit">Guess</button>
+    </form>
+  </section>
+  <p id="feedback" role="status">Connecting to multiplayer…</p>
+</main>
+<script type="module" src="starting-xi-together.js"></script>
+</body>
+</html>
