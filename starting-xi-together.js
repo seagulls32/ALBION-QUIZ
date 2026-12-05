@@ -51,12 +51,14 @@ function render() {
   const finished = Boolean(room.ended) || count === 11 || time === 0;
   const playing = Boolean(room.startedAt) && !finished;
   $('score').textContent = (finished ? 'Final team score: ' : 'Team score: ') + count + '/11';
-  $('clock').textContent = room.startedAt ? Math.ceil(time / 1000) + ' seconds left' : 'Waiting for the host to start';
+  const isHost = room.host === uid;
+  const waitingMessage = isHost ? 'Share the invite, then start the 3-minute game.' : 'Waiting for the host to start';
+  $('clock').textContent = room.startedAt ? Math.ceil(time / 1000) + ' seconds left' : waitingMessage;
   $('clock').hidden = finished;
   $('guess-form').hidden = !playing;
   $('submit').disabled = disabled;
-  $('start').hidden = room.host !== uid || Boolean(room.startedAt);
-  $('end').hidden = room.host !== uid || !playing;
+  $('start').hidden = !isHost || Boolean(room.startedAt);
+  $('end').hidden = !isHost || !playing;
   $('start').disabled = $('end').disabled = disabled;
 
   const players = matches[room.match].rows.flat();

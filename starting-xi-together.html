@@ -14,6 +14,8 @@
     input, select { min-width: 0; width: 100%; border: 1px solid #8495a9; }
     button { border: 0; background: #0054a6; color: white; cursor: pointer; }
     button:disabled { opacity: .5; cursor: default; }
+    #start { font-weight: 700; }
+    #feedback:empty { display: none; }
     #pitch { background: #17643f; color: white; border-radius: 12px; padding: 12px 5px; }
     .line { display: flex; justify-content: center; gap: 4px; margin: 5px 0; }
     .position { flex: 0 1 18%; overflow-wrap: anywhere; background: #114b31; text-align: center; padding: 6px 2px; border-radius: 6px; font-size: clamp(.68rem, 2.8vw, 1rem); }
@@ -25,7 +27,9 @@
 <main>
   <div class="matchday-toolbar"><a href="hub.html">← Albion Games</a></div>
   <header class="matchday-hero"><h1>Starting XI Play Together</h1></header>
+  <p id="feedback" role="status">Connecting to multiplayer…</p>
   <section id="entry">
+    <p>Create a room to host, or enter a mate’s code to join.</p>
     <form id="create-form">
       <label>Classic match <select id="match"></select></label>
       <button id="create" disabled>Create room</button>
@@ -38,6 +42,11 @@
   <section id="room" hidden>
     <h2 id="room-title"></h2>
     <p id="fixture"></p>
+    <p id="clock"></p>
+    <div class="room-actions">
+      <button id="start" type="button" hidden>Start game</button>
+      <button id="end" type="button" hidden>End game</button>
+    </div>
     <div class="room-actions">
       <button id="invite" type="button">Share invite</button>
       <button id="copy" type="button">Copy invite link</button>
@@ -45,19 +54,13 @@
     </div>
     <input id="invite-link" aria-label="Invite link" readonly hidden>
     <p id="score"></p>
-    <p id="clock"></p>
     <div id="pitch" aria-label="Starting line-up"></div>
-    <div class="room-actions">
-      <button id="start" type="button" hidden>Start 3-minute timer</button>
-      <button id="end" type="button" hidden>End game</button>
-    </div>
     <form id="guess-form" hidden>
       <label>Player surname <input id="guess" maxlength="60" autocomplete="off" autocapitalize="off"></label>
       <button id="submit">Guess</button>
     </form>
   </section>
-  <p id="feedback" role="status">Connecting to multiplayer…</p>
 </main>
-<script type="module" src="starting-xi-together.js"></script>
+<script type="module" src="starting-xi-together.js?v=2"></script>
 </body>
 </html>
