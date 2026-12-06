@@ -43,3 +43,21 @@ and retain each old board at its original index for existing rooms.
 Superseded all-time rows and inconsistent reported transfer-fee rankings are
 kept for existing v2 rooms and all unversioned v3 rooms. They are never selected
 by the new solo deck or the prepared version-4 shared deck.
+
+## Expansion boards 16–30
+
+- Albion’s ten outfield starters against Millwall (FA Cup, 17 March 2019) · [Line-up](https://www.skysports.com/football/millwall-vs-brighton-and-hove-albion/teams/406340)
+- Albion’s ten outfield starters against Arsenal (League Cup, 09 November 2022) · [Line-up](https://www.skysports.com/football/arsenal-vs-brighton-and-hove-albion/teams/477322)
+- Albion’s ten outfield starters against Liverpool (FA Cup, 29 January 2023) · [Line-up](https://www.lfchistory.net/games/5934)
+- Albion’s ten outfield starters against Sheffield United (FA Cup, 27 January 2024) · [Line-up](https://www.skysports.com/football/sheffield-united-vs-brighton-and-hove-albion/teams/502455)
+- Albion’s ten outfield starters against Roma (away) (Europa League, 07 March 2024) · [Line-up](https://www.uefa.com/newsfiles/uefacup/2024/2040312_LU.pdf)
+- Albion’s ten outfield starters against Crawley Town (League Cup, 27 August 2024) · [Line-up](https://www.skysports.com/football/brighton-and-hove-albion-vs-crawley-town/teams/521185)
+- Albion’s ten outfield starters against Liverpool (League Cup, 30 October 2024) · [Line-up](https://www.skysports.com/football/brighton-and-hove-albion-vs-liverpool/teams/522587)
+- Albion’s ten outfield starters against Norwich City (FA Cup, 11 January 2025) · [Line-up](https://www.skysports.com/football/norwich-city-vs-brighton-and-hove-albion/teams/523659)
+- Albion’s ten outfield starters against Chelsea (FA Cup, 08 February 2025) · [Line-up](https://www.skysports.com/football/brighton-and-hove-albion-vs-chelsea/teams/526158)
+- Albion’s ten outfield starters against Newcastle United (FA Cup, 02 March 2025) · [Line-up](https://www.skysports.com/football/newcastle-united-vs-brighton-and-hove-albion/teams/528562)
+- Albion’s first ten distinct FA Cup opponents from 2017/18 onwards · [Results or table](https://www.fchd.info/BRIGHTHA.HTM)
+- Albion’s first ten League Cup opponents after Premier League promotion in 2017 · [Results or table](https://www.fchd.info/BRIGHTHA.HTM)
+- Albion’s last ten League Cup opponents up to the end of 2024/25 · [Results or table](https://www.fchd.info/BRIGHTHA.HTM)
+- The Championship top ten in Albion’s 2016/17 promotion season · [Results or table](https://www.rsssf.org/tablese/eng2017.html)
+- The Premier League top ten in 2024/25, when Albion finished eighth · [Results or table](https://www.rsssf.org/tablese/eng2025.html)

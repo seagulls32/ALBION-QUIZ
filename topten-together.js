@@ -12,7 +12,8 @@ const firebaseConfig = {
 const previousRoomMode = 'albion-top-ten-v2';
 // The installed Firebase rules accept this room protocol. The question bank is independently versioned.
 const roomMode = 'albion-top-ten-v3';
-const bankVersion = 4;
+const bankVersion = 5;
+const sharedRounds = 5;
 const bankKey = room => room?.mode === roomMode && room.bankVersion !== undefined
   ? room.mode + ':' + room.bankVersion : room?.mode;
 const validCode = code => /^[A-HJ-NP-Z2-9]{6}$/.test(code);
@@ -103,7 +104,10 @@ export async function startTogether({ questions, legacyV3Bank, previousBank, nor
     $('status').textContent = code ? '' : text;
     $('action-status').textContent = code ? text : '';
   };
-  const banks = new Map([[previousRoomMode, previousBank], [roomMode, legacyV3Bank], [roomMode + ':' + bankVersion, questions]]);
+  const banks = new Map([
+    [previousRoomMode, previousBank], [roomMode, legacyV3Bank],
+    [roomMode + ':4', questions.slice(0, 15)], [roomMode + ':' + bankVersion, questions]
+  ]);
   // The deck stores bank positions, so legacy room banks must remain in their exact original order.
   function validRoom(candidate) {
     const bank = banks.get(bankKey(candidate));
@@ -120,7 +124,7 @@ export async function startTogether({ questions, legacyV3Bank, previousBank, nor
   const url = new URL(location.href);
   const requestedCode = url.searchParams.get('room')?.toUpperCase();
   if (requestedCode && validCode(requestedCode)) $('code').value = requestedCode;
-  $('bank-note').textContent = 'New rooms use the last-25-years question bank.';
+  $('bank-note').textContent = 'Each new game draws five boards from the 30-board question bank.';
   const connectionMessage = () => online ? '' : 'Connecting to Play Together…';
 
   function render() {
@@ -243,7 +247,7 @@ export async function startTogether({ questions, legacyV3Bank, previousBank, nor
 
   $('create').onclick = action(async () => {
     const newRoom = {
-      mode: roomMode, bankVersion, host: uid, deck: shuffledDeck(questions.length),
+      mode: roomMode, bankVersion, host: uid, deck: shuffledDeck(questions.length).slice(0, sharedRounds),
       players: { [uid]: { name: 'Host' } }
     };
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -307,7 +311,7 @@ export async function startTogether({ questions, legacyV3Bank, previousBank, nor
 
   const inviteText = () => {
     const link = new URL(location.pathname, location.href);
-    link.searchParams.set('v', '6');
+    link.searchParams.set('v', '8');
     link.searchParams.set('room', code);
     return link.href;
   };

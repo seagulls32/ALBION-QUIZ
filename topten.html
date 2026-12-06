@@ -3,7 +3,7 @@
   <button type="button" class="sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="false" hidden>Sound <span data-sound-state>Off</span></button>
 </div><header class="matchday-hero">
 <h1>Albion Top Ten</h1>
-<small>15 categories • Solo: Albion in the last 25 years</small>
+<small>30 boards · Albion in the last 25 years</small>
 </header>
 <nav class="row mode-picker" aria-label="Game mode">
   <button id="choose-solo" type="button" aria-pressed="true">Solo</button>
@@ -13,7 +13,7 @@
 <section id="together" aria-label="Play Together" hidden>
   <div id="team-entry" class="room-card">
     <p>Share one board, three lives per question and a team score. Everyone can guess.</p>
-    <p id="team-bank-note">New shared rooms still use the original question bank. Solo uses the last-25-years bank.</p>
+    <p id="team-bank-note">Each new game draws five boards from the 30-board question bank.</p>
     <button id="team-create" type="button" disabled>Create room</button>
     <form id="team-join">
       <label for="team-code">Room code</label>
@@ -69,7 +69,22 @@ const raw=[
 ["Albion’s ten opponents across the 2018/19 and 2022/23 FA Cup semi-final runs","AFC Bournemouth|West Bromwich Albion|Derby County|Millwall|Manchester City|Middlesbrough|Liverpool|Stoke City|Grimsby Town|Manchester United","2018/19 R3|2018/19 R4|2018/19 R5|2018/19 QF|2018/19 SF|2022/23 R3|2022/23 R4|2022/23 R5|2022/23 QF|2022/23 SF"],
 ["The Premier League top ten in 2022/23, when Albion first qualified for Europe","Manchester City|Arsenal|Manchester United|Newcastle United|Liverpool|Brighton & Hove Albion|Aston Villa|Tottenham Hotspur|Brentford|Fulham","89|84|75|71|67|62|61|60|59|52"],
 ["Albion’s ten permanent managers appointed from September 2006 to June 2024 (not caretakers)","Dean Wilkins|Micky Adams|Russell Slade|Gus Poyet|Óscar García|Sami Hyypiä|Chris Hughton|Graham Potter|Roberto De Zerbi|Fabian Hürzeler","2006|2008|2009|2009|2013|2014|2014|2019|2022|2024"],
-["The first ten distinct clubs Albion beat away in the Premier League (2017–2020)","West Ham United|Swansea City|Newcastle United|Huddersfield Town|Crystal Palace|Watford|Arsenal|Norwich City|Burnley|Aston Villa","3–0|1–0|1–0|2–1|2–1|3–0|2–1|1–0|2–1|2–1"]
+["The first ten distinct clubs Albion beat away in the Premier League (2017–2020)","West Ham United|Swansea City|Newcastle United|Huddersfield Town|Crystal Palace|Watford|Arsenal|Norwich City|Burnley|Aston Villa","3–0|1–0|1–0|2–1|2–1|3–0|2–1|1–0|2–1|2–1"],
+["Albion’s ten outfield starters against Millwall (FA Cup, 17 March 2019)", "Martín Montoya|Shane Duffy|Lewis Dunk|Bernardo|Davy Pröpper|Dale Stephens|Beram Kayal|Anthony Knockaert|Glenn Murray|Alireza Jahanbakhsh", "#22|#4|#5|#30|#24|#6|#7|#11|#17|#16"],
+["Albion’s ten outfield starters against Arsenal (League Cup, 09 November 2022)", "Joël Veltman|Lewis Dunk|Levi Colwill|Tariq Lamptey|Solly March|Billy Gilmour|Moisés Caicedo|Jeremy Sarmiento|Julio Enciso|Danny Welbeck", "#34|#5|#6|#2|#7|#27|#25|#19|#20|#18"],
+["Albion’s ten outfield starters against Liverpool (FA Cup, 29 January 2023)", "Tariq Lamptey|Adam Webster|Lewis Dunk|Pervis Estupiñán|Pascal Groß|Alexis Mac Allister|Solly March|Danny Welbeck|Kaoru Mitoma|Evan Ferguson", "#2|#4|#5|#30|#13|#10|#7|#18|#22|#28"],
+["Albion’s ten outfield starters against Sheffield United (FA Cup, 27 January 2024)", "Adam Webster|Jan Paul van Hecke|Igor Julio|Jack Hinshelwood|Pascal Groß|Billy Gilmour|Pervis Estupiñán|Facundo Buonanotte|Evan Ferguson|João Pedro", "#4|#29|#3|#41|#13|#11|#30|#40|#28|#9"],
+["Albion’s ten outfield starters against Roma (away) (Europa League, 07 March 2024)", "Tariq Lamptey|Igor Julio|Lewis Dunk|Julio Enciso|Billy Gilmour|Pascal Groß|Danny Welbeck|Simon Adingra|Jan Paul van Hecke|Facundo Buonanotte", "#2|#3|#5|#10|#11|#13|#18|#24|#29|#40"],
+["Albion’s ten outfield starters against Crawley Town (League Cup, 27 August 2024)", "Tariq Lamptey|Adam Webster|Igor Julio|Imari Samuels|Matt O’Riley|Carlos Baleba|Jeremy Sarmiento|Yasin Ayari|Simon Adingra|Julio Enciso", "#2|#4|#3|#47|#25|#20|#16|#26|#24|#10"],
+["Albion’s ten outfield starters against Liverpool (League Cup, 30 October 2024)", "Tariq Lamptey|Jan Paul van Hecke|Igor Julio|Ferdi Kadıoğlu|Jakub Moder|Mats Wieffer|Brajan Gruda|Julio Enciso|Simon Adingra|Evan Ferguson", "#2|#29|#3|#24|#15|#27|#8|#10|#11|#28"],
+["Albion’s ten outfield starters against Norwich City (FA Cup, 11 January 2025)", "Joël Veltman|Jan Paul van Hecke|Adam Webster|Pervis Estupiñán|Carlos Baleba|Yasin Ayari|Yankuba Minteh|Julio Enciso|Kaoru Mitoma|Georginio Rutter", "#34|#29|#4|#30|#20|#26|#17|#10|#22|#14"],
+["Albion’s ten outfield starters against Chelsea (FA Cup, 08 February 2025)", "Joël Veltman|Jan Paul van Hecke|Lewis Dunk|Tariq Lamptey|Carlos Baleba|Jack Hinshelwood|Yankuba Minteh|Georginio Rutter|Kaoru Mitoma|Danny Welbeck", "#34|#29|#5|#2|#20|#41|#17|#14|#22|#18"],
+["Albion’s ten outfield starters against Newcastle United (FA Cup, 02 March 2025)", "Tariq Lamptey|Jan Paul van Hecke|Adam Webster|Pervis Estupiñán|Carlos Baleba|Jack Hinshelwood|Yankuba Minteh|Georginio Rutter|Kaoru Mitoma|João Pedro", "#2|#29|#4|#30|#20|#41|#17|#14|#22|#9"],
+["Albion’s first ten distinct FA Cup opponents from 2017/18 onwards", "Crystal Palace|Middlesbrough|Coventry City|Manchester United|AFC Bournemouth|West Bromwich Albion|Derby County|Millwall|Manchester City|Sheffield Wednesday", "2017/18 R3|2017/18 R4|2017/18 R5|2017/18 QF|2018/19 R3|2018/19 R4|2018/19 R5|2018/19 QF|2018/19 SF|2019/20 R3"],
+["Albion’s first ten League Cup opponents after Premier League promotion in 2017", "Barnet|AFC Bournemouth|Southampton|Bristol Rovers|Aston Villa|Portsmouth|Preston North End|Manchester United|Cardiff City|Swansea City", "2017/18 R2|2017/18 R3|2018/19 R2|2019/20 R2|2019/20 R3|2020/21 R2|2020/21 R3|2020/21 R4|2021/22 R2|2021/22 R3"],
+["Albion’s last ten League Cup opponents up to the end of 2024/25", "Cardiff City|Swansea City|Leicester City|Forest Green Rovers|Arsenal|Charlton Athletic|Chelsea|Crawley Town|Wolverhampton Wanderers|Liverpool", "2021/22 R2|2021/22 R3|2021/22 R4|2022/23 R2|2022/23 R3|2022/23 R4|2023/24 R3|2024/25 R2|2024/25 R3|2024/25 R4"],
+["The Championship top ten in Albion’s 2016/17 promotion season", "Newcastle United|Brighton & Hove Albion|Reading|Sheffield Wednesday|Huddersfield Town|Fulham|Leeds United|Norwich City|Derby County|Brentford", "94|93|85|81|81|80|75|70|67|64"],
+["The Premier League top ten in 2024/25, when Albion finished eighth", "Liverpool|Arsenal|Manchester City|Chelsea|Newcastle United|Aston Villa|Nottingham Forest|Brighton & Hove Albion|AFC Bournemouth|Brentford", "84|74|71|69|66|66|65|61|56|56"]
 ];
 const legacyV3Bank=[
 ["Biggest player sales (FootballTransfers, October 2026)","Moises Caicedo|Carlos Baleba|Marc Cucurella|Joao Pedro|Jan Paul van Hecke|Ben White|Alexis Mac Allister|Yves Bissouma|Deniz Undav|Carl Rushworth","€116m|€75.9m|€65.3m|€63.7m|€60m|€58.5m|€42m|€29.2m|€26.7m|€25.7m"],
@@ -121,7 +136,11 @@ const extra = new Map(Object.entries({
   'Aston Villa':['Villa'], 'Leeds United':['Leeds'], 'Leicester City':['Leicester'],
   'Derby County':['Derby'], 'Stoke City':['Stoke'], 'Grimsby Town':['Grimsby'],
   'Swansea City':['Swansea'], 'Huddersfield Town':['Huddersfield'], 'Norwich City':['Norwich'],
-  'Micky Adams':['Mickey Adams'], 'Ireland':['Republic of Ireland'],
+  'Portsmouth':['Pompey'], 'Preston North End':['Preston'], 'Coventry City':['Coventry'],
+  'Sheffield Wednesday':['Sheff Wed','Wednesday'], 'Forest Green Rovers':['Forest Green','FGR'],
+  'Charlton Athletic':['Charlton'], 'Crawley Town':['Crawley'], 'Cardiff City':['Cardiff'],
+  'Davy Pröpper':['Proper','Proepper'], 'Ferdi Kadıoğlu':['Kadioglu'],
+  'João Pedro':['Pedro'], 'Micky Adams':['Mickey Adams'], 'Ireland':['Republic of Ireland'],
 }).map(([name, variants]) => [norm(name), variants]));
 const generic = new Set(['united', 'city', 'albion', 'town', 'county', 'wanderers']);
 function aliases(name, season) {
@@ -154,8 +173,26 @@ function match(guess, names, question) {
     ? scores.flatMap((score, index) => score === best ? [index] : []) : [];
 }
 function renderBoard(board,names,values,found,ended){board.replaceChildren(...names.map((n,i)=>{let d=document.createElement('div');d.className='slot '+(found.has(i)?'correct':ended?'revealed':'');let r=document.createElement('span'),b=document.createElement('b'),v=document.createElement('span');r.textContent=i+1;b.textContent=found.has(i)||ended?n:'—';v.textContent=found.has(i)||ended?values[i]:'';d.append(r,b,v);return d}))}
+const soloRounds=5;
+const soloDeckKey = 'albion-top-ten-solo-deck-5';
+function drawSoloBoards() {
+  let available;
+  try { available = JSON.parse(localStorage.getItem(soloDeckKey)); } catch {}
+  if (!Array.isArray(available) || available.length < soloRounds
+      || available.length % soloRounds || new Set(available).size !== available.length
+      || !available.every(index => Number.isInteger(index) && index >= 0 && index < raw.length)) {
+    available = raw.map((_, index) => index);
+    for (let index = available.length - 1; index > 0; index--) {
+      const other = Math.floor(Math.random() * (index + 1));
+      [available[index], available[other]] = [available[other], available[index]];
+    }
+  }
+  const picked = available.splice(0, soloRounds);
+  try { localStorage.setItem(soloDeckKey, JSON.stringify(available)); } catch {}
+  return picked;
+}
 const weeklyTopTen=window.AlbionChallenge?.game===2;
-let deck=[],q,names,values,found,lives,score,ended,finished,count;function render(){ $('stats').textContent=`Lives: ${lives} • Score: ${score} • Round ${count}/${weeklyTopTen?1:raw.length}`;$('question').textContent=q[0];renderBoard($('board'),names,values,found,ended);$('guess').disabled=$('submit').disabled=$('skip').disabled=ended;$('next').hidden=!ended||finished||!deck.length;$('restart').hidden=!finished;$('end').disabled=finished}function next(){if(!deck.length)return finish();q=raw[deck.pop()];names=q[1].split('|');values=q[2].split('|');found=new Set();lives=3;ended=false;count++;$('message').textContent='';window.AlbionEffects?.clearFeedback($('message'));render()}function start(){deck=weeklyTopTen?[window.AlbionChallenge.pick(raw.length)]:raw.map((_,i)=>i);for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}score=0;count=0;finished=false;next()}function close(msg){ended=true;if(!deck.length&&!finished){finished=true;msg+=` Final score: ${score}/${count*10}`}if(weeklyTopTen&&finished)window.AlbionChallenge.showScore(score,10);$('message').textContent=msg;render()}function finish(){window.AlbionEffects?.feedback('finish', $('message'));finished=true;close(`Game over. Score: ${score}/${count*10}`)}$('form').onsubmit=e=>{e.preventDefault();if(ended)return;let g=norm($('guess').value);$('guess').value='';if(!g)return;let matches=match(g,names,q);if(matches.length>1){window.AlbionEffects?.clearFeedback($('message'));$('message').textContent='Please enter the full name.';return}let i=matches[0];if(found.has(i)){window.AlbionEffects?.clearFeedback($('message'));$('message').textContent='Already found — no life lost.';return}if(i!==undefined){found.add(i);score++;$('message').textContent='Correct!';window.AlbionEffects?.feedback(found.size===10?'finish':'correct', $('message'));if(found.size===10)return close('Full ten!')}else{lives--;$('message').textContent='Incorrect';window.AlbionEffects?.feedback('miss', $('message'));if(!lives)return close('No lives left.')}render()};$('skip').onclick=()=>{window.AlbionEffects?.feedback('clue', $('message'));close('Remaining answers revealed.')};$('next').onclick=next;$('end').onclick=()=>{if(confirm('End this game?'))finish()};$('restart').onclick=start;start();
+let deck=[],q,names,values,found,lives,score,ended,finished,count;function render(){ $('stats').textContent=`Lives: ${lives} • Score: ${score} • Round ${count}/${weeklyTopTen?1:soloRounds}`;$('question').textContent=q[0];renderBoard($('board'),names,values,found,ended);$('guess').disabled=$('submit').disabled=$('skip').disabled=ended;$('next').hidden=!ended||finished||!deck.length;$('restart').hidden=!finished;$('end').disabled=finished}function next(){if(!deck.length)return finish();q=raw[deck.pop()];names=q[1].split('|');values=q[2].split('|');found=new Set();lives=3;ended=false;count++;$('message').textContent='';window.AlbionEffects?.clearFeedback($('message'));render()}function start(){deck=weeklyTopTen?[window.AlbionChallenge.pickExpanded(15,raw.length)]:drawSoloBoards();score=0;count=0;finished=false;next()}function close(msg){ended=true;if(!deck.length&&!finished){finished=true;msg+=` Final score: ${score}/${count*10}`}if(weeklyTopTen&&finished)window.AlbionChallenge.showScore(score,10);$('message').textContent=msg;render()}function finish(){window.AlbionEffects?.feedback('finish', $('message'));finished=true;close(`Game over. Score: ${score}/${count*10}`)}$('form').onsubmit=e=>{e.preventDefault();if(ended)return;let g=norm($('guess').value);$('guess').value='';if(!g)return;let matches=match(g,names,q);if(matches.length>1){window.AlbionEffects?.clearFeedback($('message'));$('message').textContent='Please enter the full name.';return}let i=matches[0];if(found.has(i)){window.AlbionEffects?.clearFeedback($('message'));$('message').textContent='Already found — no life lost.';return}if(i!==undefined){found.add(i);score++;$('message').textContent='Correct!';window.AlbionEffects?.feedback(found.size===10?'finish':'correct', $('message'));if(found.size===10)return close('Full ten!')}else{lives--;$('message').textContent='Incorrect';window.AlbionEffects?.feedback('miss', $('message'));if(!lives)return close('No lives left.')}render()};$('skip').onclick=()=>{window.AlbionEffects?.feedback('clue', $('message'));close('Remaining answers revealed.')};$('next').onclick=next;$('end').onclick=()=>{if(confirm('End this game?'))finish()};$('restart').onclick=start;start();
 
 window.AlbionQuestionReport?.add($('solo'), 'Albion Top Ten · Solo', () => q?.[0]);
 window.AlbionQuestionReport?.add($('team-room'), 'Albion Top Ten · Play Together', () => $('team-question').textContent);
@@ -167,7 +204,7 @@ function selectMode(together) {
   $('choose-together').setAttribute('aria-pressed', together);
   if (together && !togetherReady) {
     $('team-status').textContent = 'Connecting to Play Together…';
-    togetherReady = import('./topten-together.js?v=7')
+    togetherReady = import('./topten-together.js?v=8')
       .then(({ startTogether }) => startTogether({ questions: raw, legacyV3Bank, previousBank, normalize: norm, match, renderBoard }))
       .catch(() => {
         togetherReady = null;

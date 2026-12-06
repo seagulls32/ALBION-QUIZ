@@ -17,7 +17,7 @@ const hit = (question, guess) => Array.from(match(norm(guess), question[1].split
 
 test('all boards, including unmodified legacy versions, have ten complete distinct slots', () => {
   for (const bank of [raw, legacyV3Bank, previousBank]) {
-    assert.equal(bank.length, 15);
+    assert.equal(bank.length, bank === raw ? 30 : 15);
     for (const [question, rawNames, rawValues] of bank) {
       assert.ok(question);
       const names = rawNames.split('|');
