@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b38">
+  <title>Albion Bridge | Albion Games</title>
+  <link rel="stylesheet" href="matchday.css">
+  <script src="game-effects.js" defer></script>
+  <script src="higher-lower-bank.js" defer></script>
+  <script src="albion-bridge-bank.js" defer></script>
+  <script src="albion-bridge.js" defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    main { margin: auto; max-width: 650px; padding: 12px 14px 28px; }
+    .bridge-controls, .score-strip, .bridge-landmark {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .bridge-controls { margin: 16px 0 10px; }
+    label { font-weight: 750; }
+    select, button, .bridge-end { font: inherit; border-radius: 10px; min-height: 44px; }
+    select, .bridge-end, .bridge-controls button {
+      background: white; color: #12375c; border: 1px solid #7c97b8; padding: 8px 10px; font-weight: 650;
+    }
+    select { max-width: 100%; }
+    button { cursor: pointer; }
+    .bridge-end { display: inline-flex; align-items: center; text-decoration: none; }
+    #prompt { font-size: clamp(1.1rem, 4vw, 1.35rem); margin: 10px 0; }
+    #rules { margin: 8px 0 14px; line-height: 1.4; font-size: .9rem; }
+    .bridge-status { position: sticky; top: 0; z-index: 1; padding: 6px 0; background: #edf3fa; }
+    #feedback { min-height: 2.8em; font-size: .9rem; font-weight: 650; margin: 8px 0 0; }
+    .bridge { background: #102c4c; border-radius: 15px; padding: 8px; color: white; }
+    .bridge-landmark { font-weight: 750; padding: 8px 3px; }
+    .bridge-landmark.finish { color: #ffd978; }
+    #board { display: grid; gap: 6px; }
+    .bridge-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .stone {
+      width: 100%; min-height: 53px; color: #d3e2f5; background: #152840; border: 1px solid #435674;
+      line-height: 1.1; font-size: clamp(.71rem, 2.7vw, .95rem); font-weight: 700;
+      padding: 6px 3px; overflow-wrap: anywhere; scroll-margin-block: 126px 12px;
+    }
+    .stone:disabled { cursor: default; }
+    .stone:not(:disabled) { background: #125b9e; color: white; border-color: #a9cbfa; }
+    .stone[data-result="safe"] { color: white; background: #185b3e; border-color: #74bb97; }
+    .stone[data-result="lie"] { color: #ffe3e0; background: #732d36; border-color: #f3a6a4; }
+    .stone[aria-current="location"] { box-shadow: inset 0 0 0 2px #f5d370; }
+    .stone:focus-visible { outline-color: #ffe7a8; outline-offset: -3px; }
+    .stone-state { display: block; font-size: .65rem; margin-top: 4px; }
+    details { margin-top: 16px; font-size: .88rem; }
+    details a { color: #004784; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="matchday-toolbar">
+      <a href="hub.html">← Albion Games</a>
+      <button type="button" class="sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="false" hidden>Sound <span data-sound-state>Off</span></button>
+    </div>
+    <header class="matchday-hero">
+      <h1>Albion Bridge</h1>
+      <p>From the Goldstone to the Amex, one true clue at a time.</p>
+    </header>
+    <div class="bridge-controls">
+      <label for="topic">Category</label>
+      <select id="topic"></select>
+      <button id="restart" type="button">New route</button>
+    </div>
+    <h2 id="prompt"></h2>
+    <p id="rules">Start in the top row. Step to a touching stone in any direction, including diagonally. A wrong stone costs a life and leaves you where you are.</p>
+    <section aria-label="Bridge game">
+      <div class="bridge-status">
+        <div class="score-strip" id="score"></div>
+        <p id="feedback" role="status"></p>
+      </div>
+      <div class="bridge" aria-label="Eight rows of stepping stones">
+        <div class="bridge-landmark">Start · Goldstone</div>
+        <div id="board"></div>
+        <div class="bridge-landmark finish">Finish · The Amex</div>
+      </div>
+    </section>
+    <div class="bridge-controls">
+      <button type="button" id="reveal" hidden>Reveal stones</button>
+      <a class="bridge-end" href="hub.html">End game</a>
+    </div>
+    <details>
+      <summary>Clue sources</summary>
+      <ul id="sources"></ul>
+    </details>
+  </main>
+</body>
+</html>
