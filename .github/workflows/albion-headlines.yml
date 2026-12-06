@@ -1,0 +1,67 @@
+name: Refresh Albion headlines
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/albion-headlines.yml]
+
+concurrency:
+  group: albion-headlines
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Update the BBC Sport RSS snapshot
+        shell: bash
+        run: |
+          feed_url='https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml'
+          feed_branch='albion-news-feed'
+          snapshot="$RUNNER_TEMP/brighton.xml"
+          curl --fail --silent --show-error --location --proto '=https' \
+            --max-time 20 --max-filesize 1048576 "$feed_url" --output "$snapshot"
+
+          # The snapshot lives on its own branch, apart from the Pages site code.
+          if [[ -n "$(git ls-remote --heads origin "refs/heads/$feed_branch")" ]]; then
+            git fetch --no-tags --depth=1 origin "refs/heads/$feed_branch"
+            git switch --create "$feed_branch" FETCH_HEAD
+          else
+            git switch --orphan "$feed_branch"
+          fi
+
+          python3 - "$snapshot" <<'PY'
+          import sys
+          from pathlib import Path
+          from shutil import copyfile
+          from xml.etree import ElementTree as ET
+
+          incoming = Path(sys.argv[1])
+          published = Path('brighton.xml')
+
+          def feed_content(path):
+              channel = ET.parse(path).getroot().find('channel')
+              if channel is None or channel.findtext('title') != 'BBC Sport' or not channel.findall('item'):
+                  raise ValueError('Unexpected or empty BBC Sport RSS feed')
+              return [ET.tostring(child) for child in channel if child.tag != 'lastBuildDate']
+
+          latest = feed_content(incoming)
+          if not published.exists() or feed_content(published) != latest:
+              copyfile(incoming, published)
+          PY
+
+          git add brighton.xml
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Refresh Brighton headlines from BBC Sport'
+          git push origin "HEAD:refs/heads/$feed_branch"
