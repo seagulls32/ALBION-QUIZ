@@ -1,7 +1,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { getDatabase, get, onValue, ref, runTransaction, serverTimestamp, set } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
-import { matches } from './starting-xi-matches.js';
+import { matches } from './starting-xi-matches.js?v=2';
 
 const roomCodePattern = /^[A-HJ-NP-Z2-9]{10}$/;
 const codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -266,7 +266,7 @@ $('guess-form').onsubmit = action(async () => {
 
 function shareLink() {
   const link = new URL(location.pathname, location.href);
-  link.searchParams.set('v', '4');
+  link.searchParams.set('v', '5');
   link.searchParams.set('room', code);
   return link.href;
 }

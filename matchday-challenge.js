@@ -26,6 +26,13 @@
     return (cycle + Math.floor(size / 6) * index) % size;
   }
 
+  function pickExpanded(originalSize, size) {
+    const firstWeek = (Date.UTC(2026, 11, 7) - monday) / weekMs;
+    if (challenge.week < firstWeek) return pick(originalSize);
+    // Each game has its own rotation. Start with the newly added questions.
+    return (originalSize + Math.floor((challenge.week - firstWeek) / games.length)) % size;
+  }
+
   function banner() {
     const panel = document.createElement('section');
     panel.className = 'challenge-panel';
@@ -93,5 +100,5 @@
     tile.querySelector('small').textContent = 'This week · ' + games[kind(currentWeek)];
     tile.hidden = false;
   }
-  window.AlbionChallenge = { game: challenge?.game, key: challenge ? date(challenge.week) : null, pick, showScore };
+  window.AlbionChallenge = { game: challenge?.game, key: challenge ? date(challenge.week) : null, pick, pickExpanded, showScore };
 })();

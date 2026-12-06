@@ -24,5 +24,19 @@ export const matches = [
   {"date": "2023-11-30", "opponent": "AEK Athens (away)", "rows": [["João Pedro"], ["Mitoma", "Ferguson", "Adingra"], ["Gilmour", "Groß"], ["Hinshelwood", "Igor Julio", "Dunk", "Veltman"], ["Verbruggen"]]},
   {"date": "2023-12-14", "opponent": "Marseille", "rows": [["João Pedro"], ["Mitoma", "Buonanotte", "Adingra"], ["Groß", "Gilmour"], ["Igor Julio", "Dunk", "van Hecke", "Hinshelwood"], ["Steele"]]},
   {"date": "2023-12-21", "opponent": "Crystal Palace (away)", "rows": [["João Pedro"], ["Mitoma", "Groß", "Adingra"], ["Gilmour", "Baleba"], ["Igor Julio", "Dunk", "van Hecke", "Hinshelwood"], ["Verbruggen"]]},
-  {"date": "2024-03-14", "opponent": "Roma", "rows": [["Welbeck"], ["Enciso", "Lallana", "Adingra"], ["Groß", "Gilmour"], ["Estupiñán", "Dunk", "van Hecke", "Lamptey"], ["Verbruggen"]]}
+  {"date": "2024-03-14", "opponent": "Roma", "rows": [["Welbeck"], ["Enciso", "Lallana", "Adingra"], ["Groß", "Gilmour"], ["Estupiñán", "Dunk", "van Hecke", "Lamptey"], ["Verbruggen"]]},
+  {"date": "2019-01-05", "opponent": "Bournemouth (FA Cup)", "rows": [["Andone"], ["Knockaert", "Locadia"], ["Kayal", "Stephens", "Bissouma"], ["Bruno", "Balogun", "Duffy", "Bong"], ["Steele"]]},
+  {"date": "2019-01-26", "opponent": "West Bromwich Albion (FA Cup)", "rows": [["Locadia", "Andone"], ["Knockaert", "Bissouma", "Stephens", "Kayal"], ["Bruno", "Duffy", "Burn", "Montoya"], ["Button"]]},
+  {"date": "2019-02-06", "opponent": "West Bromwich Albion (replay) (FA Cup)", "rows": [["Andone"], ["Knockaert", "Gyökeres", "Jahanbakhsh"], ["Bissouma", "Kayal"], ["Bruno", "Balogun", "Burn", "Bernardo"], ["Button"]]},
+  {"date": "2019-02-16", "opponent": "Derby County (FA Cup)", "rows": [["Locadia"], ["Knockaert", "Jahanbakhsh"], ["Bissouma", "Stephens", "Kayal"], ["Bruno", "Duffy", "Burn", "Bernardo"], ["Button"]]},
+  {"date": "2019-03-17", "opponent": "Millwall (FA Cup)", "rows": [["Murray"], ["Knockaert", "Jahanbakhsh"], ["Pröpper", "Stephens", "Kayal"], ["Montoya", "Duffy", "Dunk", "Bernardo"], ["Ryan"]]},
+  {"date": "2022-11-09", "opponent": "Arsenal (League Cup)", "rows": [["Sarmiento", "Welbeck", "Enciso"], ["Lamptey", "Gilmour", "Caicedo", "March"], ["Veltman", "Dunk", "Colwill"], ["Steele"]]},
+  {"date": "2023-01-29", "opponent": "Liverpool (FA Cup)", "rows": [["Ferguson"], ["March", "Welbeck", "Mitoma"], ["Groß", "Mac Allister"], ["Lamptey", "Webster", "Dunk", "Estupiñán"], ["Steele"]]},
+  {"date": "2024-01-27", "opponent": "Sheffield United (FA Cup)", "rows": [["Ferguson", "João Pedro"], ["Buonanotte"], ["Hinshelwood", "Groß", "Gilmour", "Estupiñán"], ["Webster", "van Hecke", "Igor Julio"], ["Verbruggen"]]},
+  {"date": "2024-03-07", "opponent": "Roma (away) (Europa League)", "rows": [["Welbeck"], ["Buonanotte", "Enciso", "Adingra"], ["Gilmour", "Groß"], ["Lamptey", "van Hecke", "Dunk", "Igor Julio"], ["Steele"]]},
+  {"date": "2024-08-27", "opponent": "Crawley Town (League Cup)", "rows": [["Enciso"], ["Sarmiento", "Ayari", "Adingra"], ["O’Riley", "Baleba"], ["Lamptey", "Webster", "Igor Julio", "Samuels"], ["Verbruggen"]]},
+  {"date": "2024-10-30", "opponent": "Liverpool (League Cup)", "rows": [["Ferguson"], ["Gruda", "Enciso", "Adingra"], ["Moder", "Wieffer"], ["Lamptey", "van Hecke", "Igor Julio", "Kadıoğlu"], ["Steele"]]},
+  {"date": "2025-01-11", "opponent": "Norwich City (FA Cup)", "rows": [["Rutter"], ["Minteh", "Enciso", "Mitoma"], ["Baleba", "Ayari"], ["Veltman", "van Hecke", "Webster", "Estupiñán"], ["Steele"]]},
+  {"date": "2025-02-08", "opponent": "Chelsea (FA Cup)", "rows": [["Welbeck"], ["Minteh", "Rutter", "Mitoma"], ["Baleba", "Hinshelwood"], ["Veltman", "van Hecke", "Dunk", "Lamptey"], ["Verbruggen"]]},
+  {"date": "2025-03-02", "opponent": "Newcastle United (FA Cup)", "rows": [["João Pedro"], ["Minteh", "Rutter", "Mitoma"], ["Baleba", "Hinshelwood"], ["Lamptey", "van Hecke", "Webster", "Estupiñán"], ["Verbruggen"]]}
 ];
