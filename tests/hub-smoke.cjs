@@ -8,7 +8,7 @@ const { chromium, devices } = require('playwright');
 const base = (process.env.ALBION_BASE || 'http://127.0.0.1:8765').replace(/\/$/, '') + '/';
 const url = path => new URL(path, base).toString();
 const expected = [
-  'index.html', 'index.html#who-am-i', 'penalty.html', 'topten.html',
+  'index.html', 'index.html#who-am-i', 'penalty.html', 'higher-lower.html', 'topten.html',
   'starting-xi-together.html?v=5', 'multiplayer.html', 'penalty-multi.html?v=4'
 ];
 
@@ -52,7 +52,7 @@ const expected = [
           assert.ok(endpoint.ok(), href + ' responds');
         }
         assert.deepEqual(errors, [], label + ': no uncaught Hub errors');
-        console.log('PASS:', label, 'Hub, seven links, stadium image, manifest, and sound preference');
+        console.log('PASS:', label, 'Hub, eight links, stadium image, manifest, and sound preference');
       } finally { await context.close(); }
     }
   } finally { await browser.close(); }
