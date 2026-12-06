@@ -9,11 +9,11 @@
   <script src="game-effects.js" defer></script>
   <script src="higher-lower-bank.js" defer></script>
   <script src="albion-bridge-bank.js" defer></script>
-  <script src="albion-bridge.js?v=2" defer></script>
+  <script src="albion-bridge.js?v=3" defer></script>
   <style>
     * { box-sizing: border-box; }
     main { margin: auto; max-width: 650px; padding: 12px 14px 28px; }
-    .bridge-controls, .score-strip {
+    .bridge-controls, .score-strip, .bridge-top {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
     }
     .bridge-controls { margin: 16px 0 10px; }
@@ -30,15 +30,14 @@
     .bridge-status { position: sticky; top: 0; z-index: 1; padding: 6px 0; background: #edf3fa; }
     #feedback { min-height: 2.8em; font-size: .9rem; font-weight: 650; margin: 8px 0 0; }
     .bridge { background: #102c4c; border-radius: 15px; padding: 8px; color: white; }
-    #row-heading { font-size: 1rem; margin: 0 0 7px; padding: 5px 3px; }
-    #directions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
-    #directions button { padding: 5px; border: 1px solid #7399bf; background: #152840; color: #e6f2ff; font-size: .85rem; font-weight: 700; }
-    #directions button[aria-pressed="true"] { color: #102c4c; background: #eaf3ff; }
-    #directions button:focus-visible { outline-color: #ffe7a8; outline-offset: -3px; }
+    .bridge-top { min-height: 44px; margin-bottom: 6px; }
+    #row-heading { font-size: 1rem; margin: 0; padding-inline: 3px; }
+    #return-to-start { padding: 5px 9px; border: 1px solid #7399bf; background: #152840; color: #e6f2ff; font-size: .8rem; font-weight: 700; }
+    #return-to-start:focus-visible { outline-color: #ffe7a8; outline-offset: -3px; }
     #board { display: grid; gap: 6px; }
     .bridge-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .stone {
-      width: 100%; min-height: 53px; color: #d3e2f5; background: #152840; border: 1px solid #435674;
+      width: 100%; min-height: 48px; color: #d3e2f5; background: #152840; border: 1px solid #435674;
       line-height: 1.1; font-size: clamp(.71rem, 2.7vw, .95rem); font-weight: 700;
       padding: 6px 3px; overflow-wrap: anywhere; scroll-margin-block: 126px 12px;
     }
@@ -69,19 +68,17 @@
       <button id="restart" type="button">New route</button>
     </div>
     <h2 id="prompt"></h2>
-    <p id="rules">Choose a true clue to step onto a stone. Use Forward, Sideways or Back to see the stones you can reach in that direction. A wrong choice costs a life and keeps you in place.</p>
+    <p id="rules">Tap a true clue to move onto that stone. Only stones you can reach show clues, including those beside, behind or diagonally next to you. A wrong choice costs one life.</p>
     <section aria-label="Bridge game">
       <div class="bridge-status">
         <div class="score-strip" id="score"></div>
         <p id="feedback" role="status"></p>
       </div>
       <div class="bridge">
-        <div id="directions" role="group" aria-label="Direction" hidden>
-          <button type="button" data-direction="1" aria-pressed="true">Forward</button>
-          <button type="button" data-direction="0" id="move-sideways" aria-pressed="false">Sideways</button>
-          <button type="button" data-direction="-1" id="move-back" aria-pressed="false">Back</button>
+        <div class="bridge-top">
+          <h3 id="row-heading"></h3>
+          <button type="button" id="return-to-start" hidden>Back to Goldstone</button>
         </div>
-        <h3 id="row-heading"></h3>
         <div id="board"></div>
       </div>
     </section>

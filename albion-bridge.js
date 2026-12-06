@@ -10,10 +10,8 @@
   const reveal = byId('reveal');
   const board = byId('board');
   const rowHeading = byId('row-heading');
-  const moveBack = byId('move-back');
-  const moveSideways = byId('move-sideways');
-  const directions = Array.from(document.querySelectorAll('[data-direction]'));
-  let grid, current, lives, moves, finished, showSolution, direction;
+  const returnToStart = byId('return-to-start');
+  let grid, current, lives, moves, finished, showSolution;
 
   function shuffle(items) {
     const order = [...items];
@@ -63,27 +61,28 @@
     }));
   }
 
-  const targetRow = () => current ? Math.min(current.row + direction, rows - 1) : 0;
-  const inReach = cell => !current || Math.abs(current.column - cell.column) <= 1;
-
-  function canStep(cell) {
-    return !finished && cell !== current && cell.row === targetRow() && inReach(cell) && (!cell.seen || cell.safe);
+  function inReach(cell) {
+    return current
+      ? cell !== current && Math.abs(current.row - cell.row) <= 1 && Math.abs(current.column - cell.column) <= 1
+      : cell.row === 0;
   }
 
-  const lines = [];
+  function canStep(cell) {
+    return !finished && inReach(cell) && (!cell.seen || cell.safe);
+  }
+
   const stones = Array.from({ length: rows }, (_, row) => {
     const line = document.createElement('div');
     line.className = 'bridge-row';
     line.setAttribute('role', 'group');
     line.setAttribute('aria-label', `Row ${row + 1}`);
-    lines.push(line);
+    board.append(line);
     return Array.from({ length: columns }, (_, column) => {
       const button = document.createElement('button');
       const label = document.createElement('span');
       const state = document.createElement('span');
       button.type = 'button';
       button.className = 'stone';
-      button.style.gridColumn = column + 1;
       state.className = 'stone-state';
       state.hidden = true;
       button.append(label, state);
@@ -95,35 +94,27 @@
 
   function render() {
     const rowNumber = current ? current.row + 1 : 0;
-    const activeRow = targetRow();
     score.textContent = `Lives ${lives}/${maxLives} · Steps ${moves} · Position ${rowNumber}/${rows}`;
-    byId('directions').hidden = !current || finished;
-    for (const button of directions) {
-      const selected = Number(button.dataset.direction) === direction;
-      button.setAttribute('aria-pressed', String(selected));
-    }
-    moveBack.textContent = current?.row === 0 ? 'Back to start' : 'Back';
-    rowHeading.textContent = showSolution ? 'Bridge solution'
-      : `Row ${activeRow + 1} of ${rows}${activeRow === 0 ? ' · Goldstone' : activeRow === rows - 1 ? ' · The Amex' : ''}`;
+    returnToStart.hidden = finished || current?.row !== 0;
+    rowHeading.textContent = showSolution ? 'Bridge solution' : 'Goldstone → The Amex';
     grid.forEach((cell, index) => {
       const { button, label, state } = stones[index];
       const here = cell === current;
-      const visible = showSolution || (cell.row === activeRow && inReach(cell));
-      const marked = visible && (showSolution || cell.seen);
-      button.hidden = !visible;
-      button.disabled = !canStep(cell);
-      label.textContent = visible ? cell.label : '';
-      state.hidden = !marked;
-      state.textContent = marked ? (here ? 'You are here' : cell.safe ? 'Safe' : 'Wrong') : '';
-      if (marked) button.dataset.result = cell.safe ? 'safe' : 'lie';
+      const available = canStep(cell);
+      const visibleClue = showSolution || available;
+      const known = visibleClue && (showSolution || cell.seen);
+      const wrong = !finished && inReach(cell) && cell.seen && !cell.safe;
+      button.disabled = !available;
+      label.textContent = visibleClue ? cell.label : here ? 'You' : wrong ? '×' : '';
+      state.hidden = !known;
+      state.textContent = known ? (here ? 'You are here' : cell.safe ? 'Safe' : 'Wrong') : '';
+      if (!visibleClue && !here) button.setAttribute('aria-hidden', 'true');
+      else button.removeAttribute('aria-hidden');
+      if (known || here || wrong) button.dataset.result = cell.safe ? 'safe' : 'lie';
       else delete button.dataset.result;
       if (here) button.setAttribute('aria-current', 'location');
       else button.removeAttribute('aria-current');
     });
-    if (showSolution) board.replaceChildren(...lines);
-    else if (board.firstElementChild !== lines[activeRow] || board.childElementCount !== 1) {
-      board.replaceChildren(lines[activeRow]);
-    }
   }
 
   function start() {
@@ -134,7 +125,6 @@
     moves = 0;
     finished = false;
     showSolution = false;
-    direction = 1;
     reveal.hidden = true;
     byId('prompt').textContent = topic.prompt;
     const sources = topic.sources.map(([label, href]) => {
@@ -157,12 +147,8 @@
     const keyboard = document.activeElement === stones[index].button && stones[index].button.matches(':focus-visible');
     moves++;
     cell.seen = true;
-    if (cell.safe) {
-      current = cell;
-      direction = 1;
-    } else {
-      lives--;
-    }
+    if (cell.safe) current = cell;
+    else lives--;
     const won = current?.row === rows - 1;
     finished = won || lives === 0;
     reveal.hidden = !finished;
@@ -173,31 +159,23 @@
     if (keyboard) {
       if (finished) reveal.focus();
       else {
-        const option = grid.findIndex(canStep);
-        if (option === -1) moveSideways.focus();
+        const forward = grid.findIndex(candidate => candidate.row === (current?.row ?? -1) + 1 && canStep(candidate));
+        const option = forward >= 0 ? forward : grid.findIndex(canStep);
+        if (option === -1) returnToStart.focus();
         else stones[option].button.focus();
       }
     }
   }
 
-  for (const button of directions) {
-    button.addEventListener('click', () => {
-      const choice = Number(button.dataset.direction);
-      if (!current || finished) return;
-      if (choice === -1 && current.row === 0) {
-        current = null;
-        direction = 1;
-        moves++;
-        feedback.textContent = 'Back at the Goldstone. Pick a starting stone.';
-      } else {
-        direction = choice;
-        feedback.textContent = grid.some(canStep) ? 'Choose a stone in this row.' : 'No options in this row. Try another direction.';
-      }
-      window.AlbionEffects?.clearFeedback(feedback);
-      render();
-      if (!current) stones[grid.findIndex(canStep)].button.focus();
-    });
-  }
+  returnToStart.addEventListener('click', () => {
+    if (finished || current?.row !== 0) return;
+    current = null;
+    moves++;
+    feedback.textContent = 'Back at the Goldstone. Pick a starting stone.';
+    window.AlbionEffects?.clearFeedback(feedback);
+    render();
+    stones[grid.findIndex(canStep)].button.focus();
+  });
 
   albionBridgeTopics.forEach((topic, index) => topicField.add(new Option(topic.title, index)));
   topicField.addEventListener('change', start);
