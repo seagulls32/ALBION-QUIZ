@@ -1,18 +1,19 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Albion Top Ten</title><style> *{box-sizing:border-box}body{background:linear-gradient(#0057b8,#071d49);min-height:100vh;color:white;font:16px Arial;margin:0}main{max-width:600px;margin:auto;padding:12px}h1,h2,p{text-align:center}h1{font-size:25px}h2{font-size:20px}.slot{background:#1750b7;padding:10px;margin:5px 0;border-radius:9px;display:flex;gap:12px;min-height:39px}.slot b{flex:1}.correct{background:#168a50}.revealed{background:#5b667d}button,input{font:inherit;padding:11px;border:0;border-radius:8px}button{background:#d8ff3e;color:#071d49;font-weight:bold;cursor:pointer}input{flex:1;min-width:0}.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.controls{position:sticky;bottom:0;background:#071d49;padding:8px;border-radius:10px}small{display:block;text-align:center}button:disabled{opacity:.5}[hidden]{display:none!important}.mode-picker{justify-content:center}.mode-picker button[aria-pressed="false"]{background:#dce9ff}.room-card{background:#112d62;border-radius:10px;padding:10px}.hub-link{color:white;display:inline-block;padding:8px 0}</style><link rel="stylesheet" href="matchday.css"><script src="game-effects.js"></script><body class="topten"><main><div class="matchday-toolbar">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Albion Top Ten</title><style> *{box-sizing:border-box}body{background:linear-gradient(#0057b8,#071d49);min-height:100vh;color:white;font:16px Arial;margin:0}main{max-width:600px;margin:auto;padding:12px}h1,h2,p{text-align:center}h1{font-size:25px}h2{font-size:20px}.slot{background:#1750b7;padding:10px;margin:5px 0;border-radius:9px;display:flex;gap:12px;min-height:39px}.slot b{flex:1}.correct{background:#168a50}.revealed{background:#5b667d}button,input{font:inherit;padding:11px;border:0;border-radius:8px}button{background:#d8ff3e;color:#071d49;font-weight:bold;cursor:pointer}input{flex:1;min-width:0}.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.controls{position:sticky;bottom:0;background:#071d49;padding:8px;border-radius:10px}small{display:block;text-align:center}button:disabled{opacity:.5}[hidden]{display:none!important}.mode-picker{justify-content:center}.mode-picker button[aria-pressed="false"]{background:#dce9ff}#team-link{width:100%}.room-card{background:#112d62;border-radius:10px;padding:10px}.hub-link{color:white;display:inline-block;padding:8px 0}</style><link rel="stylesheet" href="matchday.css"><script src="game-effects.js"></script><body class="topten"><main><div class="matchday-toolbar">
   <a href="hub.html">← Albion Games</a>
   <button type="button" class="sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="false" hidden>Sound <span data-sound-state>Off</span></button>
 </div><header class="matchday-hero">
 <h1>Albion Top Ten</h1>
-<small>15 categories • reviewed 29 November 2026</small>
+<small>15 categories • Solo: Albion in the last 25 years</small>
 </header>
 <nav class="row mode-picker" aria-label="Game mode">
   <button id="choose-solo" type="button" aria-pressed="true">Solo</button>
   <button id="choose-together" type="button" aria-pressed="false">Play Together</button>
 </nav>
-<section id="solo" aria-label="Solo game"><p id="stats" class="score-strip"></p><h2 id="question"></h2><div id="board"></div><div class="controls"><form id="form" class="row"><input id="guess" placeholder="Enter answer" autocomplete="off"><button id="submit">Guess</button></form><div class="row"><button id="skip">Reveal / skip</button><button id="next" hidden>Next question</button><button id="end">End game</button><button id="restart" hidden>New game</button></div><p id="message" aria-live="polite"></p></div></section>
+<section id="solo" aria-label="Solo game"><p id="stats" class="score-strip"></p><h2 id="question"></h2><div id="board"></div><div class="controls"><form id="form" class="row"><input id="guess" aria-label="Answer" maxlength="80" placeholder="Enter answer" autocomplete="off"><button id="submit">Guess</button></form><div class="row"><button id="skip">Reveal / skip</button><button id="next" hidden>Next question</button><button id="end">End game</button><button id="restart" hidden>New game</button></div><p id="message" aria-live="polite"></p></div></section>
 <section id="together" aria-label="Play Together" hidden>
   <div id="team-entry" class="room-card">
     <p>Share one board, three lives per question and a team score. Everyone can guess.</p>
+    <p id="team-bank-note">New shared rooms still use the original question bank. Solo uses the last-25-years bank.</p>
     <button id="team-create" type="button" disabled>Create room</button>
     <form id="team-join">
       <label for="team-code">Room code</label>
@@ -27,10 +28,12 @@
       <h2 id="team-room-title"></h2>
       <div class="row mode-picker">
         <button id="team-share" type="button">Share room link</button>
+        <button id="team-copy" type="button">Copy invite</button>
         <button id="team-leave" type="button">Leave room</button>
       </div>
       <input id="team-link" aria-label="Room link" readonly hidden>
     </div>
+    <p id="team-players" aria-live="polite"></p>
     <p id="team-stats" class="score-strip" aria-live="polite"></p>
     <h2 id="team-question"></h2>
     <div id="team-board"></div>
@@ -45,11 +48,30 @@
         <button id="team-end" type="button">End game</button>
       </div>
       <p id="team-feedback" aria-live="polite"></p>
+      <p id="team-action-status" role="status"></p>
     </div>
   </div>
   <p id="team-status" role="status"></p>
 </section></main><script>
+// New rooms use this scoped bank; date/source notes are in topten-sources.md.
 const raw=[
+["Most Premier League yellow cards for Albion (December 2026 snapshot)","Lewis Dunk|Pascal Groß|Joël Veltman|Yves Bissouma|Jan Paul van Hecke|Shane Duffy|Dale Stephens|Carlos Baleba|Adam Webster|Mats Wieffer","58|30|29|27|22|21|20|19|17|15"],
+["Most Premier League assists for Albion (December 2026 snapshot)","Pascal Groß|Solly March|Kaoru Mitoma|Leandro Trossard|Danny Welbeck|João Pedro|Pervis Estupiñán|Tariq Lamptey|Georginio Rutter|Yankuba Minteh","52|18|14|13|12|9|9|9|8|8"],
+["Most Premier League goals for Albion (December 2026 snapshot)","Danny Welbeck|Pascal Groß|Glenn Murray|Neal Maupay|Leandro Trossard|Kaoru Mitoma|João Pedro|Lewis Dunk|Alexis Mac Allister|Jack Hinshelwood","46|35|26|26|25|23|19|18|16|15"],
+["Most Premier League appearances for Albion (December 2026 snapshot)","Lewis Dunk|Pascal Groß|Solly March|Danny Welbeck|Joël Veltman|Adam Webster|Mat Ryan|Leandro Trossard|Kaoru Mitoma|Yves Bissouma","309|258|194|176|165|138|121|116|113|112"],
+["Albion’s most frequent Premier League opponents (2017/18–2025/26)","Arsenal|Chelsea|Crystal Palace|Everton|Liverpool|Manchester City|Manchester United|Newcastle United|Tottenham Hotspur|West Ham United","18|18|18|18|18|18|18|18|18|18"],
+["Opponents Albion beat most in the Premier League (2017/18–2025/26)","Manchester United|Newcastle United|West Ham United|Wolverhampton Wanderers|AFC Bournemouth|Tottenham Hotspur|Arsenal|Brentford|Chelsea|Everton","8|7|7|7|6|6|5|5|5|5"],
+["Opponents Albion scored most against in the Premier League (2017/18–2025/26)","West Ham United|Wolverhampton Wanderers|Manchester United|Tottenham Hotspur|Chelsea|Everton|Liverpool|Southampton|Crystal Palace|Newcastle United","34|31|26|26|25|22|22|22|21|21"],
+["Most Albion clean sheets in a completed Premier League season (enter name AND season, e.g. 2021/22)","Robert Sánchez 2021/22|Bart Verbruggen 2025/26|Mat Ryan 2017/18|Robert Sánchez 2020/21|Mat Ryan 2019/20|Bart Verbruggen 2024/25|Jason Steele 2022/23|Mat Ryan 2018/19|Robert Sánchez 2022/23|Bart Verbruggen 2023/24","11|10|10|10|9|7|6|6|6|4"],
+["Albion’s first ten Premier League opponents (2017/18)","Manchester City|Leicester City|Watford|West Bromwich Albion|AFC Bournemouth|Newcastle United|Arsenal|Everton|West Ham United|Southampton","0–2|0–2|0–0|3–1|1–2|1–0|0–2|1–1|3–0|1–1"],
+["Albion’s ten outfield starters against Ajax at the Amex (26 October 2023)","Lewis Dunk|James Milner|João Pedro|Billy Gilmour|Pascal Groß|Kaoru Mitoma|Simon Adingra|Jan-Paul van Hecke|Ansu Fati|Joël Veltman","#5|#6|#9|#11|#13|#22|#24|#29|#31|#34"],
+["All ten clubs Albion beat at the Amex in the 2022/23 Premier League","Leeds United|Leicester City|Chelsea|Liverpool|AFC Bournemouth|West Ham United|Crystal Palace|Wolverhampton Wanderers|Manchester United|Southampton","1–0|5–2|4–1|3–0|1–0|4–0|1–0|6–0|1–0|3–1"],
+["Albion’s ten opponents across the 2018/19 and 2022/23 FA Cup semi-final runs","AFC Bournemouth|West Bromwich Albion|Derby County|Millwall|Manchester City|Middlesbrough|Liverpool|Stoke City|Grimsby Town|Manchester United","2018/19 R3|2018/19 R4|2018/19 R5|2018/19 QF|2018/19 SF|2022/23 R3|2022/23 R4|2022/23 R5|2022/23 QF|2022/23 SF"],
+["The Premier League top ten in 2022/23, when Albion first qualified for Europe","Manchester City|Arsenal|Manchester United|Newcastle United|Liverpool|Brighton & Hove Albion|Aston Villa|Tottenham Hotspur|Brentford|Fulham","89|84|75|71|67|62|61|60|59|52"],
+["Albion’s ten permanent managers appointed from September 2006 to June 2024 (not caretakers)","Dean Wilkins|Micky Adams|Russell Slade|Gus Poyet|Óscar García|Sami Hyypiä|Chris Hughton|Graham Potter|Roberto De Zerbi|Fabian Hürzeler","2006|2008|2009|2009|2013|2014|2014|2019|2022|2024"],
+["The first ten distinct clubs Albion beat away in the Premier League (2017–2020)","West Ham United|Swansea City|Newcastle United|Huddersfield Town|Crystal Palace|Watford|Arsenal|Norwich City|Burnley|Aston Villa","3–0|1–0|1–0|2–1|2–1|3–0|2–1|1–0|2–1|2–1"]
+];
+const legacyV3Bank=[
 ["Biggest player sales (FootballTransfers, October 2026)","Moises Caicedo|Carlos Baleba|Marc Cucurella|Joao Pedro|Jan Paul van Hecke|Ben White|Alexis Mac Allister|Yves Bissouma|Deniz Undav|Carl Rushworth","€116m|€75.9m|€65.3m|€63.7m|€60m|€58.5m|€42m|€29.2m|€26.7m|€25.7m"],
 ["Most expensive signings (reported UK fees)","Luka Vuskovic|Georginio Rutter|Joao Pedro|Yankuba Minteh|Mats Wieffer|Charalampos Kostoulas|Matt O'Riley|Brajan Gruda|Ferdi Kadioglu|Carlos Baleba","£46m|£42.5m|£30m|£30m|£30m|£29.8m|£25m|£25m|£25m|£23.2m"],
 ["Most Premier League yellow cards for Albion","Lewis Dunk|Pascal Groß|Joël Veltman|Yves Bissouma|Jan Paul van Hecke|Shane Duffy|Carlos Baleba|Dale Stephens|Adam Webster|Mats Wieffer","59|29|29|27|23|21|20|20|18|15"],
@@ -83,9 +105,54 @@ const previousBank=[
 ["Managers by matches (scope unverified)","Chris Hughton|Gus Poyet|Mark McGhee|Graham Potter|Micky Adams|Fabian Hurzeler|Roberto De Zerbi|Alan Mullery|Steve Coppell|Mike Bailey","215|191|146|135|127|106|89|84|63|58"],
 ["Non-English nationalities by appearances","Ireland|Scotland|Netherlands|Spain|Wales|France|Germany|Argentina|Australia|Israel","1312|1178|935|844|579|485|421|293|279|253"],
 ["Goalkeeper clean-sheet seasons (enter name AND season)","David Stockdale 2016/17|Casper Ankergren 2010/11|David Stockdale 2015/16|Tomasz Kuszczak 2013/14|Tomasz Kuszczak 2012/13|Michel Kuipers 2007/08|David Stockdale 2014/15|Robert Sanchez 2021/22|Robert Sanchez 2020/21|Mathew Ryan 2017/18","20|20|17|17|17|14|12|11|10|10"]];
-const $=id=>document.getElementById(id), norm=s=>s.toLowerCase().replace(/ß/g,'ss').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/[^a-z0-9]/g,'');const extra={'Pascal Gross':['Grob','Pascal Grob'],'Pascal Groß':['Grob','Pascal Grob'],'Mat Ryan':['Mathew Ryan','Maty Ryan'],'Wolverhampton Wanderers':['wolves','wolverhampton'],'Manchester United':['man utd','man united'],'Manchester City':['man city'],'Tottenham Hotspur':['spurs','tottenham'],'Crystal Palace':['palace'],'Nottingham Forest':['forest'],'Alexis Mac Allister':['mac allister'],'Jan Paul van Hecke':['van hecke'],'Roberto De Zerbi':['de zerbi'],'West Ham United':['west ham'],'Newcastle United':['newcastle'],'Ireland':['republic of ireland']};function aliases(n,season){let p=n.split(' ');return [n,season?p.slice(-2).join(' '):p.at(-1),...(extra[n]||[])].map(norm)}
+const $=id=>document.getElementById(id);
+const norm = s => s.toLowerCase().replace(/ß/g, 'ss').replace(/ı/g, 'i')
+  .replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/[đð]/g, 'd').replace(/æ/g, 'ae')
+  .replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+const extra = new Map(Object.entries({
+  'Pascal Gross':['Grob','Pascal Grob'], 'Mat Ryan':['Mathew Ryan','Maty Ryan','Matty Ryan','Matthew Ryan'],
+  'Wolverhampton Wanderers':['Wolves','Wolverhampton'], 'Manchester United':['Man Utd','Man United','Man U'],
+  'Manchester City':['Man City'], 'Tottenham Hotspur':['Spurs','Tottenham'], 'Crystal Palace':['Palace'],
+  'Nottingham Forest':['Forest','Notts Forest'], 'Alexis Mac Allister':['Mac Allister','McAllister'],
+  'Jan Paul van Hecke':['van Hecke','JP van Hecke'], 'Roberto De Zerbi':['de Zerbi'],
+  'West Ham United':['West Ham','Hammers'], 'Newcastle United':['Newcastle','Toon'],
+  'AFC Bournemouth':['Bournemouth','Cherries'], 'West Bromwich Albion':['West Brom','WBA','West Bromwich'],
+  'Brighton & Hove Albion':['Brighton','Brighton and Hove Albion','Albion','Seagulls','BHA'],
+  'Aston Villa':['Villa'], 'Leeds United':['Leeds'], 'Leicester City':['Leicester'],
+  'Derby County':['Derby'], 'Stoke City':['Stoke'], 'Grimsby Town':['Grimsby'],
+  'Swansea City':['Swansea'], 'Huddersfield Town':['Huddersfield'], 'Norwich City':['Norwich'],
+  'Micky Adams':['Mickey Adams'], 'Ireland':['Republic of Ireland'],
+}).map(([name, variants]) => [norm(name), variants]));
+const generic = new Set(['united', 'city', 'albion', 'town', 'county', 'wanderers']);
+function aliases(name, season) {
+  const who = season ? name.replace(/ \d{4}\/\d{2}$/, '') : name;
+  const surname = who.split(' ').at(-1);
+  const variants = [who, ...(!generic.has(norm(surname)) ? [surname] : []), ...(extra.get(norm(who)) || [])];
+  if (norm(who) === 'mathewryan') variants.push('Mat Ryan', 'Maty Ryan', 'Matty Ryan', 'Matthew Ryan');
+  return variants.map(norm);
+}
+function seasonGuess(value) {
+  const suffix = value.match(/(?:(20\d{2})(?:20)?(\d{2})|(\d{2})(\d{2}))$/);
+  if (!suffix) return null;
+  const [, longYear, end, shortYear, shortEnd] = suffix;
+  const start = longYear || '20' + shortYear;
+  const finish = end || shortEnd;
+  if ((Number(start) + 1) % 100 !== Number(finish)) return null;
+  return { name: value.slice(0, -suffix[0].length), season: start + finish };
+}
 function distance(a,b){const d=Array.from({length:a.length+1},(_,i)=>Array.from({length:b.length+1},(_,j)=>i===0?j:j===0?i:0));for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+Number(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
-function match(g, names, question){const season=question[0].includes('enter name AND season');const scores=names.map(n=>Math.min(...aliases(n,season).map(a=>{if(season&&g.match(/\d+$/)?.[0]!==a.match(/\d+$/)?.[0])return Infinity;return distance(g,a)})));const best=Math.min(...scores);return best<=(g.length>=9?2:g.length>=5?1:0)?scores.flatMap((v,i)=>v===best?[i]:[]):[]}
+function match(guess, names, question) {
+  const season = question[0].includes('enter name AND season');
+  const parsed = season ? seasonGuess(guess) : { name: guess };
+  if (!parsed?.name) return [];
+  const scores = names.map(name => {
+    if (season && seasonGuess(norm(name))?.season !== parsed.season) return Infinity;
+    return Math.min(...aliases(name, season).map(alias => distance(parsed.name, alias)));
+  });
+  const best = Math.min(...scores);
+  return best <= (parsed.name.length >= 9 ? 2 : parsed.name.length >= 5 ? 1 : 0)
+    ? scores.flatMap((score, index) => score === best ? [index] : []) : [];
+}
 function renderBoard(board,names,values,found,ended){board.replaceChildren(...names.map((n,i)=>{let d=document.createElement('div');d.className='slot '+(found.has(i)?'correct':ended?'revealed':'');let r=document.createElement('span'),b=document.createElement('b'),v=document.createElement('span');r.textContent=i+1;b.textContent=found.has(i)||ended?n:'—';v.textContent=found.has(i)||ended?values[i]:'';d.append(r,b,v);return d}))}
 let deck=[],q,names,values,found,lives,score,ended,finished,count;function render(){ $('stats').textContent=`Lives: ${lives} • Score: ${score} • Round ${count}/${raw.length}`;$('question').textContent=q[0];renderBoard($('board'),names,values,found,ended);$('guess').disabled=$('submit').disabled=$('skip').disabled=ended;$('next').hidden=!ended||finished||!deck.length;$('restart').hidden=!finished;$('end').disabled=finished}function next(){if(!deck.length)return finish();q=raw[deck.pop()];names=q[1].split('|');values=q[2].split('|');found=new Set();lives=3;ended=false;count++;$('message').textContent='';window.AlbionEffects?.clearFeedback($('message'));render()}function start(){deck=raw.map((_,i)=>i);for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}score=0;count=0;finished=false;next()}function close(msg){ended=true;if(!deck.length&&!finished){finished=true;msg+=` Final score: ${score}/${count*10}`}$('message').textContent=msg;render()}function finish(){window.AlbionEffects?.feedback('finish', $('message'));finished=true;close(`Game over. Score: ${score}/${count*10}`)}$('form').onsubmit=e=>{e.preventDefault();if(ended)return;let g=norm($('guess').value);$('guess').value='';if(!g)return;let matches=match(g,names,q);if(matches.length>1){window.AlbionEffects?.clearFeedback($('message'));$('message').textContent='Please enter the full name.';return}let i=matches[0];if(found.has(i)){window.AlbionEffects?.clearFeedback($('message'));$('message').textContent='Already found — no life lost.';return}if(i!==undefined){found.add(i);score++;$('message').textContent='Correct!';window.AlbionEffects?.feedback(found.size===10?'finish':'correct', $('message'));if(found.size===10)return close('Full ten!')}else{lives--;$('message').textContent='Incorrect';window.AlbionEffects?.feedback('miss', $('message'));if(!lives)return close('No lives left.')}render()};$('skip').onclick=()=>{window.AlbionEffects?.feedback('clue', $('message'));close('Remaining answers revealed.')};$('next').onclick=next;$('end').onclick=()=>{if(confirm('End this game?'))finish()};$('restart').onclick=start;start();
 
@@ -97,8 +164,8 @@ function selectMode(together) {
   $('choose-together').setAttribute('aria-pressed', together);
   if (together && !togetherReady) {
     $('team-status').textContent = 'Connecting to Play Together…';
-    togetherReady = import('./topten-together.js?v=5')
-      .then(({ startTogether }) => startTogether({ questions: raw, previousBank, normalize: norm, match, renderBoard }))
+    togetherReady = import('./topten-together.js?v=6')
+      .then(({ startTogether }) => startTogether({ questions: raw, legacyV3Bank, previousBank, normalize: norm, match, renderBoard }))
       .catch(() => {
         togetherReady = null;
         $('team-create').disabled = $('team-join-button').disabled = true;
@@ -109,5 +176,5 @@ function selectMode(together) {
 $('choose-solo').onclick = () => selectMode(false);
 $('choose-together').onclick = () => selectMode(true);
 if (new URL(location.href).searchParams.has('room')) selectMode(true);</script>
-<script src="topten-animation.js?v=1"></script>
+<script src="topten-animation.js?v=2"></script>
 </body></html>

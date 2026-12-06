@@ -15,10 +15,16 @@
     button { border: 0; background: #0054a6; color: white; cursor: pointer; }
     button:disabled { opacity: .5; cursor: default; }
     #start { font-weight: 700; }
+    #entry.invited { display: flex; flex-direction: column; }
+    #entry.invited #join-form { order: 1; }
+    #entry.invited #create-form { order: 2; border-top: 1px solid #c1ccdc; padding-top: 16px; }
+    #score { font-weight: 700; }
+    #feedback { background: white; border-left: 4px solid #0054a6; padding: 8px; }
+    #code { text-transform: uppercase; letter-spacing: .08em; }
     #feedback:empty { display: none; }
     #joined { color: #114b31; font-weight: 700; }
     #joined:empty { display: none; }
-    #pitch { background: #17643f; color: white; border-radius: 12px; padding: 12px 5px; }
+    #pitch { background: repeating-linear-gradient(#17643f 0 32px, #1d7148 32px 64px); border: 2px solid #fbfff9; box-shadow: 0 0 0 1px #17643f; color: white; border-radius: 12px; padding: 12px 5px; }
     .line { display: flex; justify-content: center; gap: 4px; margin: 5px 0; }
     .position { flex: 0 1 18%; overflow-wrap: anywhere; background: #114b31; text-align: center; padding: 6px 2px; border-radius: 6px; font-size: clamp(.68rem, 2.8vw, 1rem); }
     .found { color: #142b48; background: white; font-weight: 700; }
@@ -27,11 +33,14 @@
 </head>
 <body>
 <main>
-  <div class="matchday-toolbar"><a href="hub.html">← Albion Games</a></div>
+  <div class="matchday-toolbar">
+    <a href="hub.html">← Albion Games</a>
+    <button class="sound-toggle" type="button" data-sound-toggle aria-pressed="false" hidden>Sound: <span data-sound-state>Off</span></button>
+  </div>
   <header class="matchday-hero"><h1>Starting XI Play Together</h1></header>
   <p id="feedback" role="status">Connecting to multiplayer…</p>
   <section id="entry">
-    <p>Create a room to host, or enter a mate’s code to join.</p>
+    <p id="entry-hint">Create a room to host, or enter a mate’s code to join.</p>
     <form id="create-form">
       <label>Classic match <select id="match"></select></label>
       <button id="create" disabled>Create room</button>
@@ -56,14 +65,15 @@
       <button id="leave" type="button">Leave room</button>
     </div>
     <input id="invite-link" aria-label="Invite link" readonly hidden>
-    <p id="score"></p>
+    <p id="score" aria-live="polite"></p>
     <div id="pitch" aria-label="Starting line-up"></div>
     <form id="guess-form" hidden>
-      <label>Player surname <input id="guess" maxlength="60" autocomplete="off" autocapitalize="off"></label>
+      <label>Player surname or full name <input id="guess" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <button id="submit">Guess</button>
     </form>
   </section>
 </main>
-<script type="module" src="starting-xi-together.js?v=3"></script>
+<script src="game-effects.js"></script>
+<script type="module" src="starting-xi-together.js?v=4"></script>
 </body>
 </html>
