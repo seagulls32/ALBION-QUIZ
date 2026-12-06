@@ -1,0 +1,141 @@
+.hub {
+  --hub-bg: #071327;
+  --hub-text: #f5f8ff;
+  color: var(--hub-text);
+  background: radial-gradient(ellipse at 70% 0, #15376e, var(--hub-bg) 620px);
+}
+
+.hub main {
+  max-width: 860px;
+  padding: clamp(12px, 3vw, 28px) clamp(12px, 4vw, 28px) 28px;
+}
+
+.hub .matchday-hero {
+  box-sizing: border-box;
+  min-height: clamp(270px, 48vw, 385px);
+  justify-content: space-between;
+  gap: 46px;
+  padding: clamp(16px, 4vw, 32px);
+  border: 1px solid #6498d980;
+  border-radius: 26px;
+  background-image:
+    linear-gradient(0deg, #06152efc 3%, #071938b5 39%, #07162b14 82%),
+    linear-gradient(90deg, #09275495, transparent 80%),
+    url("./amex-stadium.webp");
+  background-position: center, center, center 47%;
+  box-shadow: 0 22px 48px #02091baa;
+}
+
+.hub .matchday-toolbar { margin: 0; }
+.hub-icon { border-radius: 13px; box-shadow: 0 3px 12px #020b1a99; }
+
+.hub .sound-toggle {
+  color: #fff;
+  border-color: #9ab5d7;
+  background: #071b36e8;
+}
+
+.hub .sound-toggle > span:last-child { color: #09284c; }
+.hub :is(a, button):focus-visible { outline-color: #d3ebff; }
+
+.hub .matchday-hero h1 {
+  font-size: clamp(2.35rem, 8.8vw, 5rem);
+  font-weight: 850;
+  line-height: .96;
+  letter-spacing: -.062em;
+  text-wrap: balance;
+  text-shadow: 0 3px 22px #051128;
+}
+
+.hub .matchday-hero p {
+  margin: 9px 0 0;
+  color: #e4efff;
+  font-size: clamp(.85rem, 3.4vw, 1.08rem);
+}
+
+.hub .hub-jumps { gap: 8px; margin-top: 20px; }
+.hub .hub-jumps a {
+  gap: 8px;
+  min-height: 46px;
+  border: 1px solid #8da6c9;
+  border-radius: 12px;
+  background: #0c264ae8;
+  font-size: .88rem;
+}
+
+.hub .hub-jumps a:first-child {
+  color: #05264e;
+  background: #edf6ff;
+  border-color: #edf6ff;
+}
+
+.hub .hub-jumps a:hover { box-shadow: inset 0 0 0 1px currentColor; }
+
+.hub h2 {
+  margin: 27px 0 11px;
+  color: var(--hub-text);
+  font-size: clamp(1.16rem, 4vw, 1.44rem);
+  letter-spacing: -.025em;
+}
+
+.hub .game-grid { gap: 10px; }
+.hub .game-card {
+  --card-accent: #8bc6ff;
+  --card-wash: #203f75;
+  min-height: 64px;
+  gap: 12px;
+  border-color: #304b72;
+  border-radius: 17px;
+  background: linear-gradient(115deg, var(--card-wash), #142846 63%);
+  box-shadow: 0 6px 12px #040d1d46;
+  transition: border-color .16s, transform .16s;
+}
+
+.hub .game-card:hover {
+  border-color: var(--card-accent);
+  background: linear-gradient(115deg, var(--card-wash), #183151 63%);
+}
+
+.hub .game-card:active { transform: scale(.985); }
+.hub .game-card strong { line-height: 1.18; letter-spacing: -.018em; }
+.hub .game-card small { color: #d1dff2; font-size: .79rem; line-height: 1.34; }
+
+.hub .game-card-clues { --card-accent: #e8c2ff; --card-wash: #403063; }
+.hub .game-card-penalty { --card-accent: #a4f5d5; --card-wash: #164a4e; }
+.hub .game-card-topten {
+  --card-accent: #ffe198;
+  --card-wash: #554125;
+  grid-column: 1 / -1;
+}
+
+.hub .game-mark {
+  box-sizing: border-box;
+  border-color: color-mix(in srgb, var(--card-accent) 48%, transparent);
+  border-radius: 13px;
+  color: var(--card-accent);
+  background-color: #091a31;
+  box-shadow: inset 0 1px #ffffff18;
+}
+
+.hub .game-mark.xi-mark { background-color: #091a31; }
+.hub .game-card > span:last-child {
+  display: grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  color: var(--card-accent);
+  border-radius: 50%;
+  background: #0613278c;
+  line-height: 1;
+}
+
+.hub footer { padding-top: 12px; margin: 21px 0 0; }
+
+@media (min-width: 760px) {
+  .hub .game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub .game-card { transition: none; }
+  .hub .game-card:active { transform: none; }
+}
