@@ -130,7 +130,7 @@
       start();
       byId('higher').focus();
     } else {
-      finish(mode.value === 'bank' ? `Game ended with ${banked} points banked.` : `Game ended with a streak of ${streak}.`, 'finish');
+      window.location.assign('hub.html');
     }
   });
   start();
