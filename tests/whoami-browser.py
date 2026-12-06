@@ -152,7 +152,6 @@ with sync_playwright() as p:
     expect(guest.locator('#status')).to_have_text('Footballer 2 of 6')
     expect(guest.locator('#scores')).to_contain_text('Host — 4 pts')
     guest.reload()
-    guest.locator('#join').click()
     expect(guest.locator('#status')).to_have_text('Footballer 2 of 6')
     for question in range(2,7):
         expect(guest.locator('#status')).to_have_text(f'Footballer {question} of 6')

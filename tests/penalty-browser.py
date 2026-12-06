@@ -34,7 +34,7 @@ def mock(context, uid):
     context.expose_binding("fakeCAS", compare_and_set)
     modules = {
         "app": "export const initializeApp = config=>config;",
-        "auth": f"export const getAuth=()=>({{}});export const signInAnonymously=async()=>({{user:{{uid:'{uid}'}}}});",
+        "auth": f"export const getAuth=()=>({{authStateReady:async()=>{{}}}});export const signInAnonymously=async()=>({{user:{{uid:'{uid}'}}}});",
         "database": """export const getDatabase=()=>({});export const ref=(_,path)=>path;
 export async function get(path){const v=await fakeRead(path);return {val:()=>v}}
 export function onValue(path,cb,err){
@@ -180,7 +180,6 @@ with sync_playwright() as pw:
     host.get_by_role("button", name="Rematch").click()
     expect(guest.locator("#score")).to_have_text("Test Host 0 – 0 Test Guest")
     guest.reload()
-    guest.get_by_role("button", name="Resume room").click(timeout=15000)
     expect(guest.locator("#score")).to_have_text("Test Host 0 – 0 Test Guest")
     host.get_by_role("button", name="End game").click()
     host.get_by_role("button", name="End shootout").click()

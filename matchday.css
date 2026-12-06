@@ -194,3 +194,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (min-width: 580px) {
   .hub .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.challenge-panel {
+  margin: 12px 0;
+  padding: 12px;
+  background: #0c264a;
+  border: 1px solid #bd9f68;
+  border-radius: 12px;
+  color: #fff2d6;
+}
+.challenge-panel p { margin: 5px 0; color: inherit; }
+.challenge-panel textarea { display: block; width: 100%; margin-top: 8px; box-sizing: border-box; }

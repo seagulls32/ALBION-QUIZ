@@ -139,3 +139,28 @@
   .hub .game-card { transition: none; }
   .hub .game-card:active { transform: none; }
 }
+
+.weekly-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 15px;
+  padding: 12px 15px;
+  border: 1px solid #a68b55;
+  border-radius: 17px;
+  background: linear-gradient(110deg, #553c20, #142846 75%);
+  color: #fff3d3;
+  text-decoration: none;
+}
+.weekly-card:hover { border-color: #ffe198; }
+.weekly-icon {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  background: #261b14;
+  border: 1px solid #a68b55;
+  border-radius: 12px;
+  color: #ffe198;
+}
+.weekly-card small { display: block; color: #f0dfc0; margin-top: 3px; }

@@ -24,6 +24,9 @@ const roomAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const normalizeCode = value => value.replace(/[\s-]/g, '').toUpperCase();
 const validCode = value => /^[A-Z2-9]{6}$/.test(value);
 const incomingCode = normalizeCode(new URL(location.href).searchParams.get('room') || '');
+const nicknameKey = 'albion-who-nickname';
+const rememberNickname = nickname => { try { localStorage.setItem(nicknameKey, nickname); } catch {} };
+try { $('nick').value = localStorage.getItem(nicknameKey) || ''; } catch {}
 if (validCode(incomingCode)) {
   $('code').value = incomingCode;
 }
@@ -87,6 +90,9 @@ function listen(roomCode, initialRoom) {
   code = roomCode;
   $('code').value = roomCode;
   room = initialRoom;
+  const url = new URL(location.href);
+  url.searchParams.set('room', code);
+  history.replaceState(null, '', url);
   $('entry').hidden = true;
   $('game').hidden = false;
   $('roomtitle').textContent = 'Room ' + code;
@@ -104,6 +110,7 @@ function listen(roomCode, initialRoom) {
 
 $('create').onclick = entryAction(async () => {
   const nickname = name();
+  rememberNickname(nickname);
   const newRoom = {host:uid,phase:'lobby',round:0,q:0,started:0,deck:deck(),players:{[uid]:{name:nickname}}};
   for (let attempt = 0; attempt < 5; attempt++) {
     const roomCode = Array.from(crypto.getRandomValues(new Uint8Array(6)), byte => roomAlphabet[byte % roomAlphabet.length]).join('');
@@ -133,6 +140,7 @@ const joinRoom = entryAction(async () => {
   }
   if (saved.phase !== 'lobby') throw Error('This game has already started or ended. Ask the host for a new invite.');
   const nickname = name();
+  rememberNickname(nickname);
   try {
     await set(ref(db, 'rooms/' + roomCode + '/players/' + uid), {name:nickname});
   } catch (error) {
@@ -151,6 +159,9 @@ function leaveRoom(){
   if(unsubscribe) unsubscribe();
   unsubscribe=null;room=null;code=null;last='';clue=0;
   $('game').hidden=true;$('entry').hidden=false;
+  const url = new URL(location.href);
+  url.searchParams.delete('room');
+  history.replaceState(null, '', url);
 }
 const isHost=()=>room?.host===uid;
 const playable=()=>room?.phase==='play'&&Number.isFinite(room.started)&&now()<room.started+90000;
@@ -260,5 +271,20 @@ function render(){
     $('scores').replaceChildren(...scores.map(p=>{const d=document.createElement('p');d.textContent=p.name+' — '+p.score+' pts';return d}));
   }
 }
-setInterval(render,250);onValue(ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);try{await auth.authStateReady();uid=(auth.currentUser || (await signInAnonymously(auth)).user).uid;$('create').disabled=$('join').disabled=false}catch(e){err(e)}
+setInterval(render,250);
+onValue(ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);
+try {
+  await auth.authStateReady();
+  uid = (auth.currentUser || (await signInAnonymously(auth)).user).uid;
+  if (validCode(incomingCode)) {
+    await entryAction(async () => {
+      const saved = (await get(ref(db, 'rooms/' + incomingCode))).val();
+      if (saved?.players?.[uid]) listen(incomingCode, saved);
+      else if (saved?.phase === 'lobby') $('error').textContent = 'Enter your nickname and tap Join game.';
+      else if (!saved) throw Error('Room not found. Ask the host for a new invite.');
+      else throw Error('This game has already started or ended. Ask the host for a new invite.');
+    })();
+  }
+  $('create').disabled = $('join').disabled = false;
+} catch (error) { err(error); }
 </script></body></html>
