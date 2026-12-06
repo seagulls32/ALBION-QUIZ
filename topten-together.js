@@ -10,7 +10,15 @@ const firebaseConfig = {
   appId: '1:92166175608:web:02c73c5b62d842746ce68d',
 };
 const previousRoomMode = 'albion-top-ten-v2';
+// The installed Firebase rules accept this room protocol. The question bank is independently versioned.
 const roomMode = 'albion-top-ten-v3';
+const bankVersion = 4;
+// Current deployed rules reject the additional field. Enable only after the
+// project owner approves and verifies the additive validation change.
+const ALLOW_SCOPED_SHARED_BANK = false;
+const bankKey = room => room?.mode === roomMode && room.bankVersion !== undefined
+  ? room.mode + ':' + room.bankVersion : room?.mode;
+const validCode = code => /^[A-HJ-NP-Z2-9]{6}$/.test(code);
 const codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 function shuffledDeck(size) {
@@ -43,9 +51,11 @@ function recordGuess(room, answerIndex) {
   if (room.found.length === 10) closeQuestion(room, 'Full ten!');
 }
 
-function sharedState(savedRoom) {
+export function sharedState(savedRoom) {
   const state = {
     mode: savedRoom.mode,
+    bankVersion: savedRoom.bankVersion,
+    playerCount: Object.keys(savedRoom.players || {}).length,
     host: savedRoom.host,
     deck: savedRoom.deck,
     phase: 'play',
@@ -83,7 +93,7 @@ function sharedState(savedRoom) {
   return state;
 }
 
-export async function startTogether({ questions, previousBank, normalize, match, renderBoard }) {
+export async function startTogether({ questions, legacyV3Bank, previousBank, normalize, match, renderBoard }) {
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const database = getDatabase(app);
@@ -92,19 +102,36 @@ export async function startTogether({ questions, previousBank, normalize, match,
 
   const $ = id => document.getElementById('team-' + id);
   const roomAt = code => ref(database, 'topTenRooms/' + code);
-  const status = text => { $('status').textContent = text; };
-  const banks = new Map([[previousRoomMode, previousBank], [roomMode, questions]]);
+  const status = text => {
+    $('status').textContent = code ? '' : text;
+    $('action-status').textContent = code ? text : '';
+  };
+  const banks = new Map([[previousRoomMode, previousBank], [roomMode, legacyV3Bank], [roomMode + ':' + bankVersion, questions]]);
+  // The deck stores bank positions, so legacy room banks must remain in their exact original order.
+  function validRoom(candidate) {
+    const bank = banks.get(bankKey(candidate));
+    if (!Array.isArray(bank) || typeof candidate.host !== 'string' || !Array.isArray(candidate.deck)) return false;
+    return candidate.deck.length > 0 && candidate.deck.length <= bank.length
+      && new Set(candidate.deck).size === candidate.deck.length
+      && candidate.deck.every(index => Number.isInteger(index) && index >= 0 && index < bank.length);
+  };
   let code, room, stopListening;
   let busy = false;
   let online = false;
+  let restorePending = true;
 
   const url = new URL(location.href);
   const requestedCode = url.searchParams.get('room')?.toUpperCase();
-  if (requestedCode && /^[A-Z2-9]{6}$/.test(requestedCode)) $('code').value = requestedCode;
+  if (requestedCode && validCode(requestedCode)) $('code').value = requestedCode;
+  $('bank-note').textContent = ALLOW_SCOPED_SHARED_BANK
+    ? 'New rooms use the last-25-years question bank.'
+    : 'New shared rooms still use the original question bank. Solo uses the last-25-years bank.';
+  const connectionMessage = () => online ? '' : 'Connecting to Play Together…';
 
   function render() {
     $('create').disabled = $('join-button').disabled = busy || !online;
     $('leave').disabled = busy;
+    $('share').disabled = $('copy').disabled = busy;
     $('entry').hidden = Boolean(code);
     $('room').hidden = !code;
     if (!room) return;
@@ -112,8 +139,9 @@ export async function startTogether({ questions, previousBank, normalize, match,
     const isHost = room.host === uid;
     const isPlaying = room.phase === 'play';
     const isFinished = room.phase === 'finished';
-    const [question, names, values] = banks.get(room.mode)[room.deck[room.round]];
+    const [question, names, values] = banks.get(bankKey(room))[room.deck[room.round]];
     const actionDisabled = busy || !online;
+    $('players').textContent = room.playerCount === 1 ? '1 player joined' : `${room.playerCount} players joined`;
     $('room-title').textContent = 'Room ' + code + (isHost ? ' · Host' : '');
     $('stats').textContent = isFinished
       ? `Final team score: ${room.score}/${(room.round + 1) * 10}`
@@ -166,7 +194,7 @@ export async function startTogether({ questions, previousBank, normalize, match,
     render();
     stopListening = onValue(roomAt(code), snapshot => {
       const next = snapshot.val();
-      if (next?.mode !== room.mode) {
+      if (!validRoom(next) || bankKey(next) !== bankKey(room)) {
         leaveRoom();
         status('This room is no longer available.');
         return;
@@ -219,10 +247,12 @@ export async function startTogether({ questions, previousBank, normalize, match,
   }
 
   $('create').onclick = action(async () => {
+    const bank = ALLOW_SCOPED_SHARED_BANK ? questions : legacyV3Bank;
     const newRoom = {
-      mode: roomMode, host: uid, deck: shuffledDeck(questions.length),
+      mode: roomMode, host: uid, deck: shuffledDeck(bank.length),
       players: { [uid]: { name: 'Host' } }
     };
+    if (ALLOW_SCOPED_SHARED_BANK) newRoom.bankVersion = bankVersion;
     for (let attempt = 0; attempt < 3; attempt++) {
       const roomCode = Array.from(crypto.getRandomValues(new Uint8Array(6)), byte => codeAlphabet[byte % codeAlphabet.length]).join('');
       const result = await runTransaction(roomAt(roomCode), current => {
@@ -237,9 +267,10 @@ export async function startTogether({ questions, previousBank, normalize, match,
 
   $('join').onsubmit = action(async () => {
     const roomCode = $('code').value.trim().toUpperCase();
-    if (!/^[A-Z2-9]{6}$/.test(roomCode)) throw Error('Enter the six-character Top Ten room code.');
+    if (!validCode(roomCode)) throw Error('Enter the six-character Top Ten room code.');
+    if (roomCode === code) return;
     const existing = (await get(roomAt(roomCode))).val();
-    if (!banks.has(existing?.mode)) throw Error('Top Ten room not found. Check the code and try again.');
+    if (!validRoom(existing)) throw Error('Top Ten room not found. Check the code and try again.');
     if (!existing.players?.[uid]) {
       await set(ref(database, `topTenRooms/${roomCode}/players/${uid}/name`), 'Player');
     }
@@ -249,7 +280,7 @@ export async function startTogether({ questions, previousBank, normalize, match,
   $('guess-form').onsubmit = action(async () => {
     const guess = normalize($('guess').value);
     if (!guess || room?.phase !== 'play') return;
-    const question = banks.get(room.mode)[room.deck[room.round]];
+    const question = banks.get(bankKey(room))[room.deck[room.round]];
     const matches = match(guess, question[1].split('|'), question);
     if (matches.length > 1) {
       status('Please enter the full name.');
@@ -270,30 +301,59 @@ export async function startTogether({ questions, previousBank, normalize, match,
 
   $('leave').onclick = () => {
     leaveRoom();
-    status(online ? '' : 'Connecting to Play Together…');
+    status(connectionMessage());
   };
 
-  $('share').onclick = async () => {
-    const shareUrl = location.href;
-    const title = 'Albion Top Ten';
+  function showCopyFallback(inviteText) {
+    $('link').value = inviteText;
+    $('link').hidden = false;
+    $('link').focus();
+    $('link').select();
+    status('Select and copy this invite, or send your six-character room code.');
+  }
+
+  const inviteText = () => {
+    const link = new URL(location.pathname, location.href);
+    link.searchParams.set('v', '6');
+    link.searchParams.set('room', code);
+    return link.href;
+  };
+  $('copy').onclick = async () => {
     try {
-      if (navigator.share) {
-        await navigator.share({ title, text: 'Join Top Ten room ' + code, url: shareUrl });
-      } else {
-        await navigator.clipboard.writeText(shareUrl);
-        status('Room link copied.');
-      }
-    } catch (error) {
-      if (error.name === 'AbortError') return;
-      $('link').value = shareUrl;
-      $('link').hidden = false;
-      $('link').select();
+      await navigator.clipboard.writeText(inviteText());
+      status('Invite copied. Paste it into a message to your friends.');
+    } catch {
+      showCopyFallback(inviteText());
     }
   };
 
-  onValue(ref(database, '.info/connected'), snapshot => {
+  $('share').onclick = async () => {
+    if (!navigator.share) {
+      $('copy').click();
+      return;
+    }
+    try {
+      await navigator.share({ title: 'Albion Top Ten', text: 'Join Top Ten room ' + code, url: inviteText() });
+    } catch (error) {
+      if (error.name !== 'AbortError') showCopyFallback(inviteText());
+    }
+  };
+
+  onValue(ref(database, '.info/connected'), async snapshot => {
     online = snapshot.val() === true;
-    status(online ? '' : 'Connecting to Play Together…');
+    status(connectionMessage());
+    if (online && restorePending) {
+      // A returning member automatically gets the same board. A new guest still chooses Join.
+      restorePending = false;
+      if (requestedCode && validCode(requestedCode) && !code) {
+        try {
+          const saved = (await get(roomAt(requestedCode))).val();
+          if (!busy && !code && online && validRoom(saved) && saved.players?.[uid]) showRoom(requestedCode, saved);
+        } catch {
+          // Manual Join provides a useful error if the invite cannot be read.
+        }
+      }
+    }
     render();
   });
 }

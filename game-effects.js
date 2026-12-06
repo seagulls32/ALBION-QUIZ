@@ -60,7 +60,7 @@
   }
 
   function clearFeedback(element) {
-    delete element.dataset.feedback;
+    if (element) delete element.dataset.feedback;
   }
 
   function syncButton() {
@@ -91,7 +91,7 @@
   });
   window.addEventListener('storage', event => {
     if (event.key !== preferenceKey && event.key !== null) return;
-    enabled = event.newValue === 'on';
+    enabled = event.key !== null && event.newValue === 'on';
     if (output) output.gain.value = enabled ? 1 : 0;
     syncButton();
   });
