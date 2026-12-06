@@ -13,7 +13,7 @@
   <input id="invite-link" aria-label="Invite link" readonly hidden>
   <p id="invite-feedback" role="status"></p>
 </div>
-<div id="status" role="status"></div><button id="start" type="button" hidden>Start game</button><div id="question" hidden><h2 id="clock"></h2><ol id="clues"></ol><form id="guess-form"><input id="guess" placeholder="Footballer surname" aria-label="Footballer surname" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button id="submit" type="submit">Guess</button></form><button id="next" type="button">Next clue</button><button id="pass" type="button">Pass</button><p id="feedback" role="status"></p></div><h3>Scoreboard</h3><div id="scores"></div><button id="end" hidden style="background:#a32929">End game</button><button id="exit" style="background:#526477">Exit to main menu</button></section><p id="error" role="alert"></p></main><script type="module">
+<div id="status" role="status"></div><button id="start" type="button" hidden>Start game</button><div id="question" hidden><h2 id="clock"></h2><ol id="clues"></ol><form id="guess-form"><input id="guess" placeholder="Footballer surname" aria-label="Footballer surname" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button id="submit" type="submit">Guess</button></form><button id="next" type="button">Next clue</button><button id="pass" type="button">Pass</button><p id="feedback" role="status"></p></div><h3>Scoreboard</h3><div id="scores"></div><button id="end" hidden style="background:#a32929">End game</button><button id="exit" style="background:#526477">Exit to main menu</button></section><p id="error" role="alert"></p></main><script src="question-report.js"></script><script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {getDatabase,ref,get,set,update,onValue,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
@@ -271,6 +271,10 @@ function render(){
     $('scores').replaceChildren(...scores.map(p=>{const d=document.createElement('p');d.textContent=p.name+' — '+p.score+' pts';return d}));
   }
 }
+window.AlbionQuestionReport?.add($('question'), 'Who Am I? Battle', () => {
+  const player = activePlayer();
+  return player && room.phase === 'play' ? 'Clue ' + (clue + 1) + ' · ' + player.clues[clue] : null;
+});
 setInterval(render,250);
 onValue(ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);
 try {

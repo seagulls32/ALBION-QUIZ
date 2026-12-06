@@ -205,3 +205,27 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .challenge-panel p { margin: 5px 0; color: inherit; }
 .challenge-panel textarea { display: block; width: 100%; margin-top: 8px; box-sizing: border-box; }
+
+.question-report {
+  margin: 14px 0;
+  padding: 8px 12px;
+  border: 1px solid #7691b4;
+  border-radius: 12px;
+}
+.question-report summary {
+  display: list-item;
+  min-height: 44px;
+  line-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.question-report label, .question-report textarea { display: block; }
+.question-report textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 6px 0;
+  padding: 8px;
+  font: inherit;
+}
+.question-report button { min-height: 44px; }
+.question-report p { margin: 6px 0; }
