@@ -244,7 +244,7 @@
       choose(first.id);
       byId('load-status').hidden = true;
       byId('matchday').hidden = false;
-      import('./matchday-shared.js').then(({ matchdayGroup }) => {
+      import('./matchday-shared.js?v=2').then(({ matchdayGroup }) => {
         group = matchdayGroup({ scorePoints, scoreText });
         group.watchFixture(match);
       }).catch(() => {

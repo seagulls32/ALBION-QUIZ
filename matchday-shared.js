@@ -21,6 +21,8 @@ export function matchdayGroup({ scorePoints, scoreText }) {
   const nickname = byId('group-nickname');
   const codeField = byId('group-code');
   const groupResults = byId('group-results');
+  const createButton = byId('group-create');
+  const joinButton = byId('group-join');
   let group;
   let match;
   let uid;
@@ -41,7 +43,7 @@ export function matchdayGroup({ scorePoints, scoreText }) {
 
   function inviteURL(code) {
     const url = new URL('./matchday.html', location.href);
-    url.searchParams.set('v', '2');
+    url.searchParams.set('v', '3');
     url.searchParams.set('group', code);
     return url.href;
   }
@@ -176,6 +178,7 @@ export function matchdayGroup({ scorePoints, scoreText }) {
   async function enter(code, name, create = false) {
     if (connecting) return;
     connecting = true;
+    createButton.disabled = joinButton.disabled = true;
     status.textContent = 'Connecting to the group…';
     try {
       await identify();
@@ -205,6 +208,7 @@ export function matchdayGroup({ scorePoints, scoreText }) {
         : 'Enter your nickname to rejoin this group.';
     } finally {
       connecting = false;
+      createButton.disabled = joinButton.disabled = false;
     }
   }
 
@@ -234,9 +238,9 @@ export function matchdayGroup({ scorePoints, scoreText }) {
     enter(code, name, create);
   }
 
-  byId('group-create').addEventListener('click', () => submitGroup(true));
-  byId('group-join').addEventListener('click', () => submitGroup(false));
-  byId('group-create').disabled = byId('group-join').disabled = false;
+  createButton.addEventListener('click', () => submitGroup(true));
+  joinButton.addEventListener('click', () => submitGroup(false));
+  createButton.disabled = joinButton.disabled = false;
   byId('group-copy').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(byId('group-link').value);
@@ -261,7 +265,7 @@ export function matchdayGroup({ scorePoints, scoreText }) {
   const requested = new URL(location.href).searchParams.get('group') || stored;
   if (codePattern.test(requested || '')) {
     codeField.value = requested;
-    enter(requested);
+    if (requested === stored) enter(requested);
   }
 
   return {
