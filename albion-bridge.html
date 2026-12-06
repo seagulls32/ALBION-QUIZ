@@ -17,6 +17,7 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
     }
     .bridge-controls { margin: 16px 0 10px; }
+    .matchday-hero { padding: 16px 22px; }
     label { font-weight: 750; }
     select, button, .bridge-end { font: inherit; border-radius: 10px; min-height: 44px; }
     select, .bridge-end, .bridge-controls button {
@@ -26,9 +27,10 @@
     button { cursor: pointer; }
     .bridge-end { display: inline-flex; align-items: center; text-decoration: none; }
     #prompt { font-size: clamp(1.1rem, 4vw, 1.35rem); margin: 10px 0; }
-    #rules { margin: 8px 0 14px; line-height: 1.4; font-size: .9rem; }
-    .bridge-status { position: sticky; top: 0; z-index: 1; padding: 6px 0; background: #edf3fa; }
-    #feedback { min-height: 2.8em; font-size: .9rem; font-weight: 650; margin: 8px 0 0; }
+    .bridge-game { display: grid; grid-template-areas: 'score' 'feedback' 'bridge'; }
+    #score { grid-area: score; }
+    #feedback { grid-area: feedback; min-height: 2.8em; font-size: .9rem; font-weight: 650; margin: 8px 0 0; }
+    .bridge { grid-area: bridge; }
     .bridge { background: #102c4c; border-radius: 15px; padding: 8px; color: white; }
     .bridge-top { min-height: 44px; margin-bottom: 6px; }
     #row-heading { font-size: 1rem; margin: 0; padding-inline: 3px; }
@@ -50,6 +52,30 @@
     .stone-state { display: block; font-size: .65rem; margin-top: 4px; }
     details { margin-top: 16px; font-size: .88rem; }
     details a { color: #004784; }
+    @media (max-width: 680px) {
+      main { padding: 6px 8px 20px; }
+      .matchday-toolbar { min-height: 38px; margin-bottom: 4px; }
+      .matchday-toolbar a { font-size: .82rem; }
+      button.sound-toggle { min-height: 38px; padding: 4px 8px; }
+      .matchday-hero { padding: 5px 10px; border-radius: 10px; }
+      .matchday-hero h1 { font-size: 1.45rem; line-height: 1.12; }
+      .matchday-hero p { display: none; }
+      .bridge-options { flex-wrap: nowrap; margin: 6px 0 4px; }
+      .bridge-options label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .bridge-options select { flex: 1; min-width: 0; }
+      .bridge-options select, .bridge-options button { min-height: 40px; padding: 5px 7px; font-size: .86rem; }
+      #prompt { margin: 5px 0 7px; font-size: 1rem; line-height: 1.15; }
+      .bridge-game { grid-template-areas: 'score' 'bridge' 'feedback'; }
+      #score { padding: 5px 8px; margin-bottom: 5px; }
+      .bridge { display: flex; flex-direction: column; padding: 5px; }
+      .bridge-top { min-height: 34px; margin: 4px 0 0; order: 1; }
+      #row-heading { font-size: .85rem; }
+      #return-to-start { min-height: 34px; padding: 3px 7px; }
+      #board, .bridge-row { gap: 4px; }
+      .stone { min-height: clamp(38px, calc((100svh - 222px) / 8), 48px); padding: 3px 2px; scroll-margin-block: 6px; }
+      .stone-state { margin-top: 2px; }
+      #feedback { min-height: 0; margin: 5px 0 0; }
+    }
   </style>
 </head>
 <body>
@@ -62,18 +88,9 @@
       <h1>Albion Bridge</h1>
       <p>From the Goldstone to the Amex, one true clue at a time.</p>
     </header>
-    <div class="bridge-controls">
-      <label for="topic">Category</label>
-      <select id="topic"></select>
-      <button id="restart" type="button">New route</button>
-    </div>
     <h2 id="prompt"></h2>
-    <p id="rules">Tap a true clue to move onto that stone. Only stones you can reach show clues, including those beside, behind or diagonally next to you. A wrong choice costs one life.</p>
-    <section aria-label="Bridge game">
-      <div class="bridge-status">
-        <div class="score-strip" id="score"></div>
-        <p id="feedback" role="status"></p>
-      </div>
+    <section class="bridge-game" aria-label="Bridge game">
+      <div class="score-strip" id="score"></div>
       <div class="bridge">
         <div class="bridge-top">
           <h3 id="row-heading"></h3>
@@ -81,11 +98,21 @@
         </div>
         <div id="board"></div>
       </div>
+      <p id="feedback" role="status"></p>
     </section>
+    <div class="bridge-controls bridge-options">
+      <label for="topic">Category</label>
+      <select id="topic"></select>
+      <button id="restart" type="button">New route</button>
+    </div>
     <div class="bridge-controls">
       <button type="button" id="reveal" hidden>Reveal stones</button>
       <a class="bridge-end" href="hub.html">End game</a>
     </div>
+    <details>
+      <summary>How to play</summary>
+      <p>Tap a true clue to move onto that stone. Only stones you can reach show clues, including those beside, behind or diagonally next to you. A wrong choice costs one life.</p>
+    </details>
     <details>
       <summary>Clue sources</summary>
       <ul id="sources"></ul>

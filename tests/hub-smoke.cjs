@@ -8,7 +8,7 @@ const { chromium, devices } = require('playwright');
 const base = (process.env.ALBION_BASE || 'http://127.0.0.1:8765').replace(/\/$/, '') + '/';
 const url = path => new URL(path, base).toString();
 const expected = [
-  'index.html', 'index.html#who-am-i', 'penalty.html', 'higher-lower.html', 'albion-bridge.html', 'topten.html',
+  'index.html', 'index.html#who-am-i', 'penalty.html', 'higher-lower.html', 'albion-bridge.html?v=4', 'topten.html',
   'starting-xi-together.html?v=5', 'multiplayer.html', 'penalty-multi.html?v=4'
 ];
 
@@ -16,7 +16,7 @@ const expected = [
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, proxy: base.startsWith('http://127.0.0.1:') || !process.env.HTTPS_PROXY ? undefined : { server: process.env.HTTPS_PROXY }, args: ['--no-sandbox'] });
   try {
     for (const [label, profile] of [
-      ['compact Android viewport', { ...devices['Pixel 7'], viewport: { width: 320, height: 710 } }],
+      ['compact Android viewport', { ...devices['Pixel 7'], viewport: { width: 320, height: 568 } }],
       ['iPhone viewport in Chromium', devices['iPhone 13']],
       ['desktop', { viewport: { width: 1152, height: 900 } }]
     ]) {
@@ -51,8 +51,17 @@ const expected = [
           const endpoint = await context.request.get(url(href));
           assert.ok(endpoint.ok(), href + ' responds');
         }
-        assert.deepEqual(errors, [], label + ': no uncaught Hub errors');
-        console.log('PASS:', label, 'Hub, nine links, stadium image, manifest, and sound preference');
+        await page.getByRole('link', { name: /Albion Bridge/ }).focus();
+        await page.keyboard.press('Enter');
+        await page.locator('#board .stone').first().waitFor({ state: 'visible' });
+        assert.equal(await page.locator('#board .stone').count(), 32);
+        assert.equal(await page.locator('#board .stone:enabled').count(), 4);
+        assert.ok(await page.locator('#board').evaluate(board => {
+          const bounds = board.getBoundingClientRect();
+          return bounds.top >= 0 && bounds.bottom <= innerHeight;
+        }), label + ': all Bridge rows fit in the opening viewport');
+        assert.deepEqual(errors, [], label + ': no uncaught Hub or Bridge errors');
+        console.log('PASS:', label, 'Hub, nine links, stadium image, manifest, sound preference, and full Bridge board');
       } finally { await context.close(); }
     }
   } finally { await browser.close(); }
