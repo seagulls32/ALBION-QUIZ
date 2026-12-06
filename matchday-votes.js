@@ -1,0 +1,227 @@
+(() => {
+  const byId = id => document.getElementById(id);
+  const fixtures = byId('fixture');
+  const prediction = byId('prediction');
+  const ratings = byId('ratings');
+  const recent = byId('recent');
+  const share = byId('share');
+  const storagePrefix = 'albion-matchday-v1:';
+  const timeFormat = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short',
+    year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
+  });
+  let matches = [];
+  let match;
+  let entry;
+  let lockTimer;
+  let storageAvailable = true;
+  const sessionEntries = new Map();
+
+  function readEntry(id) {
+    if (sessionEntries.has(id)) return sessionEntries.get(id);
+    try {
+      const stored = JSON.parse(localStorage.getItem(storagePrefix + id));
+      if (stored && typeof stored === 'object') return stored;
+    } catch {}
+    return {};
+  }
+
+  function saveEntry() {
+    sessionEntries.set(match.id, entry);
+    try {
+      localStorage.setItem(storagePrefix + match.id, JSON.stringify(entry));
+    } catch {
+      storageAvailable = false;
+    }
+    share.hidden = false;
+  }
+
+  const within = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+  const validScore = score => Array.isArray(score) && score.length === 2 && score.every(value => within(value, 0, 99));
+  const pickLocked = () => Boolean(match.result) || Date.now() >= Date.parse(match.kickoff);
+  const playerNames = () => [...(match.starters || []), ...(match.substitutes || [])];
+  const scoreText = score => score.join('–');
+  const kickoffText = item => timeFormat.format(new Date(item.kickoff));
+  const savedMessage = message => storageAvailable ? message : message + ' Your browser can only keep this until you leave the page.';
+
+  function scorePoints(pick, actual) {
+    if (pick.every((goals, side) => goals === actual[side])) return 3;
+    return Math.sign(pick[0] - pick[1]) === Math.sign(actual[0] - actual[1]) ? 1 : 0;
+  }
+
+  function updatePrediction() {
+    const locked = pickLocked();
+    for (const control of prediction.elements) control.disabled = locked;
+    prediction.hidden = locked && !validScore(entry.pick);
+    const pick = validScore(entry.pick) ? 'Your pick ' + scoreText(entry.pick) + '.' : '';
+    let status = locked ? 'Predictions closed at kick-off.' : pick ? savedMessage('Saved. You can change your pick until kick-off.') : '';
+    if (locked && pick) {
+      status = pick + ' ' + status;
+      if (validScore(match.result)) {
+        const points = scorePoints(entry.pick, match.result);
+        status += ` You earned ${points} ${points === 1 ? 'point' : 'points'}.`;
+      }
+    }
+    byId('prediction-status').textContent = status;
+  }
+
+  function renderPlayers() {
+    const names = playerNames();
+    const canRate = validScore(match.result) && names.length > 0;
+    ratings.hidden = !canRate;
+    byId('players').replaceChildren();
+    byId('motm').replaceChildren(new Option('Choose a player', ''));
+    byId('ratings-status').textContent = '';
+    if (!canRate) {
+      byId('ratings-note').textContent = 'Ratings open once the final score and the players who took part have been added.';
+      return;
+    }
+    byId('ratings-note').textContent = 'Rate Albion players out of 10. You can leave a player unrated.';
+    for (const [heading, group] of [['Starting XI', match.starters || []], ['Substitutes used', match.substitutes || []]]) {
+      if (!group.length) continue;
+      const title = document.createElement('h3');
+      title.textContent = heading;
+      byId('players').append(title);
+      for (const name of group) {
+        const index = names.indexOf(name);
+        const row = document.createElement('div');
+        const label = document.createElement('label');
+        const input = document.createElement('select');
+        row.className = 'rating-row';
+        input.id = 'rating-' + index;
+        input.name = input.id;
+        label.htmlFor = input.id;
+        label.textContent = name;
+        input.add(new Option('Unrated', ''));
+        for (let value = 1; value <= 10; value++) input.add(new Option(String(value), String(value)));
+        const saved = entry.ratings?.[name];
+        if (within(saved, 1, 10)) input.value = String(saved);
+        row.append(label, input);
+        byId('players').append(row);
+        byId('motm').add(new Option(name, name));
+      }
+    }
+    if (names.includes(entry.motm)) {
+      byId('motm').value = entry.motm;
+      byId('ratings-status').textContent = 'Your Man of the Match is ' + entry.motm + '.';
+    }
+  }
+
+  function choose(id) {
+    match = matches.find(item => item.id === id);
+    if (!match) return;
+    entry = readEntry(id);
+    fixtures.value = id;
+    const url = new URL(location.href);
+    url.searchParams.set('fixture', id);
+    history.replaceState(null, '', url);
+    clearTimeout(lockTimer);
+    byId('match-name').textContent = `${match.home} v ${match.away}`;
+    byId('match-info').textContent = `${match.competition} · ${kickoffText(match)}`;
+    byId('match-score').hidden = !validScore(match.result);
+    byId('match-score').textContent = validScore(match.result) ? `Full time · ${scoreText(match.result)}` : '';
+    byId('source').href = match.source;
+    byId('home-name').textContent = match.home;
+    byId('away-name').textContent = match.away;
+    const pick = validScore(entry.pick) ? entry.pick : ['', ''];
+    prediction.elements.home.value = pick[0];
+    prediction.elements.away.value = pick[1];
+    byId('share-status').textContent = '';
+    byId('share-text').hidden = true;
+    share.hidden = !validScore(entry.pick) && !entry.motm;
+    updatePrediction();
+    renderPlayers();
+    if (!pickLocked()) {
+      const checkLock = () => {
+        if (pickLocked()) updatePrediction();
+        else lockTimer = setTimeout(checkLock, Math.min(Date.parse(match.kickoff) - Date.now(), 2147483647));
+      };
+      checkLock();
+    }
+  }
+
+  prediction.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!match || pickLocked()) {
+      updatePrediction();
+      return;
+    }
+    const pick = [prediction.elements.home.valueAsNumber, prediction.elements.away.valueAsNumber];
+    if (!validScore(pick)) return;
+    entry = { ...entry, pick };
+    saveEntry();
+    updatePrediction();
+  });
+
+  ratings.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!match || !validScore(match.result) || ratings.hidden) return;
+    const names = playerNames();
+    const motm = byId('motm').value;
+    if (!names.includes(motm)) return;
+    const values = names.flatMap((name, index) => {
+      const value = Number(ratings.elements.namedItem('rating-' + index).value);
+      return within(value, 1, 10) ? [[name, value]] : [];
+    });
+    entry = { ...entry, motm, ratings: Object.fromEntries(values) };
+    saveEntry();
+    byId('ratings-status').textContent = savedMessage(`Saved ${values.length} of ${names.length} ratings. Your Man of the Match is ${motm}.`);
+  });
+
+  share.addEventListener('click', async () => {
+    const lines = [`${match.home} v ${match.away}`];
+    if (validScore(entry.pick)) lines.push('My prediction ' + scoreText(entry.pick));
+    if (entry.motm) {
+      lines.push('My Man of the Match · ' + entry.motm);
+      for (const name of playerNames()) {
+        const value = entry.ratings?.[name];
+        if (within(value, 1, 10)) lines.push(`${name} ${value}/10`);
+      }
+    }
+    const text = [...lines, location.href].join('\n');
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Albion Matchday', text });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      byId('share-status').textContent = 'Copied your picks and match link.';
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      const field = byId('share-text');
+      field.value = text;
+      field.hidden = false;
+      field.select();
+    }
+  });
+
+  fixtures.addEventListener('change', () => choose(fixtures.value));
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && match && pickLocked()) updatePrediction();
+  });
+
+  async function load() {
+    try {
+      const response = await fetch('matchday-fixtures.json', { cache: 'no-cache' });
+      if (!response.ok) throw new Error('Fixtures unavailable');
+      matches = await response.json();
+      const now = Date.now();
+      const latest = matches.findLast(item => validScore(item.result) && item.starters?.length);
+      const next = matches.find(item => !item.result && Date.parse(item.kickoff) > now);
+      const requested = new URL(location.href).searchParams.get('fixture');
+      const first = matches.find(item => item.id === requested) || next || latest || matches[0];
+      for (const item of matches) fixtures.add(new Option(`${item.home} v ${item.away} · ${kickoffText(item)}`, item.id));
+      if (latest) {
+        recent.hidden = false;
+        recent.addEventListener('click', () => choose(latest.id));
+      }
+      choose(first.id);
+      byId('load-status').hidden = true;
+      byId('matchday').hidden = false;
+    } catch {
+      byId('load-status').textContent = 'Fixtures are temporarily unavailable. Please reopen Matchday in a moment.';
+    }
+  }
+
+  load();
+})();

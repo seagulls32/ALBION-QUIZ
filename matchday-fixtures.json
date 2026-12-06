@@ -1,0 +1,35 @@
+[
+  {
+    "id": "2026-12-05-forest",
+    "home": "Nottingham Forest", "away": "Albion",
+    "competition": "Premier League", "kickoff": "2026-12-05T17:30:00Z",
+    "source": "https://www.brightonandhovealbion.com/media-article/nottingham-forest-0-albion-0-stalemate-at-the-city-ground",
+    "result": [0, 0],
+    "starters": ["Bart Verbruggen", "Costinha", "Pascal Struijk", "Luka Vušković", "Ferdi Kadıoğlu", "Diego Gómez", "Pascal Groß", "Chema Andrés", "Yasin Ayari", "Maxim De Cuyper", "Georginio Rutter"],
+    "substitutes": ["Jaouen Hadjam", "Yankuba Minteh", "Jack Hinshelwood", "Charalampos Kostoulas"]
+  },
+  {
+    "id": "2026-12-10-monaco",
+    "home": "Albion", "away": "AS Monaco",
+    "competition": "UEFA Conference League", "kickoff": "2026-12-10T20:00:00Z",
+    "source": "https://www.brightonandhovealbion.com/uefa-conference-supporter-info"
+  },
+  {
+    "id": "2026-12-13-everton",
+    "home": "Albion", "away": "Everton",
+    "competition": "Premier League", "kickoff": "2026-12-13T14:00:00Z",
+    "source": "https://www.brightonandhovealbion.com/media-article/albion-fixture-changes-for-december"
+  },
+  {
+    "id": "2026-12-17-panathinaikos",
+    "home": "Panathinaikos", "away": "Albion",
+    "competition": "UEFA Conference League", "kickoff": "2026-12-17T20:00:00Z",
+    "source": "https://www.brightonandhovealbion.com/uefa-conference-supporter-info"
+  },
+  {
+    "id": "2026-12-20-ipswich",
+    "home": "Albion", "away": "Ipswich Town",
+    "competition": "Premier League", "kickoff": "2026-12-20T14:00:00Z",
+    "source": "https://www.brightonandhovealbion.com/media-article/albion-fixture-changes-for-december"
+  }
+]
