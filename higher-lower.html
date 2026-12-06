@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b38">
+  <title>Higher or Lower | Albion Games</title>
+  <link rel="stylesheet" href="matchday.css">
+  <script src="game-effects.js" defer></script>
+  <script src="higher-lower-bank.js" defer></script>
+  <script src="higher-lower.js" defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #edf3fa; color: #142b48; font: 16px system-ui, sans-serif; }
+    main { width: min(100%, 640px); margin: auto; padding: 14px 14px 24px; }
+    .hl-options, .hl-actions, .hl-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .hl-options { margin: 16px 0; }
+    label { display: grid; gap: 5px; font-weight: 700; }
+    select, button { font: inherit; min-height: 48px; border-radius: 10px; }
+    select { width: 100%; color: #142b48; background: white; border: 1px solid #7893b4; padding: 8px; }
+    button { color: white; background: #0057ae; border: 1px solid transparent; padding: 8px; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    .hl-secondary { background: white; color: #12375c; border-color: #7893b4; }
+    .hl-bank { background: #f3ce5e; color: #142b48; }
+    .hl-pair { margin: 10px 0; }
+    .hl-card { background: #132f54; color: white; border-radius: 16px; padding: 14px 10px; display: flex; flex-direction: column; min-height: 158px; overflow-wrap: anywhere; }
+    .hl-card + .hl-card { background: #064887; }
+    .hl-card h2 { font-size: clamp(1rem, 4.5vw, 1.4rem); margin: 7px 0; }
+    .hl-card small { color: #e0ecfb; }
+    .hl-value { display: block; color: #f4d76a; font-size: clamp(1.4rem, 7vw, 2.25rem); font-weight: 800; margin-top: auto; padding-top: 7px; }
+    .hl-score { font-weight: 700; margin: 10px 0; }
+    .hl-feedback { min-height: 3em; margin: 10px 0; font-weight: 650; }
+    .hl-feedback[data-feedback="miss"] { color: #922929; }
+    .hl-feedback[data-feedback="correct"] { color: #155d37; }
+    .hl-rules, .hl-sources { font-size: .9rem; line-height: 1.5; }
+    .hl-rules { margin: 10px 0; }
+    .hl-sources { margin-top: 18px; }
+    .hl-sources a { color: #004d9c; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="matchday-toolbar">
+      <a href="hub.html">← Albion Games</a>
+      <button type="button" class="sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="false" hidden>Sound <span data-sound-state>Off</span></button>
+    </div>
+    <header class="matchday-hero">
+      <h1>Higher or Lower</h1>
+      <p>Compare Albion players and build your streak.</p>
+    </header>
+    <div class="hl-options">
+      <label>Category
+        <select id="category">
+          <option value="appearances">PL appearances</option>
+          <option value="goals">PL goals</option>
+          <option value="fees">Transfer fees</option>
+        </select>
+      </label>
+      <label>Mode
+        <select id="mode">
+          <option value="streak">Streak</option>
+          <option value="bank">Bank points</option>
+        </select>
+      </label>
+    </div>
+    <p class="hl-rules" id="rules"></p>
+    <p class="hl-score" id="score"></p>
+    <div class="hl-pair">
+      <section class="hl-card">
+        <small>Known</small>
+        <h2 id="known-name"></h2>
+        <small id="known-detail"></small>
+        <span class="hl-value" id="known-value"></span>
+      </section>
+      <section class="hl-card">
+        <small>Challenger</small>
+        <h2 id="challenger-name"></h2>
+        <small id="challenger-detail"></small>
+        <span class="hl-value" id="challenger-value"></span>
+      </section>
+    </div>
+    <div class="hl-actions">
+      <button type="button" id="higher">↑ Higher</button>
+      <button type="button" id="lower">↓ Lower</button>
+    </div>
+    <p class="hl-feedback" id="feedback" role="status"></p>
+    <div class="hl-actions">
+      <button type="button" class="hl-bank" id="bank" hidden>Bank points</button>
+      <button type="button" class="hl-secondary" id="end">End game</button>
+    </div>
+    <details class="hl-sources">
+      <summary>Stats and sources</summary>
+      <p>Every figure is frozen through the 2025/26 season. Premier League totals count Albion appearances and goals only. Transfer fees use figures listed for permanent deals in euros and may differ from amounts reported elsewhere.</p>
+      <ul>
+        <li><a href="https://www.myfootballfacts.com/premier-league/all-time-premier-league/clubs/brighton-and-hove-albion/brighton-hove-albion-premier-league-appearances/">My Football Facts · Appearances</a></li>
+        <li><a href="https://www.myfootballfacts.com/premier-league/all-time-premier-league/clubs/brighton-and-hove-albion/brighton-hove-albion-premier-league-goalscorers/">My Football Facts · Goals</a></li>
+        <li><a href="https://www.transfermarkt.com/brighton-amp-hove-albion/transferrekorde/verein/1237">Transfermarkt · Arrivals</a></li>
+        <li><a href="https://www.transfermarkt.co.uk/brighton-amp-hove-albion/rekordabgaenge/verein/1237">Transfermarkt · Departures</a></li>
+      </ul>
+    </details>
+  </main>
+</body>
+</html>
