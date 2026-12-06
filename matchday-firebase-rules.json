@@ -1,0 +1,70 @@
+{
+  "matchdayFixtures": {
+    ".read": true
+  },
+  "matchdayGroups": {
+    "$code": {
+      "owner": {
+        ".write": "auth != null && $code.matches(/^[a-f0-9]{32}$/) && !data.exists() && newData.val() == auth.uid"
+      },
+      "members": {
+        ".read": "auth != null && root.child('matchdayGroups').child($code).child('members').child(auth.uid).exists()",
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid && $code.matches(/^[a-f0-9]{32}$/) && newData.exists() && root.child('matchdayGroups').child($code).child('owner').exists()",
+          ".validate": "newData.hasChildren(['nickname'])",
+          "nickname": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  },
+  "matchdayPredictions": {
+    "$code": {
+      "$fixture": {
+        ".read": "auth != null && root.child('matchdayGroups').child($code).child('members').child(auth.uid).exists() && root.child('matchdayFixtures').child($fixture).child('kickoff').isNumber() && now >= root.child('matchdayFixtures').child($fixture).child('kickoff').val()",
+        "$uid": {
+          ".read": "auth != null && root.child('matchdayGroups').child($code).child('members').child(auth.uid).exists() && auth.uid == $uid",
+          ".write": "auth != null && root.child('matchdayGroups').child($code).child('members').child(auth.uid).exists() && auth.uid == $uid && root.child('matchdayFixtures').child($fixture).child('kickoff').isNumber() && now < root.child('matchdayFixtures').child($fixture).child('kickoff').val() && !root.child('matchdayFixtures').child($fixture).child(\"ratingOpen\").exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['home','away'])",
+          "home": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 99"
+          },
+          "away": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 99"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  },
+  "matchdayRatings": {
+    "$code": {
+      "$fixture": {
+        ".read": "auth != null && root.child('matchdayGroups').child($code).child('members').child(auth.uid).exists() && root.child('matchdayFixtures').child($fixture).child('ratingOpen').val() == true",
+        "$uid": {
+          ".write": "auth != null && root.child('matchdayGroups').child($code).child('members').child(auth.uid).exists() && auth.uid == $uid && root.child('matchdayFixtures').child($fixture).child('ratingOpen').val() == true && newData.exists()",
+          ".validate": "newData.hasChildren(['motm'])",
+          "motm": {
+            ".validate": "newData.isString() && newData.val().matches(/^p[0-9]{1,2}$/) && root.child('matchdayFixtures').child($fixture).child('players').child(newData.val()).exists()"
+          },
+          "scores": {
+            ".validate": "newData.hasChildren()",
+            "$player": {
+              ".validate": "root.child('matchdayFixtures').child($fixture).child('players').child($player).exists() && newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 1 && newData.val() <= 10"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "2026-12-05-forest": {
+    "kickoff": 1796491800000,
+    "ratingOpen": true,
+    "players": {
+      "p0": "Bart Verbruggen",
+      "p1": "Costinha",
+      "p2": "Pascal Struijk",
+      "p3": "Luka Vušković",
+      "p4": "Ferdi Kadıoğlu",
+      "p5": "Diego Gómez",
+      "p6": "Pascal Groß",
+      "p7": "Chema Andrés",
+      "p8": "Yasin Ayari",
+      "p9": "Maxim De Cuyper",
+      "p10": "Georginio Rutter",
+      "p11": "Jaouen Hadjam",
+      "p12": "Yankuba Minteh",
+      "p13": "Jack Hinshelwood",
+      "p14": "Charalampos Kostoulas"
+    }
+  },
+  "2026-12-10-monaco": {
+    "kickoff": 1796932800000
+  },
+  "2026-12-13-everton": {
+    "kickoff": 1797170400000
+  },
+  "2026-12-17-panathinaikos": {
+    "kickoff": 1797537600000
+  },
+  "2026-12-20-ipswich": {
+    "kickoff": 1797775200000
+  }
+}

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#081b37">
   <link rel="stylesheet" href="matchday.css">
-  <script src="matchday-votes.js" defer></script>
+  <script src="matchday-votes.js?v=2" defer></script>
   <title>Albion Matchday | Albion Games</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -32,6 +32,12 @@
     #ratings label[for="motm"] { display: block; margin-top: 14px; }
     .match-note, .privacy { color: #3f5670; font-size: .91rem; }
     a { color: #00488b; }
+    .group-form { display: grid; gap: 5px; margin-top: 8px; }
+    .group-form input { width: 100%; }
+    .group-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .group-table th, .group-table td { text-align: left; padding: 6px 4px; border-top: 1px solid #e0e8f2; overflow-wrap: anywhere; }
+    .group-table th:not(:first-child), .group-table td:not(:first-child) { text-align: right; }
+    #group-link { display: block; width: 100%; margin: 6px 0; }
     #share-text { margin-top: 8px; width: 100%; min-height: 85px; }
   </style>
 </head>
@@ -47,6 +53,32 @@
     <label for="fixture">Choose a match</label>
     <select id="fixture"></select>
     <button type="button" id="recent" hidden>Rate the latest finished match</button>
+    <section class="match-panel" aria-labelledby="group-heading">
+      <h2 id="group-heading">Matchday group</h2>
+      <div id="group-setup">
+        <p class="match-note">Create a group or use an invite from your mates.</p>
+        <div class="group-form">
+          <label for="group-nickname">Your nickname</label>
+          <input id="group-nickname" maxlength="24" autocomplete="nickname">
+          <label for="group-code">Invite link or code</label>
+          <input id="group-code" maxlength="300" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <div class="actions">
+            <button id="group-join" type="button" disabled>Join group</button>
+            <button id="group-create" type="button" class="secondary" disabled>Create group</button>
+          </div>
+        </div>
+      </div>
+      <div id="group-controls" hidden>
+        <p id="group-name"></p>
+        <label for="group-link">Invite link</label>
+        <input id="group-link" readonly>
+        <div class="actions">
+          <button id="group-copy" type="button">Copy invite</button>
+          <button id="group-leave" type="button" class="secondary">Leave group on this device</button>
+        </div>
+      </div>
+      <p id="group-status" role="status"></p>
+    </section>
     <section class="match-panel" aria-labelledby="match-name">
       <h2 id="match-name"></h2>
       <p id="match-info"></p>
@@ -76,10 +108,17 @@
       </form>
       <p id="ratings-status" role="status"></p>
     </section>
+    <section id="group-results" class="match-panel" aria-labelledby="group-results-title" hidden>
+      <h2 id="group-results-title">Group results</h2>
+      <h3>Predictions</h3>
+      <div id="group-predictions"></div>
+      <h3>Player ratings &amp; Man of the Match</h3>
+      <div id="group-ratings"></div>
+    </section>
     <div class="actions"><button type="button" id="share" class="secondary" hidden>Share my picks</button></div>
     <p id="share-status" role="status"></p>
     <textarea id="share-text" aria-label="Share text" readonly hidden></textarea>
-    <p class="privacy">Your picks and ratings are saved on this device.</p>
+    <p class="privacy">Solo picks and ratings stay on this device. Saves made in a group are also stored with that group.</p>
   </div>
 </main>
 </body>

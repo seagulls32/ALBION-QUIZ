@@ -15,6 +15,7 @@
   let entry;
   let lockTimer;
   let storageAvailable = true;
+  let group;
   const sessionEntries = new Map();
 
   function readEntry(id) {
@@ -131,6 +132,7 @@
     share.hidden = !validScore(entry.pick) && !entry.motm;
     updatePrediction();
     renderPlayers();
+    group?.watchFixture(match);
     if (!pickLocked()) {
       const checkLock = () => {
         if (pickLocked()) updatePrediction();
@@ -140,7 +142,7 @@
     }
   }
 
-  prediction.addEventListener('submit', event => {
+  prediction.addEventListener('submit', async event => {
     event.preventDefault();
     if (!match || pickLocked()) {
       updatePrediction();
@@ -151,9 +153,21 @@
     entry = { ...entry, pick };
     saveEntry();
     updatePrediction();
+    if (group?.active()) {
+      const item = match;
+      const message = byId('prediction-status');
+      message.textContent = 'Saved on this device. Sending to your group…';
+      try {
+        if (await group.savePrediction(item, pick) && match === item && !pickLocked()) {
+          message.textContent = 'Saved to your group. Your pick stays hidden from them until kick-off.';
+        }
+      } catch {
+        if (match === item) message.textContent = 'Saved on this device only. The group did not accept the pick.';
+      }
+    }
   });
 
-  ratings.addEventListener('submit', event => {
+  ratings.addEventListener('submit', async event => {
     event.preventDefault();
     if (!match || !validScore(match.result) || ratings.hidden) return;
     const names = playerNames();
@@ -166,6 +180,18 @@
     entry = { ...entry, motm, ratings: Object.fromEntries(values) };
     saveEntry();
     byId('ratings-status').textContent = savedMessage(`Saved ${values.length} of ${names.length} ratings. Your Man of the Match is ${motm}.`);
+    if (group?.active()) {
+      const item = match;
+      const message = byId('ratings-status');
+      message.textContent = 'Saved on this device. Sending to your group…';
+      try {
+        if (await group.saveRatings(item, entry) && match === item) {
+          message.textContent = `Saved ${values.length} ratings to your group. Your Man of the Match is ${motm}.`;
+        }
+      } catch {
+        if (match === item) message.textContent = 'Saved on this device only. The group did not accept the ratings.';
+      }
+    }
   });
 
   share.addEventListener('click', async () => {
@@ -218,6 +244,13 @@
       choose(first.id);
       byId('load-status').hidden = true;
       byId('matchday').hidden = false;
+      import('./matchday-shared.js').then(({ matchdayGroup }) => {
+        group = matchdayGroup({ scorePoints, scoreText });
+        group.watchFixture(match);
+      }).catch(() => {
+        byId('group-setup').hidden = true;
+        byId('group-status').textContent = 'Group results are temporarily unavailable. You can still save your own picks.';
+      });
     } catch {
       byId('load-status').textContent = 'Fixtures are temporarily unavailable. Please reopen Matchday in a moment.';
     }
