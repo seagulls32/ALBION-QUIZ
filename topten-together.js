@@ -13,9 +13,6 @@ const previousRoomMode = 'albion-top-ten-v2';
 // The installed Firebase rules accept this room protocol. The question bank is independently versioned.
 const roomMode = 'albion-top-ten-v3';
 const bankVersion = 4;
-// Current deployed rules reject the additional field. Enable only after the
-// project owner approves and verifies the additive validation change.
-const ALLOW_SCOPED_SHARED_BANK = false;
 const bankKey = room => room?.mode === roomMode && room.bankVersion !== undefined
   ? room.mode + ':' + room.bankVersion : room?.mode;
 const validCode = code => /^[A-HJ-NP-Z2-9]{6}$/.test(code);
@@ -123,9 +120,7 @@ export async function startTogether({ questions, legacyV3Bank, previousBank, nor
   const url = new URL(location.href);
   const requestedCode = url.searchParams.get('room')?.toUpperCase();
   if (requestedCode && validCode(requestedCode)) $('code').value = requestedCode;
-  $('bank-note').textContent = ALLOW_SCOPED_SHARED_BANK
-    ? 'New rooms use the last-25-years question bank.'
-    : 'New shared rooms still use the original question bank. Solo uses the last-25-years bank.';
+  $('bank-note').textContent = 'New rooms use the last-25-years question bank.';
   const connectionMessage = () => online ? '' : 'Connecting to Play Together…';
 
   function render() {
@@ -247,12 +242,10 @@ export async function startTogether({ questions, legacyV3Bank, previousBank, nor
   }
 
   $('create').onclick = action(async () => {
-    const bank = ALLOW_SCOPED_SHARED_BANK ? questions : legacyV3Bank;
     const newRoom = {
-      mode: roomMode, host: uid, deck: shuffledDeck(bank.length),
+      mode: roomMode, bankVersion, host: uid, deck: shuffledDeck(questions.length),
       players: { [uid]: { name: 'Host' } }
     };
-    if (ALLOW_SCOPED_SHARED_BANK) newRoom.bankVersion = bankVersion;
     for (let attempt = 0; attempt < 3; attempt++) {
       const roomCode = Array.from(crypto.getRandomValues(new Uint8Array(6)), byte => codeAlphabet[byte % codeAlphabet.length]).join('');
       const result = await runTransaction(roomAt(roomCode), current => {

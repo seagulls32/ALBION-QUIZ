@@ -164,7 +164,7 @@ function selectMode(together) {
   $('choose-together').setAttribute('aria-pressed', together);
   if (together && !togetherReady) {
     $('team-status').textContent = 'Connecting to Play Together…';
-    togetherReady = import('./topten-together.js?v=6')
+    togetherReady = import('./topten-together.js?v=7')
       .then(({ startTogether }) => startTogether({ questions: raw, legacyV3Bank, previousBank, normalize: norm, match, renderBoard }))
       .catch(() => {
         togetherReady = null;
