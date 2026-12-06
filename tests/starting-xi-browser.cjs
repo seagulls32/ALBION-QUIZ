@@ -54,7 +54,7 @@ const sdk = {
   });
  }
  const [host,guest]=pages;
- await host.goto(base+'starting-xi-together.html?v=4');
+ await host.goto(base+'starting-xi-together.html?v=5');
  const toggle=host.getByRole('button',{name:'Sound: Off'});
  await toggle.click();
  assert.equal(await host.getByRole('button',{name:'Sound: On'}).getAttribute('aria-pressed'),'true');
@@ -66,7 +66,7 @@ const sdk = {
  await host.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t;}}}));
  await host.locator('#copy').click();
  const invite=await host.evaluate(()=>window.copied);
- assert.equal(invite,base+'starting-xi-together.html?v=4&room='+code);
+ assert.equal(invite,base+'starting-xi-together.html?v=5&room='+code);
  await guest.goto(invite); assert.equal(await guest.locator('#code').inputValue(),code);
  await guest.locator('#join').click(); await host.getByText('1 player has joined.').waitFor();
  await guest.getByText('Waiting for the host to start',{exact:true}).waitFor(); assert.equal(await guest.locator('#start').isVisible(),false);
