@@ -9,7 +9,7 @@
   <script src="game-effects.js" defer></script>
   <script src="higher-lower-bank.js" defer></script>
   <script src="albion-bridge-bank.js" defer></script>
-  <script src="albion-bridge.js?v=4" defer></script>
+  <script src="albion-bridge.js?v=5" defer></script>
   <style>
     * { box-sizing: border-box; }
     main { margin: auto; max-width: 650px; padding: 12px 14px 28px; }
@@ -44,6 +44,7 @@
       padding: 6px 3px; overflow-wrap: anywhere; scroll-margin-block: 126px 12px;
     }
     .stone:disabled { cursor: default; }
+    .stone:disabled:not([data-result]) { color: #b9c9da; }
     .stone:not(:disabled) { background: #125b9e; color: white; border-color: #a9cbfa; }
     .stone[data-result="safe"] { color: white; background: #185b3e; border-color: #74bb97; }
     .stone[data-result="lie"] { color: #ffe3e0; background: #732d36; border-color: #f3a6a4; }
@@ -111,7 +112,7 @@
     </div>
     <details>
       <summary>How to play</summary>
-      <p>Tap a true clue to move onto that stone. Only stones you can reach show clues, including those beside, behind or diagonally next to you. A wrong choice costs one life.</p>
+      <p>Start at the Goldstone on the bottom row and work up to the Amex. Nearby clues stay visible once uncovered. You can move onto an adjacent stone, including diagonally or backwards. A wrong choice costs one life.</p>
     </details>
     <details>
       <summary>Clue sources</summary>

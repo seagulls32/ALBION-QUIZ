@@ -8,7 +8,7 @@ const { chromium, devices } = require('playwright');
 const base = (process.env.ALBION_BASE || 'http://127.0.0.1:8765').replace(/\/$/, '') + '/';
 const url = path => new URL(path, base).toString();
 const sections = {
-  Quizzes: ['index.html', 'index.html#who-am-i', 'topten.html?v=6', 'higher-lower.html', 'albion-bridge.html?v=4'],
+  Quizzes: ['index.html', 'index.html#who-am-i', 'topten.html?v=6', 'higher-lower.html', 'albion-bridge.html?v=5'],
   Arcade: ['penalty.html', 'palace-wall.html'],
   'Play with mates': ['starting-xi-together.html?v=5', 'multiplayer.html', 'topten.html?v=6&mode=together', 'penalty-multi.html?v=4'],
   Matchday: ['matchday.html?v=4', 'albion-news.html?v=3']
@@ -77,6 +77,10 @@ const expected = Object.values(sections).flat();
         await page.locator('#board .stone').first().waitFor({ state: 'visible' });
         assert.equal(await page.locator('#board .stone').count(), 32);
         assert.equal(await page.locator('#board .stone:enabled').count(), 4);
+        const rows = page.locator('#board .bridge-row');
+        assert.equal(await rows.first().getAttribute('aria-label'), 'Amex, finish');
+        assert.equal(await rows.last().getAttribute('aria-label'), 'Goldstone, start');
+        assert.equal(await rows.last().locator('.stone:enabled').count(), 4);
         assert.ok(await page.locator('#board').evaluate(board => {
           const bounds = board.getBoundingClientRect();
           return bounds.top >= 0 && bounds.bottom <= innerHeight;
