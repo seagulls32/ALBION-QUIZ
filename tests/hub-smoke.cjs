@@ -7,10 +7,13 @@ const assert = require('node:assert/strict');
 const { chromium, devices } = require('playwright');
 const base = (process.env.ALBION_BASE || 'http://127.0.0.1:8765').replace(/\/$/, '') + '/';
 const url = path => new URL(path, base).toString();
-const expected = [
-  'index.html', 'index.html#who-am-i', 'penalty.html', 'palace-wall.html', 'higher-lower.html', 'albion-bridge.html?v=4', 'topten.html?v=5',
-  'starting-xi-together.html?v=5', 'multiplayer.html', 'penalty-multi.html?v=4'
-];
+const sections = {
+  Quizzes: ['index.html', 'index.html#who-am-i', 'topten.html?v=6', 'higher-lower.html', 'albion-bridge.html?v=4'],
+  Arcade: ['penalty.html', 'palace-wall.html'],
+  'Play with mates': ['starting-xi-together.html?v=5', 'multiplayer.html', 'topten.html?v=6&mode=together', 'penalty-multi.html?v=4'],
+  Matchday: ['matchday.html?v=4', 'albion-news.html?v=3']
+};
+const expected = Object.values(sections).flat();
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, proxy: base.startsWith('http://127.0.0.1:') || !process.env.HTTPS_PROXY ? undefined : { server: process.env.HTTPS_PROXY }, args: ['--no-sandbox'] });
@@ -30,7 +33,20 @@ const expected = [
         assert.equal(await page.title(), 'Albion Games');
         const hrefs = await page.locator('.game-card').evaluateAll(cards => cards.map(c => c.getAttribute('href')));
         assert.deepEqual(hrefs, expected);
-        await page.locator('.game-card').last().scrollIntoViewIfNeeded();
+        assert.equal(await page.locator('.game-card:visible').count(), 0);
+        assert.ok(await page.locator('#weekly-challenge').isVisible());
+        for (const [name, links] of Object.entries(sections)) {
+          const button = page.getByRole('button', { name, exact: true });
+          const bounds = await button.boundingBox();
+          assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= await page.evaluate(() => innerHeight), name + ' is visible without scrolling');
+          await button.click();
+          assert.equal(await button.getAttribute('aria-expanded'), 'true');
+          assert.equal(await page.locator('.hub-category[aria-expanded=true]').count(), 1);
+          assert.deepEqual(await page.locator('.game-card:visible').evaluateAll(cards => cards.map(card => card.getAttribute('href'))), links);
+          await page.evaluate(() => scrollTo(0, 0));
+        }
+        await page.getByRole('button', { name: 'Matchday', exact: true }).click();
+        assert.equal(await page.locator('.game-card:visible').count(), 0);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': no horizontal overflow');
         const amex = await context.request.get(url('amex-stadium.webp'));
         assert.ok(amex.ok());
@@ -51,6 +67,11 @@ const expected = [
           const endpoint = await context.request.get(url(href));
           assert.ok(endpoint.ok(), href + ' responds');
         }
+        const quizzes = page.getByRole('button', { name: 'Quizzes' });
+        await quizzes.focus();
+        await page.keyboard.press('Space');
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        assert.equal(await quizzes.getAttribute('aria-expanded'), 'true');
         await page.getByRole('link', { name: /Albion Bridge/ }).focus();
         await page.keyboard.press('Enter');
         await page.locator('#board .stone').first().waitFor({ state: 'visible' });
@@ -61,7 +82,7 @@ const expected = [
           return bounds.top >= 0 && bounds.bottom <= innerHeight;
         }), label + ': all Bridge rows fit in the opening viewport');
         assert.deepEqual(errors, [], label + ': no uncaught Hub or Bridge errors');
-        console.log('PASS:', label, 'Hub, ten links, stadium image, manifest, sound preference, and full Bridge board');
+        console.log('PASS:', label, 'four Hub sections, every destination, manifest, sound preference, and full Bridge board');
       } finally { await context.close(); }
     }
   } finally { await browser.close(); }
