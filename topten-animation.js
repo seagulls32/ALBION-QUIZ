@@ -62,7 +62,7 @@
             paint(board, next, displayed, false);
           }
           step();
-        }, reducedMotion.matches ? 75 : 185);
+        }, reducedMotion.matches ? 75 : 250);
         return;
       }
       if (revealIndex < remaining.length) {
@@ -75,7 +75,7 @@
             board.children[shown].classList.add('revealed');
           }
         }
-        state.timer = setTimeout(step, 140);
+        state.timer = setTimeout(step, 190);
         return;
       }
       paint(board, next);
