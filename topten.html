@@ -216,7 +216,10 @@ function selectMode(together) {
 $('choose-solo').onclick = () => selectMode(false);
 $('choose-together').onclick = () => selectMode(true);
 if (weeklyTopTen) document.querySelector('.mode-picker').hidden = true;
-else if (new URL(location.href).searchParams.has('room')) selectMode(true);</script>
+else {
+  const mode = new URL(location.href).searchParams;
+  if (mode.has('room') || mode.get('mode') === 'together') selectMode(true);
+}</script>
 <style>.topten .slot.tt-scan { background: #e5ae38; color: #081b37; box-shadow: inset 0 0 0 2px #ffe082; }</style>
 <script src="topten-animation.js?v=5"></script>
 </body></html>

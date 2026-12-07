@@ -19,7 +19,7 @@
   <link rel="manifest" href="hub.webmanifest">
   <link rel="apple-touch-icon" href="albion-home-icon-192.png">
   <link rel="stylesheet" href="matchday.css">
-  <link rel="stylesheet" href="hub.css">
+  <link rel="stylesheet" href="hub.css?v=2">
   <script src="game-effects.js"></script>
   <title>Albion Games</title>
 </head>
@@ -32,81 +32,161 @@
       </div>
       <div class="hub-hero-copy">
         <h1>Albion Games</h1>
-        <p>Brighton &amp; Hove Albion fan quizzes</p>
-        <nav class="hub-jumps" aria-label="Hub sections">
-          <a href="#solo">Play solo <span aria-hidden="true">↓</span></a>
-          <a href="#multiplayer">With friends <span aria-hidden="true">↓</span></a>
-          <a href="matchday.html?v=4">Matchday <span aria-hidden="true">›</span></a>
-          <a href="albion-news.html?v=3">Albion News &amp; Updates <span aria-hidden="true">›</span></a>
-        </nav>
+        <p>Brighton &amp; Hove Albion fan games</p>
       </div>
     </header>
     <a id="weekly-challenge" class="weekly-card" href="index.html" hidden>
       <span class="weekly-icon" aria-hidden="true">★</span>
-      <span><strong>Matchday Challenge</strong><small></small></span>
+      <span><strong>This week’s challenge</strong><small></small></span>
       <span aria-hidden="true">›</span>
     </a>
-    <h2 id="solo">Solo</h2>
-    <div class="game-grid">
-      <a class="game-card" href="index.html">
-        <span class="game-mark xi-mark" aria-hidden="true"></span>
-        <span><strong>Starting XI</strong><small>Name the line-up from a classic match.</small></span>
-        <span aria-hidden="true">›</span>
-      </a>
-      <a class="game-card game-card-clues" href="index.html#who-am-i">
-        <span class="game-mark" aria-hidden="true">?</span>
-        <span><strong>Who Am I?</strong><small>Identify the Albion player from the clues.</small></span>
-        <span aria-hidden="true">›</span>
-      </a>
-      <a class="game-card game-card-penalty" href="penalty.html">
-        <span class="game-mark" aria-hidden="true">⚽</span>
-        <span><strong>Penalty Shootout</strong><small>Five penalties. Can you beat the keeper?</small></span>
-        <span aria-hidden="true">›</span>
-      </a>
-      <a class="game-card" href="palace-wall.html">
-        <span class="game-mark" aria-hidden="true">⚽</span>
-        <span><strong>Palace Wall</strong><small>Clear the derby wall with swerves and ricochets.</small></span>
-        <span aria-hidden="true">›</span>
-      </a>
-      <a class="game-card" href="higher-lower.html">
-        <span class="game-mark" aria-hidden="true">↕</span>
-        <span><strong>Higher or Lower</strong><small>Compare Albion goals, appearances and transfer fees.</small></span>
-        <span aria-hidden="true">›</span>
-      </a>
-      <a class="game-card" href="albion-bridge.html?v=4">
-        <span class="game-mark" aria-hidden="true">▰</span>
-        <span><strong>Albion Bridge</strong><small>Cross from the Goldstone to the Amex on true clues.</small></span>
-        <span aria-hidden="true">›</span>
-      </a>
+    <div id="hub-categories" class="hub-categories" aria-label="Albion Games sections" role="group" hidden>
+      <button type="button" class="hub-category hub-category-quiz" aria-expanded="false" aria-controls="solo">
+        <span class="hub-category-icon" aria-hidden="true">?</span>
+        <span>Quizzes</span>
+        <span class="hub-category-arrow" aria-hidden="true">⌄</span>
+      </button>
+      <button type="button" class="hub-category hub-category-arcade" aria-expanded="false" aria-controls="arcade">
+        <span class="hub-category-icon" aria-hidden="true">⚽</span>
+        <span>Arcade</span>
+        <span class="hub-category-arrow" aria-hidden="true">⌄</span>
+      </button>
+      <button type="button" class="hub-category hub-category-mates" aria-expanded="false" aria-controls="multiplayer">
+        <span class="hub-category-icon" aria-hidden="true">VS</span>
+        <span>Play with mates</span>
+        <span class="hub-category-arrow" aria-hidden="true">⌄</span>
+      </button>
+      <button type="button" class="hub-category hub-category-matchday" aria-expanded="false" aria-controls="matchday">
+        <span class="hub-category-icon" aria-hidden="true">▤</span>
+        <span>Matchday</span>
+        <span class="hub-category-arrow" aria-hidden="true">⌄</span>
+      </button>
     </div>
-    <h2 id="multiplayer">Solo or with friends</h2>
-    <div class="game-grid">
-      <a class="game-card game-card-topten" href="topten.html?v=5">
-        <span class="game-mark" aria-hidden="true">10</span>
-        <span><strong>Albion Top Ten</strong><small>Ten answers, three lives. Play solo or share a board.</small></span>
-        <span aria-hidden="true">›</span>
-      </a>
-    </div>
-    <h2>Multiplayer</h2>
-    <div class="game-grid">
-      <a class="game-card" href="starting-xi-together.html?v=5">
-        <span class="game-mark xi-mark" aria-hidden="true"></span>
-        <span><strong>Starting XI Play Together</strong><small>Fill one shared line-up with your mates.</small></span>
-        <span aria-hidden="true">›</span>
-      </a>
-      <a class="game-card game-card-clues" href="multiplayer.html">
-        <span class="game-mark" aria-hidden="true">VS</span>
-        <span><strong>Who Am I? Battle</strong><small>Race your mates to guess the player.</small></span>
-        <span aria-hidden="true">›</span>
-      </a>
-      <a class="game-card game-card-penalty" href="penalty-multi.html?v=4">
-        <span class="game-mark" aria-hidden="true">⚽</span>
-        <span><strong>Penalty Shootout Multiplayer</strong><small>Challenge a mate. Take turns shooting and saving.</small></span>
-        <span aria-hidden="true">›</span>
-      </a>
-    </div>
+    <section id="solo" aria-labelledby="solo-heading">
+      <h2 id="solo-heading">Quizzes</h2>
+      <div class="game-grid">
+        <a class="game-card" href="index.html">
+          <span class="game-mark xi-mark" aria-hidden="true"></span>
+          <span><strong>Starting XI</strong><small>Name the line-up from a classic match.</small></span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <a class="game-card game-card-clues" href="index.html#who-am-i">
+          <span class="game-mark" aria-hidden="true">?</span>
+          <span><strong>Who Am I?</strong><small>Identify the Albion player from the clues.</small></span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <a class="game-card game-card-topten" href="topten.html?v=6">
+          <span class="game-mark" aria-hidden="true">10</span>
+          <span><strong>Albion Top Ten</strong><small>Ten answers and three lives.</small></span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <a class="game-card" href="higher-lower.html">
+          <span class="game-mark" aria-hidden="true">↕</span>
+          <span><strong>Higher or Lower</strong><small>Compare Albion goals, appearances and transfer fees.</small></span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <a class="game-card" href="albion-bridge.html?v=4">
+          <span class="game-mark" aria-hidden="true">▰</span>
+          <span><strong>Albion Bridge</strong><small>Cross from the Goldstone to the Amex on true clues.</small></span>
+          <span aria-hidden="true">›</span>
+        </a>
+      </div>
+    </section>
+    <section id="arcade" aria-labelledby="arcade-heading">
+      <h2 id="arcade-heading">Arcade</h2>
+      <div class="game-grid">
+        <a class="game-card game-card-penalty" href="penalty.html">
+          <span class="game-mark" aria-hidden="true">⚽</span>
+          <span><strong>Penalty Shootout</strong><small>Five penalties. Can you beat the keeper?</small></span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <a class="game-card" href="palace-wall.html">
+          <span class="game-mark" aria-hidden="true">⚽</span>
+          <span><strong>Palace Wall</strong><small>Clear the derby wall with swerves and ricochets.</small></span>
+          <span aria-hidden="true">›</span>
+        </a>
+      </div>
+    </section>
+    <section id="multiplayer" aria-labelledby="multiplayer-heading">
+      <h2 id="multiplayer-heading">Play with mates</h2>
+      <div class="game-grid">
+        <a class="game-card" href="starting-xi-together.html?v=5">
+          <span class="game-mark xi-mark" aria-hidden="true"></span>
+          <span><strong>Starting XI Play Together</strong><small>Fill one shared line-up with your mates.</small></span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <a class="game-card game-card-clues" href="multiplayer.html">
+          <span class="game-mark" aria-hidden="true">VS</span>
+          <span><strong>Who Am I? Battle</strong><small>Race your mates to guess the player.</small></span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <a class="game-card game-card-topten" href="topten.html?v=6&amp;mode=together">
+          <span class="game-mark" aria-hidden="true">10</span>
+          <span><strong>Albion Top Ten Play Together</strong><small>Share one board and solve it as a team.</small></span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <a class="game-card game-card-penalty" href="penalty-multi.html?v=4">
+          <span class="game-mark" aria-hidden="true">⚽</span>
+          <span><strong>Penalty Shootout Multiplayer</strong><small>Challenge a mate. Take turns shooting and saving.</small></span>
+          <span aria-hidden="true">›</span>
+        </a>
+      </div>
+    </section>
+    <section id="matchday" aria-labelledby="matchday-heading">
+      <h2 id="matchday-heading">Matchday</h2>
+      <div class="game-grid">
+        <a class="game-card" href="matchday.html?v=4">
+          <span class="game-mark" aria-hidden="true">⚽</span>
+          <span><strong>Predictions, ratings &amp; mini league</strong><small>Pick the score and first scorer, or check the standings.</small></span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <a class="game-card" href="albion-news.html?v=3">
+          <span class="game-mark" aria-hidden="true">≡</span>
+          <span><strong>Albion News &amp; Updates</strong><small>Read the latest headlines.</small></span>
+          <span aria-hidden="true">›</span>
+        </a>
+      </div>
+    </section>
     <footer>Unofficial fan game · <a href="https://commons.wikimedia.org/wiki/File:American_Express_Community_Stadium,_Falmer_(February_2023)_(1).jpg">Amex photo by Hassocks5489</a></footer>
   </main>
-  <script src="matchday-challenge.js"></script>
+  <script src="matchday-challenge.js?v=2"></script>
+  <script>
+    (() => {
+      const categories = document.getElementById('hub-categories');
+      const items = Array.from(categories.querySelectorAll('button'), button => ({
+        button, panel: document.getElementById(button.getAttribute('aria-controls'))
+      }));
+      function show(id) {
+        for (const { button, panel } of items) {
+          const open = panel.id === id;
+          button.setAttribute('aria-expanded', String(open));
+          panel.hidden = !open;
+        }
+      }
+      function syncHash() {
+        show(location.hash.slice(1));
+      }
+      for (const { button, panel } of items) {
+        button.addEventListener('click', () => {
+          const open = panel.hidden;
+          const url = new URL(location.href);
+          url.hash = open ? panel.id : '';
+          history.replaceState(history.state, '', url);
+          show(open ? panel.id : '');
+          if (open && panel.getBoundingClientRect().top >= window.innerHeight - 60) {
+            panel.scrollIntoView({ block: 'start' });
+          }
+        });
+        panel.addEventListener('keydown', event => {
+          if (event.key !== 'Escape') return;
+          button.click();
+          button.focus();
+        });
+      }
+      categories.hidden = false;
+      syncHash();
+      window.addEventListener('hashchange', syncHash);
+    })();
+  </script>
 </body>
 </html>
