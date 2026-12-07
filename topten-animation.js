@@ -28,11 +28,10 @@
     const added = new Set([...next.found].filter(index => !previous.found.has(index)));
     const missed = next.lives < previous.lives;
     const scanTo = missed ? 0 : Math.min(...added);
-    const visible = new Set(previous.found);
-    const displayed = new Set(visible);
+    const displayed = new Set(previous.found);
     const scan = [];
     for (let index = next.names.length - 1; index >= scanTo; index--) {
-      if (!visible.has(index)) scan.push(index);
+      scan.push(index);
     }
     const remaining = next.ended
       ? next.names.map((_, index) => index).reverse().filter(index => !next.found.has(index))
@@ -55,11 +54,15 @@
           highlighted = board.children[index];
           highlighted?.classList.add('tt-scan');
         }
+        if (!board.closest('[hidden]')) window.AlbionEffects?.playStep?.(index + 1);
         state.timer = setTimeout(() => {
           if (added.has(index)) {
-            visible.add(index);
             displayed.add(index);
             paint(board, next, displayed, false);
+          }
+          if (scanIndex === scan.length && !board.closest('[hidden]')) {
+            const cue = missed ? 'miss' : next.found.size === next.names.length ? 'finish' : 'correct';
+            window.AlbionEffects?.feedback(cue, next.feedback);
           }
           step();
         }, reducedMotion.matches ? 75 : 250);
@@ -86,8 +89,11 @@
     step();
   }
 
-  window.renderBoard = function renderWithCountdown(board, names, values, found, ended, lives, roundKey = '') {
-    const next = { names, values, found: new Set(found), ended, lives, key: JSON.stringify([roundKey, names, values]) };
+  window.renderBoard = function renderWithCountdown(board, names, values, found, ended, lives, roundKey = '', feedback) {
+    const next = {
+      names, values, found: new Set(found), ended, lives, feedback,
+      key: JSON.stringify([roundKey, names, values])
+    };
     let state = boards.get(board);
     if (!state) {
       state = {};

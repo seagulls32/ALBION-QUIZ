@@ -28,9 +28,18 @@
   }
 
   function play(cue) {
-    if (!enabled || !cues[cue] || context?.state !== 'running') return;
+    if (Object.hasOwn(cues, cue)) playNotes(cues[cue], .10);
+  }
+
+  function playStep(rank) {
+    const frequency = 370 * 2 ** ((10 - rank) / 12);
+    playNotes([[frequency, 0, .085]], .035);
+  }
+
+  function playNotes(notes, volume) {
+    if (!enabled || context?.state !== 'running') return;
     const now = context.currentTime;
-    for (const [frequency, delay, duration] of cues[cue]) {
+    for (const [frequency, delay, duration] of notes) {
       const start = now + delay;
       const note = context.createOscillator();
       const envelope = context.createGain();
@@ -38,7 +47,7 @@
       note.frequency.value = frequency;
       envelope.gain.value = .0001;
       envelope.gain.setValueAtTime(.0001, start);
-      envelope.gain.exponentialRampToValueAtTime(.10, start + .015);
+      envelope.gain.exponentialRampToValueAtTime(volume, start + .015);
       envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
       note.connect(envelope);
       envelope.connect(output);
@@ -97,5 +106,5 @@
   });
   document.addEventListener('pointerdown', unlock, { passive: true });
   document.addEventListener('keydown', unlock);
-  window.AlbionEffects = { play, feedback, clearFeedback };
+  window.AlbionEffects = { play, playStep, feedback, clearFeedback };
 })();
