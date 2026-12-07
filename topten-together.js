@@ -146,7 +146,7 @@ export async function startTogether({ questions, legacyV3Bank, previousBank, nor
       ? `Final team score: ${room.score}/${(room.round + 1) * 10}`
       : `Lives: ${room.lives} • Team score: ${room.score} • Round ${room.round + 1}/${room.deck.length}`;
     $('question').textContent = question;
-    renderBoard($('board'), names.split('|'), values.split('|'), new Set(room.found || []), !isPlaying);
+    renderBoard($('board'), names.split('|'), values.split('|'), new Set(room.found || []), !isPlaying, room.lives, code + ':' + room.round);
     $('guess-form').hidden = !isPlaying;
     $('guess').disabled = $('submit').disabled = actionDisabled;
     $('host-controls').hidden = !isHost || isFinished;

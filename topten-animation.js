@@ -1,31 +1,112 @@
-/* Draw the current score immediately, then briefly highlight a newly found answer. */
+/* Keep unrevealed answers covered while the Top Ten board counts up from #10. */
 (() => {
   'use strict';
-  const original = window.renderBoard;
-  if (typeof original !== 'function') return;
-  const previous = new WeakMap();
+  const draw = window.renderBoard;
+  if (typeof draw !== 'function') return;
+  const boards = new WeakMap();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  window.renderBoard = function renderWithFeedback(board, names, values, found, ended) {
-    const key = names.join('|');
-    const before = previous.get(board);
-    previous.set(board, { key, found: new Set(found) });
-    original(board, names, values, found, ended);
-    if (!before || before.key !== key || reducedMotion.matches) return;
-    for (const index of found) {
-      if (before.found.has(index)) continue;
-      board.children[index]?.animate?.(
-        [
-          { boxShadow: 'inset 0 0 0 3px #ddf675', transform: 'translateX(2px)' },
-          { boxShadow: 'inset 0 0 0 0 transparent', transform: 'translateX(0)' }
-        ],
-        { duration: 300, easing: 'ease-out' }
-      );
+  function paint(board, snapshot, found = snapshot.found, revealAll = snapshot.ended) {
+    draw(board, snapshot.names, snapshot.values, found, revealAll);
+  }
+
+  function cancel(board, state) {
+    clearTimeout(state.timer);
+    state.timer = undefined;
+    state.pending = undefined;
+    board.removeAttribute('aria-busy');
+  }
+
+  function apply(board, state, next) {
+    const previous = state.current;
+    state.current = next;
+    if (!previous || previous.ended || board.closest('[hidden]')) {
+      paint(board, next);
+      return;
     }
+
+    const added = new Set([...next.found].filter(index => !previous.found.has(index)));
+    const missed = next.lives < previous.lives;
+    const scanTo = missed ? 0 : Math.min(...added);
+    const visible = new Set(previous.found);
+    const displayed = new Set(visible);
+    const scan = [];
+    for (let index = next.names.length - 1; index >= scanTo; index--) {
+      if (!visible.has(index)) scan.push(index);
+    }
+    const remaining = next.ended
+      ? next.names.map((_, index) => index).reverse().filter(index => !next.found.has(index))
+      : [];
+
+    if (!scan.length && !remaining.length) {
+      paint(board, next);
+      return;
+    }
+
+    board.setAttribute('aria-busy', 'true');
+    let highlighted;
+    let scanIndex = 0;
+    let revealIndex = 0;
+    function step() {
+      highlighted?.classList.remove('tt-scan');
+      if (scanIndex < scan.length) {
+        const index = scan[scanIndex++];
+        if (!reducedMotion.matches) {
+          highlighted = board.children[index];
+          highlighted?.classList.add('tt-scan');
+        }
+        state.timer = setTimeout(() => {
+          if (added.has(index)) {
+            visible.add(index);
+            displayed.add(index);
+            paint(board, next, displayed, false);
+          }
+          step();
+        }, reducedMotion.matches ? 75 : 185);
+        return;
+      }
+      if (revealIndex < remaining.length) {
+        const index = remaining[revealIndex++];
+        displayed.add(index);
+        paint(board, next, displayed, false);
+        for (const shown of displayed) {
+          if (!next.found.has(shown)) {
+            board.children[shown].classList.remove('correct');
+            board.children[shown].classList.add('revealed');
+          }
+        }
+        state.timer = setTimeout(step, 140);
+        return;
+      }
+      paint(board, next);
+      const pending = state.pending;
+      cancel(board, state);
+      if (pending) apply(board, state, pending);
+    }
+    step();
+  }
+
+  window.renderBoard = function renderWithCountdown(board, names, values, found, ended, lives, roundKey = '') {
+    const next = { names, values, found: new Set(found), ended, lives, key: JSON.stringify([roundKey, names, values]) };
+    let state = boards.get(board);
+    if (!state) {
+      state = {};
+      boards.set(board, state);
+    }
+    const previous = state.pending || state.current;
+    if (!previous || previous.key !== next.key || (previous.ended && !ended) ||
+        [...previous.found].some(index => !next.found.has(index))) {
+      cancel(board, state);
+      state.current = undefined;
+    } else if (previous.ended === ended && previous.lives === lives && previous.found.size === next.found.size) {
+      return;
+    }
+    if (state.timer === undefined) apply(board, state, next);
+    else state.pending = next;
   };
 
-  // The initial solo board may already have been drawn before the script loaded.
+  // The initial solo board is drawn before this script loads.
   if (typeof names !== 'undefined' && typeof found !== 'undefined') {
-    window.renderBoard(document.getElementById('board'), names, values, found, ended);
+    window.renderBoard(document.getElementById('board'), names, values, found, ended, lives, count);
   }
 })();
