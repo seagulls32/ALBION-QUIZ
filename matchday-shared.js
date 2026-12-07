@@ -16,7 +16,7 @@ const groupStore = 'albion-matchday-group-v1';
 const codePattern = /^[a-f0-9]{32}$/;
 const at = (...parts) => ref(database, parts.join('/'));
 
-export function matchdayGroup({ scorePoints, scoreText }) {
+export function matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, actualScorer }) {
   const status = byId('group-status');
   const nickname = byId('group-nickname');
   const codeField = byId('group-code');
@@ -33,6 +33,9 @@ export function matchdayGroup({ scorePoints, scoreText }) {
   let unfollowMembers;
   let unfollowPredictions;
   let unfollowVotes;
+  let stopLeague = [];
+  const leaguePicks = new Map();
+  const finishedFixtures = matches.filter(item => Array.isArray(item.result));
   let kickOffTimer;
 
   async function identify() {
@@ -43,7 +46,7 @@ export function matchdayGroup({ scorePoints, scoreText }) {
 
   function inviteURL(code) {
     const url = new URL('./matchday.html', location.href);
-    url.searchParams.set('v', '3');
+    url.searchParams.set('v', '4');
     url.searchParams.set('group', code);
     return url.href;
   }
@@ -102,12 +105,74 @@ export function matchdayGroup({ scorePoints, scoreText }) {
     } else if (!predictions) {
       showMessage(container, 'No predictions were saved for this match.');
     } else {
+      const settled = Boolean(match.result);
+      const scorerSettled = Boolean(actualScorer(match));
       const rows = Object.entries(predictions).map(([id, data]) => {
         const pick = [data.home, data.away];
-        return [members[id]?.nickname || 'Group member', scoreText(pick), match.result ? scorePoints(pick, match.result) : '—'];
+        const bonus = scorerPoints(data.scorer, match);
+        return [
+          members[id]?.nickname || 'Group member', scoreText(pick), data.scorer || '—',
+          scorerSettled ? bonus : '—', settled ? scorePoints(pick, match.result) + bonus : '—'
+        ];
       });
-      rows.sort((a, b) => Number(b[2]) - Number(a[2]) || a[0].localeCompare(b[0], 'en'));
-      container.replaceChildren(makeTable(['Player', 'Pick', 'Points'], rows));
+      rows.sort((a, b) => Number(b[4]) - Number(a[4]) || a[0].localeCompare(b[0], 'en'));
+      container.replaceChildren(makeTable(['Player', 'Score pick', 'Scorer pick', 'Bonus', 'Points'], rows));
+      if (settled && !scorerSettled) {
+        const note = document.createElement('p');
+        note.textContent = 'First-scorer points are pending.';
+        container.prepend(note);
+      }
+    }
+  }
+
+  function renderLeague() {
+    const container = byId('group-league');
+    if (!group) return;
+    if ([...leaguePicks.values()].includes(undefined)) {
+      showMessage(container, 'The mini league is temporarily unavailable. Reopen Matchday to retry.');
+      return;
+    }
+    if (leaguePicks.size < finishedFixtures.length) {
+      showMessage(container, 'Loading mini league…');
+      return;
+    }
+    const totals = new Map();
+    for (const item of finishedFixtures) {
+      for (const [id, pick] of Object.entries(leaguePicks.get(item.id) || {})) {
+        const stats = totals.get(id) || { games: 0, scorers: 0, points: 0 };
+        const bonus = scorerPoints(pick.scorer, item);
+        stats.games++;
+        stats.scorers += bonus;
+        stats.points += scorePoints([pick.home, pick.away], item.result) + bonus;
+        totals.set(id, stats);
+      }
+    }
+    if (!totals.size) {
+      showMessage(container, 'Standings appear after the group’s first finished match.');
+      return;
+    }
+    const rows = [...totals].map(([id, stats]) => [
+      members[id]?.nickname || 'Group member', stats.games, stats.scorers, stats.points
+    ]);
+    rows.sort((a, b) => b[3] - a[3] || a[0].localeCompare(b[0], 'en'));
+    container.replaceChildren(makeTable(['Player', 'Played', 'Scorer points', 'Total points'], rows));
+  }
+
+  function watchLeague() {
+    for (const stop of stopLeague) stop();
+    stopLeague = [];
+    leaguePicks.clear();
+    if (!group) return;
+    renderLeague();
+    const active = group.code;
+    for (const item of finishedFixtures) {
+      const record = picks => {
+        if (group?.code !== active) return;
+        leaguePicks.set(item.id, picks);
+        renderLeague();
+      };
+      stopLeague.push(onValue(at('matchdayPredictions', active, item.id), snap => record(snap.val()),
+        () => record(undefined)));
     }
   }
 
@@ -200,9 +265,11 @@ export function matchdayGroup({ scorePoints, scoreText }) {
       unfollowMembers = onValue(at('matchdayGroups', code, 'members'), snap => {
         members = snap.val() || {};
         renderPredictions();
+        renderLeague();
       });
       renderControls();
       watchFixture(match);
+      watchLeague();
     } catch {
       status.textContent = name ? 'Could not join this group. Check the invite code and try again.'
         : 'Enter your nickname to rejoin this group.';
@@ -258,6 +325,7 @@ export function matchdayGroup({ scorePoints, scoreText }) {
     status.textContent = 'You left the group on this device. Saved group results are still available to members.';
     renderControls();
     watchFixture(match);
+    watchLeague();
   });
 
   let stored;
@@ -271,9 +339,11 @@ export function matchdayGroup({ scorePoints, scoreText }) {
   return {
     watchFixture,
     active: () => Boolean(group),
-    async savePrediction(item, pick) {
+    async savePrediction(item, pick, scorer) {
       if (!group) return false;
-      await set(at('matchdayPredictions', group.code, item.id, uid), { home: pick[0], away: pick[1] });
+      const data = { home: pick[0], away: pick[1] };
+      if (scorer) data.scorer = scorer;
+      await set(at('matchdayPredictions', group.code, item.id, uid), data);
       return true;
     },
     async saveRatings(item, entry) {

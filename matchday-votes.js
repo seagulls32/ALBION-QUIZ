@@ -46,21 +46,42 @@
   const savedMessage = message => storageAvailable ? message : message + ' Your browser can only keep this until you leave the page.';
 
   function scorePoints(pick, actual) {
+    if (!validScore(pick) || !validScore(actual)) return 0;
     if (pick.every((goals, side) => goals === actual[side])) return 3;
     return Math.sign(pick[0] - pick[1]) === Math.sign(actual[0] - actual[1]) ? 1 : 0;
+  }
+
+  const noScorer = 'No Albion scorer';
+  const scorerKey = name => typeof name === 'string'
+    ? name.toLowerCase().replace(/ß/g, 'ss').replace(/ı/g, 'i').normalize('NFD')
+      .replace(/\p{M}/gu, '').replace(/[^a-z0-9]/g, '')
+    : '';
+
+  function actualScorer(item) {
+    if (!validScore(item.result)) return '';
+    const albionSide = item.home === 'Albion' ? 0 : 1;
+    return item.result[albionSide] === 0 ? noScorer : item.firstAlbionScorer || '';
+  }
+
+  function scorerPoints(pick, item) {
+    const correct = scorerKey(actualScorer(item));
+    return correct && scorerKey(pick) === correct ? 3 : 0;
   }
 
   function updatePrediction() {
     const locked = pickLocked();
     for (const control of prediction.elements) control.disabled = locked;
     prediction.hidden = locked && !validScore(entry.pick);
-    const pick = validScore(entry.pick) ? 'Your pick ' + scoreText(entry.pick) + '.' : '';
+    const scorer = entry.scorer ? ' · ' + entry.scorer : '';
+    const pick = validScore(entry.pick) ? 'Your pick ' + scoreText(entry.pick) + scorer + '.' : '';
     let status = locked ? 'Predictions closed at kick-off.' : pick ? savedMessage('Saved. You can change your pick until kick-off.') : '';
     if (locked && pick) {
       status = pick + ' ' + status;
       if (validScore(match.result)) {
-        const points = scorePoints(entry.pick, match.result);
-        status += ` You earned ${points} ${points === 1 ? 'point' : 'points'}.`;
+        const bonus = scorerPoints(entry.scorer, match);
+        const total = scorePoints(entry.pick, match.result) + bonus;
+        status += ` You earned ${total} ${total === 1 ? 'point' : 'points'}${bonus ? ' including 3 for the scorer' : ''}.`;
+        if (entry.scorer && !actualScorer(match)) status += ' Scorer points pending.';
       }
     }
     byId('prediction-status').textContent = status;
@@ -121,12 +142,19 @@
     byId('match-info').textContent = `${match.competition} · ${kickoffText(match)}`;
     byId('match-score').hidden = !validScore(match.result);
     byId('match-score').textContent = validScore(match.result) ? `Full time · ${scoreText(match.result)}` : '';
+    const scorer = actualScorer(match);
+    if (scorer) byId('match-score').textContent += scorer === noScorer
+      ? ' · No Albion scorer' : ' · First Albion scorer: ' + scorer;
     byId('source').href = match.source;
     byId('home-name').textContent = match.home;
     byId('away-name').textContent = match.away;
     const pick = validScore(entry.pick) ? entry.pick : ['', ''];
     prediction.elements.home.value = pick[0];
     prediction.elements.away.value = pick[1];
+    prediction.elements.scorer.value = entry.scorer || '';
+    const previous = matches.findLast(item => item.starters?.length);
+    const suggestions = match.scorerOptions || [...(previous?.starters || []), ...(previous?.substitutes || [])];
+    byId('scorer-suggestions').replaceChildren(...[noScorer, ...new Set(suggestions)].map(name => new Option(name, name)));
     byId('share-status').textContent = '';
     byId('share-text').hidden = true;
     share.hidden = !validScore(entry.pick) && !entry.motm;
@@ -150,7 +178,9 @@
     }
     const pick = [prediction.elements.home.valueAsNumber, prediction.elements.away.valueAsNumber];
     if (!validScore(pick)) return;
-    entry = { ...entry, pick };
+    const value = prediction.elements.scorer.value.trim().replace(/\s+/g, ' ');
+    const scorer = scorerKey(value) === scorerKey(noScorer) ? noScorer : value;
+    entry = { ...entry, pick, scorer };
     saveEntry();
     updatePrediction();
     if (group?.active()) {
@@ -158,7 +188,7 @@
       const message = byId('prediction-status');
       message.textContent = 'Saved on this device. Sending to your group…';
       try {
-        if (await group.savePrediction(item, pick) && match === item && !pickLocked()) {
+        if (await group.savePrediction(item, pick, scorer) && match === item && !pickLocked()) {
           message.textContent = 'Saved to your group. Your pick stays hidden from them until kick-off.';
         }
       } catch {
@@ -197,6 +227,7 @@
   share.addEventListener('click', async () => {
     const lines = [`${match.home} v ${match.away}`];
     if (validScore(entry.pick)) lines.push('My prediction ' + scoreText(entry.pick));
+    if (entry.scorer) lines.push('My first Albion scorer · ' + entry.scorer);
     if (entry.motm) {
       lines.push('My Man of the Match · ' + entry.motm);
       for (const name of playerNames()) {
@@ -244,8 +275,8 @@
       choose(first.id);
       byId('load-status').hidden = true;
       byId('matchday').hidden = false;
-      import('./matchday-shared.js?v=2').then(({ matchdayGroup }) => {
-        group = matchdayGroup({ scorePoints, scoreText });
+      import('./matchday-shared.js?v=3').then(({ matchdayGroup }) => {
+        group = matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, actualScorer });
         group.watchFixture(match);
       }).catch(() => {
         byId('group-setup').hidden = true;
