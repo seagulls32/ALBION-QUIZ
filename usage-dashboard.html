@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Albion Games usage dashboard</title>
+<link rel="stylesheet" href="matchday.css">
+<style>
+  body { font: 1rem system-ui; margin: 0; color: #081b37; background: #ecf3fa; }
+  main { max-width: 46rem; margin: auto; padding: 1.25rem; }
+  th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid #b5c6da; }
+  input, select { max-width: 100%; font: inherit; }
+  .metrics { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .metrics dd { font-size: 2rem; font-weight: bold; margin-inline: 0; }
+</style>
+<main>
+  <h1>Albion Games usage</h1>
+  <p>In the <a href="https://console.firebase.google.com/project/albion-quiz-multiplayer/database/albion-quiz-multiplayer-default-rtdb/data">Firebase database</a>, open <code>albionUsageV1</code> and export that section as JSON. Choose the exported file below. This dashboard reads it on your device.</p>
+  <label>Stats export <input id="export" type="file" accept=".json,application/json"></label>
+  <p id="status" role="status"></p>
+  <section id="report" hidden>
+    <label>Week beginning <select id="weeks"></select></label>
+    <dl class="metrics">
+      <div><dt>Unique browsers to date (estimate)</dt><dd id="all"></dd></div>
+      <div><dt>Unique browsers this week (estimate)</dt><dd id="week"></dd></div>
+    </dl>
+    <p>Tracking starts from launch. A person playing on several browsers may count more than once.</p>
+    <table>
+      <thead><tr><th scope="col">Game</th><th scope="col">Rounds started this week</th></tr></thead>
+      <tbody id="rounds"></tbody>
+    </table>
+  </section>
+</main>
+<script type="module">
+  import { estimate, games, mondayOf, weekNumber } from './usage-metrics.mjs';
+  const byId = id => document.getElementById(id);
+  const format = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+  const number = new Intl.NumberFormat('en-GB');
+  let data;
+
+  function render() {
+    const week = data.weeks?.[byId('weeks').value];
+    byId('all').textContent = number.format(estimate(data.audience || {}));
+    byId('week').textContent = number.format(estimate(week?.audience || {}));
+    byId('rounds').replaceChildren(...Object.entries(games).map(([game, title]) => {
+      const row = document.createElement('tr');
+      const header = document.createElement('th');
+      const value = document.createElement('td');
+      header.scope = 'row';
+      header.textContent = title;
+      const count = week?.rounds?.[game];
+      value.textContent = number.format(Number.isSafeInteger(count) && count > 0 ? count : 0);
+      row.append(header, value);
+      return row;
+    }));
+  }
+
+  byId('weeks').addEventListener('change', render);
+  byId('export').addEventListener('change', async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      data = parsed?.albionUsageV1 || parsed;
+      if (!data || (!data.audience && !data.weeks)) throw Error();
+      const now = weekNumber(Date.now());
+      const weeks = new Set([now, ...Object.keys(data.weeks || {}).map(Number).filter(week =>
+        Number.isInteger(week) && week > 0 && week <= now)]);
+      byId('weeks').replaceChildren(...[...weeks].sort((a, b) => b - a).map(week =>
+        new Option(format.format(mondayOf(week)), week)));
+      render();
+      byId('status').textContent = '';
+      byId('report').hidden = false;
+    } catch {
+      byId('report').hidden = true;
+      byId('status').textContent = 'Choose a JSON export of the albionUsageV1 section.';
+    }
+  });
+</script>
+</html>

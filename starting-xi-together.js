@@ -153,6 +153,7 @@ function watchRoom(roomCode, initialRoom) {
     const oldCount = foundCount();
     const alreadyEnded = Boolean(room.ended);
     room = next;
+    if (room.startedAt) window.AlbionUsage?.participate('xishared');
     const newCount = foundCount();
     if ((!alreadyEnded && next.ended) || (oldCount < 11 && newCount === 11)) {
       window.AlbionEffects?.play('finish');
@@ -238,7 +239,9 @@ async function resumeRoom() {
 }
 
 $('start').onclick = action(async () => {
-  if (room?.host === uid && !room.startedAt) await set(roomRef(code, '/startedAt'), serverTimestamp());
+  if (room?.host !== uid || room.startedAt) return;
+  await set(roomRef(code, '/startedAt'), serverTimestamp());
+  window.AlbionUsage?.round('xishared');
 });
 
 $('end').onclick = action(async () => {

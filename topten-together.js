@@ -236,6 +236,7 @@ export async function startTogether({ questions, legacyV3Bank, previousBank, nor
       if (requiredPhase && room.phase !== requiredPhase) return;
       if (confirmation && !window.confirm(confirmation)) return;
       await addEvent(type);
+      if (type === 'next') window.AlbionUsage?.round('topshared');
     });
   }
 
@@ -251,6 +252,7 @@ export async function startTogether({ questions, legacyV3Bank, previousBank, nor
       }, { applyLocally: false });
       if (!result.committed) continue;
       showRoom(roomCode, result.snapshot.val());
+      window.AlbionUsage?.round('topshared');
       return;
     }
     throw Error('Could not reserve a room code. Try creating another room.');
@@ -266,6 +268,7 @@ export async function startTogether({ questions, legacyV3Bank, previousBank, nor
       await set(ref(database, `topTenRooms/${roomCode}/players/${uid}/name`), 'Player');
     }
     showRoom(roomCode, existing);
+    window.AlbionUsage?.participate('topshared');
   });
 
   $('guess-form').onsubmit = action(async () => {

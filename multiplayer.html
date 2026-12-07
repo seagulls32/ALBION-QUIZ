@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Who Am I? Battle | Albion Games</title><style>body{font:18px system-ui;background:#0054a6;color:white;margin:0;padding:18px}main{max-width:550px;margin:auto}section{background:white;color:#123;padding:18px;border-radius:14px;margin:12px 0}input,button{font:inherit;padding:12px;margin:5px 0;border-radius:8px;box-sizing:border-box;width:100%}button{background:#0054a6;color:white;border:0}button:disabled{opacity:.5}li{margin:10px 0}small{display:block}</style><link rel="stylesheet" href="matchday.css"><script src="game-effects.js"></script><body class="battle"><main><div class="matchday-toolbar">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Who Am I? Battle | Albion Games</title><style>body{font:18px system-ui;background:#0054a6;color:white;margin:0;padding:18px}main{max-width:550px;margin:auto}section{background:white;color:#123;padding:18px;border-radius:14px;margin:12px 0}input,button{font:inherit;padding:12px;margin:5px 0;border-radius:8px;box-sizing:border-box;width:100%}button{background:#0054a6;color:white;border:0}button:disabled{opacity:.5}li{margin:10px 0}small{display:block}</style><link rel="stylesheet" href="matchday.css"><script src="game-effects.js"></script><body class="battle"><main><script src="usage-stats.js"></script><div class="matchday-toolbar">
   <a href="hub.html">← Albion Games</a>
   <button type="button" class="sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="false" hidden>Sound <span data-sound-state>Off</span></button>
 </div><header class="matchday-hero"><h1>Who Am I? Battle</h1><p>Multiplayer</p></header><section id="entry"><input id="nick" maxlength="24" placeholder="Nickname" aria-label="Nickname" autocomplete="nickname">
@@ -188,7 +188,10 @@ $('exit').onclick=action(async()=>{
 $('start').onclick=action(async()=>{
   if(!isHost()||starting||ending||advancing||!['lobby','finished'].includes(room.phase)||Object.keys(room.players||{}).length<2)return;
   starting=true;render();
-  try{await update(rr(),{phase:'play',round:room.round+1,q:0,started:serverTimestamp(),deck:deck()})}
+  try{
+    await update(rr(),{phase:'play',round:room.round+1,q:0,started:serverTimestamp(),deck:deck()});
+    window.AlbionUsage?.round('whoshared');
+  }
   finally{starting=false;render()}
 });
 async function finish(points){
@@ -239,6 +242,7 @@ function render(){
   $('end').disabled=$('exit').disabled=inFlight;
   const key=code+':'+room.round+':'+room.q;
   if(key!==last){
+    if(playing)window.AlbionUsage?.participate('whoshared');
     last=key;clue=0;$('guess').value='';$('feedback').textContent='';
     window.AlbionEffects?.clearFeedback($('feedback'));
   }

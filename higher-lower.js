@@ -64,7 +64,9 @@
     else window.AlbionEffects?.clearFeedback(feedback);
   }
 
+  let recorded;
   function start() {
+    recorded = false;
     deck = shuffle(higherLowerBank[category.value]);
     known = deck.pop();
     challenger = nextChallenger();
@@ -93,6 +95,10 @@
 
   function guess(direction) {
     if (finished) return;
+    if (!recorded) {
+      recorded = true;
+      window.AlbionUsage?.round('higherlower');
+    }
     const answer = challenger[0] + ' · ' + formattedValue(challenger);
     if (direction !== Math.sign(challenger[1] - known[1])) {
       finish('Streak over. ' + answer + '.', 'miss');
