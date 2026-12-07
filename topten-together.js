@@ -146,7 +146,7 @@ export async function startTogether({ questions, legacyV3Bank, previousBank, nor
       ? `Final team score: ${room.score}/${(room.round + 1) * 10}`
       : `Lives: ${room.lives} • Team score: ${room.score} • Round ${room.round + 1}/${room.deck.length}`;
     $('question').textContent = question;
-    renderBoard($('board'), names.split('|'), values.split('|'), new Set(room.found || []), !isPlaying, room.lives, code + ':' + room.round);
+    renderBoard($('board'), names.split('|'), values.split('|'), new Set(room.found || []), !isPlaying, room.lives, code + ':' + room.round, $('feedback'));
     $('guess-form').hidden = !isPlaying;
     $('guess').disabled = $('submit').disabled = actionDisabled;
     $('host-controls').hidden = !isHost || isFinished;
@@ -204,18 +204,12 @@ export async function startTogether({ questions, legacyV3Bank, previousBank, nor
       if (previous.round !== room.round) $('guess').value = '';
       render();
 
-      // Compare accepted changes so duplicate snapshots and room joins stay quiet.
-      let cue;
-      if (room.score > previous.score) {
-        cue = room.found.length === 10 ? 'finish' : 'correct';
-      } else if (room.round !== previous.round) {
+      // The board times guess sounds. Play cues here for other phase changes.
+      if (room.round !== previous.round) {
         window.AlbionEffects?.clearFeedback($('feedback'));
-      } else if (room.lives < previous.lives) {
-        cue = 'miss';
-      } else if (room.phase !== previous.phase) {
-        cue = room.phase === 'finished' ? 'finish' : 'clue';
+      } else if (room.phase !== previous.phase && room.score === previous.score && room.lives === previous.lives) {
+        window.AlbionEffects?.feedback(room.phase === 'finished' ? 'finish' : 'clue', $('feedback'));
       }
-      if (cue) window.AlbionEffects?.feedback(cue, $('feedback'));
     }, () => {
       leaveRoom();
       status('Could not load this room. Try joining again.');
