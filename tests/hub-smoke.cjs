@@ -8,7 +8,7 @@ const { chromium, devices } = require('playwright');
 const base = (process.env.ALBION_BASE || 'http://127.0.0.1:8765').replace(/\/$/, '') + '/';
 const url = path => new URL(path, base).toString();
 const expected = [
-  'index.html', 'index.html#who-am-i', 'penalty.html', 'higher-lower.html', 'albion-bridge.html?v=4', 'topten.html',
+  'index.html', 'index.html#who-am-i', 'penalty.html', 'higher-lower.html', 'albion-bridge.html?v=4', 'topten.html?v=3',
   'starting-xi-together.html?v=5', 'multiplayer.html', 'penalty-multi.html?v=4'
 ];
 
