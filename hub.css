@@ -12,9 +12,9 @@
 
 .hub .matchday-hero {
   box-sizing: border-box;
-  min-height: clamp(270px, 48vw, 385px);
+  min-height: clamp(155px, 30vw, 250px);
   justify-content: space-between;
-  gap: 46px;
+  gap: 18px;
   padding: clamp(16px, 4vw, 32px);
   border: 1px solid #6498d980;
   border-radius: 26px;
@@ -53,26 +53,52 @@
   font-size: clamp(.85rem, 3.4vw, 1.08rem);
 }
 
-.hub .hub-jumps { gap: 8px; margin-top: 20px; }
-.hub .hub-jumps a {
+.hub-categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 12px;
+}
+.hub-category {
+  --category-accent: #a2ccff;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
   gap: 8px;
-  min-height: 46px;
-  border: 1px solid #8da6c9;
-  border-radius: 12px;
-  background: #0c264ae8;
-  font-size: .88rem;
+  min-height: 62px;
+  padding: 8px;
+  border: 1px solid #3d5f8a;
+  border-radius: 13px;
+  background: #132e54;
+  color: var(--hub-text);
+  font: 750 clamp(.83rem, 3.3vw, 1rem)/1.15 system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
 }
-
-.hub .hub-jumps a:first-child {
-  color: #05264e;
-  background: #edf6ff;
-  border-color: #edf6ff;
+.hub-category:hover,
+.hub-category[aria-expanded="true"] {
+  border-color: var(--category-accent);
+  background: #1c3d69;
 }
-
-.hub .hub-jumps a:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.hub-category-arcade { --category-accent: #a4f5d5; }
+.hub-category-mates { --category-accent: #e8c2ff; }
+.hub-category-matchday { --category-accent: #ffe198; }
+.hub-category-icon {
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  border: 1px solid color-mix(in srgb, var(--category-accent) 45%, transparent);
+  border-radius: 8px;
+  color: var(--category-accent);
+  background: #091b35;
+  font-size: .85rem;
+}
+.hub-category-arrow { color: var(--category-accent); }
+.hub-category[aria-expanded="true"] .hub-category-arrow { transform: rotate(180deg); }
+.hub main > section { scroll-margin-top: 12px; }
 
 .hub h2 {
-  margin: 27px 0 11px;
+  margin: 18px 0 9px;
   color: var(--hub-text);
   font-size: clamp(1.16rem, 4vw, 1.44rem);
   letter-spacing: -.025em;
@@ -105,7 +131,6 @@
 .hub .game-card-topten {
   --card-accent: #ffe198;
   --card-wash: #554125;
-  grid-column: 1 / -1;
 }
 
 .hub .game-mark {
@@ -132,6 +157,7 @@
 .hub footer { padding-top: 12px; margin: 21px 0 0; }
 
 @media (min-width: 760px) {
+  .hub-categories { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hub .game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 

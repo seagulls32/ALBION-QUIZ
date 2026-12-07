@@ -97,7 +97,7 @@
   const tile = document.getElementById('weekly-challenge');
   if (tile) {
     tile.href = link(currentWeek).href;
-    tile.querySelector('small').textContent = 'This week · ' + games[kind(currentWeek)];
+    tile.querySelector('small').textContent = games[kind(currentWeek)];
     tile.hidden = false;
   }
   window.AlbionChallenge = { game: challenge?.game, key: challenge ? date(challenge.week) : null, pick, pickExpanded, showScore };
