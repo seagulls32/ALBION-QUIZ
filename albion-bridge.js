@@ -55,7 +55,8 @@
     const misses = shuffle(cards.filter(card => !card.safe));
     return indices.map(index => ({
       ...(blocked.has(index) ? misses.pop() : truths.pop()),
-      seen: false,
+      revealed: false,
+      tried: false,
       row: Math.floor(index / columns),
       column: index % columns
     }));
@@ -68,15 +69,16 @@
   }
 
   function canStep(cell) {
-    return !finished && inReach(cell) && (!cell.seen || cell.safe);
+    return !finished && inReach(cell) && (!cell.tried || cell.safe);
   }
 
   const stones = Array.from({ length: rows }, (_, row) => {
     const line = document.createElement('div');
     line.className = 'bridge-row';
     line.setAttribute('role', 'group');
-    line.setAttribute('aria-label', `Row ${row + 1}`);
-    board.append(line);
+    line.setAttribute('aria-label', row === 0 ? 'Goldstone, start'
+      : row === rows - 1 ? 'Amex, finish' : `Row ${row + 1}`);
+    board.prepend(line);
     return Array.from({ length: columns }, (_, column) => {
       const button = document.createElement('button');
       const label = document.createElement('span');
@@ -96,21 +98,21 @@
     const rowNumber = current ? current.row + 1 : 0;
     score.textContent = `Lives ${lives}/${maxLives} · Steps ${moves} · Position ${rowNumber}/${rows}`;
     returnToStart.hidden = finished || current?.row !== 0;
-    rowHeading.textContent = showSolution ? 'Bridge solution' : 'Goldstone → The Amex';
+    rowHeading.textContent = showSolution ? 'Bridge solution' : '↑ Goldstone to the Amex';
     grid.forEach((cell, index) => {
       const { button, label, state } = stones[index];
       const here = cell === current;
       const available = canStep(cell);
-      const visibleClue = showSolution || available;
-      const known = visibleClue && (showSolution || cell.seen);
-      const wrong = !finished && inReach(cell) && cell.seen && !cell.safe;
+      if (available) cell.revealed = true;
+      const visibleClue = showSolution || cell.revealed;
+      const known = showSolution || cell.tried;
       button.disabled = !available;
-      label.textContent = visibleClue ? cell.label : here ? 'You' : wrong ? '×' : '';
+      label.textContent = visibleClue ? cell.label : '';
       state.hidden = !known;
       state.textContent = known ? (here ? 'You are here' : cell.safe ? 'Safe' : 'Wrong') : '';
-      if (!visibleClue && !here) button.setAttribute('aria-hidden', 'true');
+      if (!visibleClue) button.setAttribute('aria-hidden', 'true');
       else button.removeAttribute('aria-hidden');
-      if (known || here || wrong) button.dataset.result = cell.safe ? 'safe' : 'lie';
+      if (known) button.dataset.result = cell.safe ? 'safe' : 'lie';
       else delete button.dataset.result;
       if (here) button.setAttribute('aria-current', 'location');
       else button.removeAttribute('aria-current');
@@ -147,7 +149,7 @@
     const keyboard = document.activeElement === stones[index].button && stones[index].button.matches(':focus-visible');
     if (moves === 0) window.AlbionUsage?.round('bridge');
     moves++;
-    cell.seen = true;
+    cell.tried = true;
     if (cell.safe) current = cell;
     else lives--;
     const won = current?.row === rows - 1;
