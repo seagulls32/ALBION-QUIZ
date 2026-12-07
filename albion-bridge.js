@@ -145,6 +145,7 @@
     const cell = grid[index];
     if (!canStep(cell)) return;
     const keyboard = document.activeElement === stones[index].button && stones[index].button.matches(':focus-visible');
+    if (moves === 0) window.AlbionUsage?.round('bridge');
     moves++;
     cell.seen = true;
     if (cell.safe) current = cell;

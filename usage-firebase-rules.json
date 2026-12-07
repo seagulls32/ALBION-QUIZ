@@ -1,0 +1,23 @@
+{
+  "albionUsageV1": {
+    "audience": {
+      "$bucket": {
+        ".write": "$bucket.matches(/^b(0|[1-9][0-9]{0,2}|10[01][0-9]|102[0-3])$/) && newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 1 && newData.val() <= 25 && (!data.exists() || newData.val() > data.val())"
+      }
+    },
+    "weeks": {
+      "$week": {
+        "audience": {
+          "$bucket": {
+            ".write": "(($week == '' + (((now + 259200000) - (now + 259200000) % 604800000) / 604800000))) && ($bucket.matches(/^b(0|[1-9][0-9]{0,2}|10[01][0-9]|102[0-3])$/) && newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 1 && newData.val() <= 25 && (!data.exists() || newData.val() > data.val()))"
+          }
+        },
+        "rounds": {
+          "$game": {
+            ".write": "(($week == '' + (((now + 259200000) - (now + 259200000) % 604800000) / 604800000))) && $game.matches(/^(xi|who|topten|penalties|higherlower|bridge|xishared|whoshared|topshared|penshared)$/) && newData.isNumber() && newData.val() <= 1000000 && ((!data.exists() && newData.val() == 1) || (data.exists() && newData.val() == data.val() + 1))"
+          }
+        }
+      }
+    }
+  }
+}
