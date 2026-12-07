@@ -1,0 +1,24 @@
+body.palace-wall { margin: 0; background: #eaf1f8; color: #102645; font: 1rem system-ui, sans-serif; }
+.palace-wall main { max-width: 32rem; margin: auto; padding: 12px 14px 24px; }
+.palace-wall .matchday-hero { padding: 14px 18px; }
+.palace-wall .matchday-hero h1 { margin: 0; }
+.palace-wall .matchday-hero p { margin: 4px 0 0; }
+.wall-score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.wall-score div { background: white; border: 1px solid #c7d7e7; border-radius: 10px; padding: 6px 10px; }
+.wall-score dt { color: #405b77; font-size: .78rem; }
+.wall-score dd { margin: 0; font-size: 1.15rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.wall-arena { position: relative; border: 3px solid #0b493e; border-radius: 14px; overflow: hidden; }
+#pitch { display: block; width: 100%; height: auto; touch-action: none; }
+#pitch:focus-visible { outline-offset: -4px; }
+.wall-overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 14px; background: #07192c89; text-align: center; }
+.wall-overlay[hidden] { display: none; }
+.wall-overlay > div { max-width: 16rem; background: #081b37; color: white; border: 1px solid #93b6d8; border-radius: 13px; padding: 16px; }
+.wall-overlay strong { font-size: 1.3rem; }
+.wall-overlay p { margin: 6px 0 12px; }
+.palace-wall button { font: inherit; min-height: 44px; padding: 8px 12px; border: 1px solid #0053a7; border-radius: 8px; color: white; background: #0053a7; font-weight: 700; cursor: pointer; }
+.palace-wall button:disabled { opacity: .48; cursor: default; }
+#start, #shoot { color: #081b37; background: #f8da54; border-color: #c49d03; }
+#end { margin-left: auto; color: #093c73; background: white; }
+.wall-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.wall-status { min-height: 1.5em; font-weight: 650; margin: 7px 0; }
+#instructions { font-size: .87rem; color: #415a74; }

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081b37">
+<title>Palace Wall | Albion Games</title>
+<link rel="stylesheet" href="matchday.css">
+<link rel="stylesheet" href="palace-wall.css">
+<script src="game-effects.js" defer></script>
+<script src="palace-wall.js" defer></script>
+</head>
+<body class="palace-wall">
+<main>
+  <nav class="matchday-toolbar" aria-label="Albion Games">
+    <a href="hub.html">← Albion Games</a>
+    <button type="button" data-sound-toggle aria-pressed="false" hidden>Sound <span data-sound-state>Off</span></button>
+  </nav>
+  <header class="matchday-hero">
+    <h1>Palace Wall</h1>
+    <p>Clear three waves and fire Albion’s winner.</p>
+  </header>
+  <dl class="wall-score">
+    <div><dt>Wave</dt><dd id="wave">1 / 3</dd></div>
+    <div><dt>Score</dt><dd id="score">0</dd></div>
+    <div><dt>Best</dt><dd id="best">0</dd></div>
+  </dl>
+  <div class="wall-arena">
+    <canvas id="pitch" width="384" height="460" tabindex="0" aria-label="Football pitch. Swipe to shoot or use the aim and shoot buttons below." aria-describedby="instructions"></canvas>
+    <div id="overlay" class="wall-overlay">
+      <div>
+        <strong id="overlay-title">Break the wall</strong>
+        <p id="overlay-note">Stop the defenders before they reach your line.</p>
+        <button id="start" type="button">Play</button>
+      </div>
+    </div>
+  </div>
+  <p id="status" class="wall-status" role="status">Ready for kick-off.</p>
+  <div class="wall-actions" aria-label="Shot controls">
+    <button id="left" type="button" aria-label="Aim left" disabled>←</button>
+    <button id="shoot" type="button" disabled>Shoot</button>
+    <button id="right" type="button" aria-label="Aim right" disabled>→</button>
+    <button id="end" type="button" disabled>End game</button>
+  </div>
+  <p id="instructions">Swipe up from the ball. Swipe diagonally to bank off a touchline, or curve your swipe to bend the ball. Two defenders in one shot earn a combo bonus. Keyboard: ← / → to aim, Space to shoot.</p>
+</main>
+</body>
+</html>
