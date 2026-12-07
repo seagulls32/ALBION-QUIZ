@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#081b37">
   <link rel="stylesheet" href="matchday.css">
-  <script src="matchday-votes.js?v=3" defer></script>
+  <script src="matchday-votes.js?v=4" defer></script>
   <title>Albion Matchday | Albion Games</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -20,7 +20,7 @@
     button { color: white; background: #0057ad; border: 1px solid #0057ad; padding: 6px 12px; cursor: pointer; }
     button:disabled, input:disabled { opacity: .65; cursor: default; }
     select, input { color: #142b48; background: #fff; border: 1px solid #7893b4; padding: 5px 8px; }
-    #fixture, #motm { display: block; width: 100%; margin-top: 5px; }
+    #fixture, #scorer, #motm { display: block; width: 100%; margin-top: 5px; }
     #fixture { margin-bottom: 8px; }
     .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
     .actions button.secondary, #recent { color: #074681; background: #eaf3ff; border-color: #8ca9ca; }
@@ -86,13 +86,17 @@
       <a id="source" target="_blank" rel="noopener">Club fixture or match report ↗</a>
     </section>
     <section class="match-panel" aria-labelledby="prediction-title">
-      <h2 id="prediction-title">Score prediction</h2>
-      <p class="match-note" id="prediction-note">Picks lock at kick-off. An exact score earns 3 points. The right result earns 1.</p>
+      <h2 id="prediction-title">Match prediction</h2>
+      <p class="match-note" id="prediction-note">Picks lock at kick-off. Exact score: 3 points. Right result: 1 point. First Albion scorer: 3 bonus points.</p>
       <form id="prediction" aria-describedby="prediction-note">
         <div class="prediction-scores">
           <label><span id="home-name"></span><input name="home" type="number" inputmode="numeric" min="0" max="99" step="1" required></label>
           <label><span id="away-name"></span><input name="away" type="number" inputmode="numeric" min="0" max="99" step="1" required></label>
         </div>
+        <label for="scorer">First Albion scorer <small>(optional)</small></label>
+        <input id="scorer" name="scorer" list="scorer-suggestions" maxlength="80" autocomplete="off" aria-describedby="scorer-note">
+        <datalist id="scorer-suggestions"></datalist>
+        <p id="scorer-note" class="match-note">Use the player’s full name or choose “No Albion scorer”. Opposition own goals don’t count.</p>
         <div class="actions"><button type="submit">Save prediction</button></div>
       </form>
       <p id="prediction-status" role="status"></p>
@@ -110,7 +114,9 @@
     </section>
     <section id="group-results" class="match-panel" aria-labelledby="group-results-title" hidden>
       <h2 id="group-results-title">Group results</h2>
-      <h3>Predictions</h3>
+      <h3>Mini league</h3>
+      <div id="group-league" aria-live="polite"></div>
+      <h3>Match predictions</h3>
       <div id="group-predictions"></div>
       <h3>Player ratings &amp; Man of the Match</h3>
       <div id="group-ratings"></div>
