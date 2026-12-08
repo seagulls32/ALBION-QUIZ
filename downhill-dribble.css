@@ -11,17 +11,52 @@ body.dribble { margin: 0; background: #eaf2f9; color: #102645; font: 1rem system
 .actions { margin-top: 10px; }
 .dribble button { min-height: 44px; padding: 7px 12px; font: 700 1rem system-ui; color: white; background: #0860ac; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
 .dribble button:disabled { opacity: .55; cursor: default; }
-.race-bar { justify-content: space-between; margin-bottom: 5px; }
+.race-bar {
+  position: absolute;
+  z-index: 1;
+  inset: max(5px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) auto max(8px, env(safe-area-inset-left));
+  gap: 4px 8px;
+  color: #fff;
+  pointer-events: none;
+}
+.race-bar :is(strong, span) { padding: 6px 8px; border-radius: 7px; background: #06172be8; }
+.race-bar button { padding: 4px 8px; font-size: .82rem; pointer-events: auto; }
+#fullscreen { margin-left: auto; }
+#fullscreen[hidden] + #quit { margin-left: auto; }
 #quit, #leave, #exit { background: #234760; }
-#track { max-width: 100%; height: auto; display: block; margin: auto; touch-action: none; background: #183e33; border-radius: 10px; }
+#game {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overscroll-behavior: contain;
+  color: white;
+  background: #123c31;
+}
+#game:fullscreen { width: 100%; height: 100%; }
+#track { display: block; width: 100%; height: 100%; touch-action: none; }
+#track:focus-visible { outline-offset: -3px; }
 #notice { margin: 8px 0; }
 .dribble #notice:empty, .dribble #feedback:empty { display: none; }
-.dribble #feedback { margin: 5px 0; font-weight: 700; }
-.rotate-tip { font-size: .8rem; margin: 4px 0; }
-.dribble.racing .matchday-hero, .dribble.racing #instructions { display: none; }
-@media (orientation: landscape) {
-  .rotate-tip { display: none; }
-  .dribble.racing main { padding-block: 4px; }
-  .dribble.racing .matchday-toolbar { display: none; }
-  #track { height: min(390px, calc(100svh - 74px)); width: auto; }
+.dribble #feedback, .rotate-tip {
+  position: absolute;
+  bottom: max(6px, env(safe-area-inset-bottom));
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 22px);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: #071c31e8;
+  color: #fff;
+  pointer-events: none;
+  text-align: center;
+  font-weight: 700;
 }
+.rotate-tip { bottom: max(44px, calc(env(safe-area-inset-bottom) + 38px)); font-size: .8rem; }
+.dribble.racing { overflow: hidden; }
+.dribble.racing .matchday-toolbar, .dribble.racing .matchday-hero, .dribble.racing #instructions { display: none; }
+@media (orientation: landscape) { .rotate-tip { display: none; } }

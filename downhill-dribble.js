@@ -3,7 +3,12 @@ import { advanceRace, colours, fasterCourse, goal, limit, makeCourse, makeRace, 
 const byId = id => document.getElementById(id);
 const canvas = byId('track');
 const ctx = canvas.getContext('2d');
-const screenHeight = canvas.height;
+const gameScreen = byId('game');
+const ballScale = 3;
+const gutter = 45;
+const fieldWidth = width + 2 * gutter;
+let screenHeight = canvas.height;
+let canvasScale = 1;
 const codePattern = /^[A-F0-9]{12}$/;
 const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const slots = players => Object.keys(players || {}).sort();
@@ -32,6 +37,8 @@ let previousHit = -1;
 function screen(name) {
   for (const id of ['entry', 'lobby', 'game', 'results']) byId(id).hidden = id !== name;
   document.body.classList.toggle('racing', name === 'game');
+  if (name === 'game') resizePitch();
+  else if (document.fullscreenElement === gameScreen) document.exitFullscreen().catch(() => {});
 }
 
 function note(text) { byId('notice').textContent = text; }
@@ -44,7 +51,7 @@ function playerName(slot) {
 }
 function setAddress(code) {
   const url = new URL(location.href);
-  url.searchParams.set('v', '2');
+  url.searchParams.set('v', '3');
   if (code) url.searchParams.set('room', code);
   else url.searchParams.delete('room');
   history.replaceState(null, '', url);
@@ -255,21 +262,62 @@ function drawObstacle(obstacle, y) {
   }
 }
 
+function resizePitch() {
+  const { clientWidth, clientHeight } = canvas;
+  if (!clientWidth || !clientHeight) return;
+  const resolution = Math.min(2, window.devicePixelRatio || 1);
+  const pixelWidth = Math.round(clientWidth * resolution);
+  const pixelHeight = Math.round(clientHeight * resolution);
+  if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+  if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+  canvasScale = pixelWidth / fieldWidth;
+  screenHeight = pixelHeight / canvasScale;
+}
+
+new ResizeObserver(resizePitch).observe(canvas);
+
+function drawBall(slot, x, y, radius, crowded) {
+  const isYou = slot === mySlot;
+  const outer = (radius + 3) * ballScale;
+  const inner = (radius - 2) * ballScale;
+  ctx.save();
+  ctx.globalAlpha = crowded && !isYou ? .65 : 1;
+  disk(x, y + 4, outer + 2, '#083e38');
+  disk(x, y, outer, colours[Number(slot.slice(1))]);
+  disk(x, y, inner, '#fff8ed');
+  disk(x - 7, y - 6, inner * .2, '#17283c');
+  disk(x + inner * .51, y + inner * .5, inner * .13, '#17283c');
+  disk(x - inner * .66, y + inner * .45, inner * .13, '#17283c');
+  disk(x + inner * .4, y - inner * .62, inner * .13, '#17283c');
+  ctx.restore();
+  if (isYou) {
+    ctx.strokeStyle = '#15263f';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
 function draw(delta) {
   const local = race.players[mySlot];
   const leader = Math.max(...Object.values(race.players).map(p => p.y));
   const targetCamera = local?.status === 'caught' ? leader : local?.y || 0;
   camera += (targetCamera - camera) * Math.min(1, delta * 14);
   const { finish, radius: ballRadius } = settings;
+  ctx.setTransform(canvasScale, 0, 0, canvasScale, gutter * canvasScale, 0);
   const anchor = screenHeight * settings.camera;
+  const horizon = Math.max(0, anchor - 390 * settings.camera);
   const project = y => anchor + camera - y;
-  rectangle(0,0,width,screenHeight,'#125341');
+  rectangle(-gutter,0,fieldWidth,screenHeight,'#125341');
   for (let row = Math.floor((camera - screenHeight) / 48); row < Math.ceil((camera + screenHeight) / 48); row++) {
     rectangle(0,project(row * 48),width,48,row % 2 ? '#17714f' : '#126449');
   }
-  rectangle(8,0,2,screenHeight,'#a3d8ac'); rectangle(width-10,0,2,screenHeight,'#a3d8ac');
+  rectangle(0,0,2,screenHeight,'#a3d8ac'); rectangle(width-2,0,2,screenHeight,'#a3d8ac');
   const goalY = project(finish);
-  if (goalY > -60 && goalY < screenHeight + 80) {
+  if (goalY > horizon - 60 && goalY < screenHeight + 80) {
     const [left,right] = goal;
     rectangle(left,goalY-46,right-left,46,'#175149');
     for(let x=left;x<=right;x+=16) rectangle(x,goalY-46,1,46,'#8db8ae');
@@ -280,8 +328,11 @@ function draw(delta) {
   }
   for (const obstacle of course) {
     const y = project(obstacle.y);
-    if (y > -42 && y < screenHeight + 42) drawObstacle(obstacle,y);
+    if (y > horizon - 42 && y < screenHeight + 42) drawObstacle(obstacle,y);
   }
+  if (horizon > 0) rectangle(-gutter, 0, fieldWidth, horizon, '#125341');
+  const visible = [];
+  const reach = (ballRadius + 3) * ballScale;
   for (const slot of slots(race.players)) {
     const player = race.players[slot];
     if (player.status === 'caught') continue;
@@ -289,12 +340,21 @@ function draw(delta) {
     v.x += (player.x - v.x) * Math.min(1, delta * 20);
     v.y += (player.y - v.y) * Math.min(1, delta * 20);
     const y = project(v.y);
-    if (y < -20 || y > screenHeight + 25) continue;
-    disk(v.x,y+4,ballRadius+3,'#083e38');
-    disk(v.x,y,ballRadius+3,colours[Number(slot.slice(1))]);
-    disk(v.x,y,ballRadius-2,'#fff8ed');
-    disk(v.x-ballRadius*.15,y-ballRadius*.15,ballRadius*.25,'#17283c'); disk(v.x+ballRadius*.32,y+ballRadius*.32,ballRadius*.17,'#17283c');
-    text(v.x,y+ballRadius+18,slot === mySlot ? 'YOU' : playerName(slot).slice(0,11),'#fff9e8','bold 12px system-ui');
+    if (y >= horizon && y <= screenHeight + reach) visible.push({ slot, x: v.x, y });
+  }
+  visible.sort((a, b) => Number(a.slot === mySlot) - Number(b.slot === mySlot));
+  const me = visible.find(ball => ball.slot === mySlot);
+  for (const ball of visible) {
+    const crowded = me && Math.hypot(ball.x - me.x, ball.y - me.y) < reach * 2;
+    drawBall(ball.slot, ball.x, ball.y, ballRadius, crowded);
+  }
+  for (const {slot, x, y} of visible) {
+    const isYou = slot === mySlot;
+    const label = isYou ? 'YOU' : playerName(slot).slice(0, 10);
+    const lift = isYou ? reach * .57 : -reach - 8;
+    const labelWidth = 10 + label.length * 7;
+    rectangle(x - labelWidth/2, y + lift - 12, labelWidth, 16, '#07192cea');
+    text(x, y + lift, label, '#fff6d9', 'bold 12px system-ui');
   }
 }
 
@@ -338,7 +398,7 @@ function tick(now) {
 function point(event) {
   const rect = canvas.getBoundingClientRect();
   const ballRadius = settings.radius;
-  aim = limit((event.clientX - rect.left) * width / rect.width, ballRadius, width - ballRadius);
+  aim = limit((event.clientX - rect.left) * fieldWidth / rect.width - gutter, ballRadius, width - ballRadius);
   sawControls = true;
 }
 canvas.addEventListener('pointerdown', event => {
@@ -355,6 +415,22 @@ canvas.addEventListener('keydown', event => {
   const ballRadius = settings.radius;
   aim = limit(aim + (event.key === 'ArrowLeft' ? -28 : 28), ballRadius, width - ballRadius);
   sawControls = true;
+});
+
+const fullscreen = byId('fullscreen');
+fullscreen.hidden = !document.fullscreenEnabled || !gameScreen.requestFullscreen;
+fullscreen.onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await gameScreen.requestFullscreen();
+  } catch {
+    fullscreen.hidden = true;
+  }
+  canvas.focus({ preventScroll: true });
+};
+document.addEventListener('fullscreenchange', () => {
+  fullscreen.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+  resizePitch();
 });
 
 byId('solo').onclick = () => solo('race');
