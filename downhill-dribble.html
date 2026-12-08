@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b38">
+<title>Downhill Dribble | Albion Games</title>
+<link rel="stylesheet" href="matchday.css">
+<link rel="stylesheet" href="downhill-dribble.css">
+<script src="game-effects.js" defer></script>
+<script src="downhill-dribble.js" type="module"></script>
+</head>
+<body class="dribble">
+<main>
+  <nav class="matchday-toolbar" aria-label="Albion Games">
+    <a href="hub.html#arcade">← Albion Games</a>
+    <button type="button" class="sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="false" hidden>Sound <span data-sound-state>Off</span></button>
+  </nav>
+  <header class="matchday-hero">
+    <h1>Downhill Dribble</h1>
+    <p>Race down the slope and be first to score.</p>
+  </header>
+  <section id="entry">
+    <div class="dribble-panel">
+      <h2>Solo race</h2>
+      <div class="actions">
+        <button id="solo" type="button">Race the computer</button>
+        <button id="trial" type="button">Time trial</button>
+      </div>
+    </div>
+    <div class="dribble-panel">
+      <h2>Race with mates</h2>
+      <label for="name">Your nickname</label>
+      <input id="name" type="text" maxlength="18" placeholder="e.g. Seagull" autocomplete="nickname">
+      <label for="code">Room code or invite link</label>
+      <input id="code" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false">
+      <div class="actions">
+        <button id="create" type="button">Create room</button>
+        <button id="join" type="button">Join room</button>
+      </div>
+    </div>
+  </section>
+  <section id="lobby" class="dribble-panel" aria-label="Race lobby" hidden>
+    <h2>Room <span id="room-code"></span></h2>
+    <p id="room-count"></p>
+    <ol id="roster"></ol>
+    <div class="actions">
+      <button id="invite" type="button">Copy invite</button>
+      <button id="start" type="button">Start race</button>
+      <button id="leave" type="button">Leave room</button>
+    </div>
+  </section>
+  <p id="notice" role="status"></p>
+  <section id="game" aria-label="Downhill race" hidden>
+    <div class="race-bar">
+      <strong id="position">Ready</strong>
+      <span id="remaining"></span>
+      <button id="quit" type="button">Exit race</button>
+    </div>
+    <p class="rotate-tip">Turn your phone sideways for a wider view.</p>
+    <canvas id="track" width="720" height="390" tabindex="0" aria-label="Race course. Drag left or right to steer, or use the left and right arrow keys."></canvas>
+    <p id="feedback" role="status"></p>
+  </section>
+  <section id="results" class="dribble-panel" aria-label="Race results" hidden>
+    <h2 id="result-title">Race results</h2>
+    <ol id="standings"></ol>
+    <p id="trial-time"></p>
+    <div class="actions">
+      <button id="rematch" type="button">Race again</button>
+      <button id="exit" type="button">Back to menu</button>
+    </div>
+  </section>
+  <details id="instructions">
+    <summary>How to play</summary>
+    <p>The ball rolls downhill on its own. Drag left or right to steer, or use the arrow keys. Gold gates give you a boost. Mud and cones slow you down, and a keeper can catch your ball. At the bottom, steer between the posts to score.</p>
+  </details>
+</main>
+</body>
+</html>

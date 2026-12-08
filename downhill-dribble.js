@@ -1,0 +1,371 @@
+import { advanceRace, ballRadius, colours, finish, goal, limit, makeCourse, makeRace, width } from './downhill-race.mjs';
+
+const byId = id => document.getElementById(id);
+const canvas = byId('track');
+const ctx = canvas.getContext('2d');
+const screenHeight = canvas.height;
+const codePattern = /^[A-F0-9]{12}$/;
+const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
+const slots = players => Object.keys(players || {}).sort();
+
+let connection, room, race, course, soloMode;
+let mySlot = 'p0';
+let cpu = new Set();
+let aim = width / 2;
+let sawControls = false;
+let connectedBusy = false;
+let pendingState = false;
+let pendingInput = false;
+let lastInput;
+let lastSync = 0;
+let lastSnapshotAt = 0;
+let sentFinish = false;
+let shownResult = false;
+let roundStart = 0;
+let view = {};
+let camera = 0;
+let lastFrame = 0;
+let clock = 0;
+let previousHit = -1;
+
+function screen(name) {
+  for (const id of ['entry', 'lobby', 'game', 'results']) byId(id).hidden = id !== name;
+  document.body.classList.toggle('racing', name === 'game');
+}
+
+function note(text) { byId('notice').textContent = text; }
+function setText(id, text) {
+  const element = byId(id);
+  if (element.textContent !== text) element.textContent = text;
+}
+function playerName(slot) {
+  return room?.seats?.[slot]?.name || (slot === mySlot ? 'You' : 'Computer ' + slot.slice(1));
+}
+function setAddress(code) {
+  const url = new URL(location.href);
+  if (code) url.searchParams.set('room', code);
+  else url.searchParams.delete('room');
+  history.replaceState(null, '', url);
+}
+
+function results() {
+  if (shownResult) return;
+  shownResult = true;
+  const winner = race.winner;
+  const won = winner === mySlot;
+  screen('results');
+  window.AlbionEffects?.play(won ? 'finish' : 'clue');
+  setText('result-title', winner ? (won ? 'You scored the winner!' : playerName(winner) + ' scored the winner!') : 'No goal scored');
+  setText('trial-time', winner ? 'Winning time · ' + race.time.toFixed(1) + ' seconds' : '');
+  const ordered = slots(race.players).sort((a,b) => {
+    if (a === winner) return -1;
+    if (b === winner) return 1;
+    const gain = slot => race.players[slot].status === 'caught' ? 0 : 1;
+    return gain(b) - gain(a) || race.players[b].y - race.players[a].y;
+  });
+  byId('standings').replaceChildren(...ordered.map(slot => {
+    const li = document.createElement('li');
+    const player = race.players[slot];
+    li.textContent = playerName(slot) + ' · ' + (player.status === 'scored' ? 'Goal' : player.status === 'caught'
+      ? 'Caught by a keeper' : Math.floor(100 * player.y / finish) + '% of course');
+    return li;
+  }));
+  byId('rematch').hidden = Boolean(connection && !connection.host);
+  if (connection && !connection.host) note('Waiting for the host to start a rematch.');
+  byId('exit').focus({ preventScroll:true });
+}
+
+function initialise(config, entrants, snapshot) {
+  course = makeCourse(config.seed);
+  race = snapshot || makeRace(entrants, config.round);
+  view = {};
+  camera = race.players[mySlot]?.y || 0;
+  aim = race.players[mySlot]?.x ?? width / 2;
+  clock = 0;
+  lastInput = undefined;
+  lastSync = lastSnapshotAt = performance.now();
+  previousHit = -1;
+  sawControls = false;
+  sentFinish = shownResult = false;
+  roundStart = performance.now() + (snapshot ? 0 : Math.max(0, config.starts - Date.now()));
+  setText('feedback','');
+  note('');
+  screen('game');
+  canvas.focus({ preventScroll:true });
+}
+
+function solo(mode) {
+  soloMode = mode;
+  const entrants = mode === 'trial' ? ['p0'] : ['p0','p1','p2','p3'];
+  mySlot = 'p0';
+  cpu = new Set(entrants.slice(1));
+  initialise({ seed: mode === 'trial' ? 58219 : seed(), round: 1, starts: Date.now() + 1800 }, entrants);
+}
+
+function lobby(update) {
+  const entrants = slots(update.seats);
+  setText('room-code', connection.code);
+  setText('room-count', entrants.length + ' / 8 players');
+  byId('roster').replaceChildren(...entrants.map(slot => {
+    const li = document.createElement('li');
+    li.textContent = playerName(slot) + (slot === mySlot ? ' (you)' : '');
+    return li;
+  }));
+  byId('start').hidden = !connection.host;
+  byId('start').disabled = entrants.length < 2;
+  screen('lobby');
+}
+
+function updateRoom(update) {
+  room = update;
+  if (!connection || !room) return;
+  if (!room.race) {
+    lobby(room);
+    return;
+  }
+  if (race?.round !== room.race.round) {
+    const snapshot = room.state?.round === room.race.round ? room.state : undefined;
+    initialise(room.race, slots(room.seats), snapshot);
+  }
+  if (!connection.host && room.state?.round === room.race.round && room.state !== undefined) {
+    if (room.state.time !== race.time || room.state.done) lastSnapshotAt = performance.now();
+    race = room.state;
+  }
+}
+
+async function join(create) {
+  if (connectedBusy) return;
+  const name = byId('name').value.trim();
+  if (!name) {
+    note('Enter your nickname first.');
+    byId('name').focus();
+    return;
+  }
+  const entered = byId('code').value.trim();
+  let requested = entered.toUpperCase();
+  try { requested = (new URL(entered).searchParams.get('room') || '').toUpperCase(); } catch {}
+  if (!create && !codePattern.test(requested)) {
+    note('Paste an invite or enter the 12-character room code.');
+    return;
+  }
+  connectedBusy = true;
+  byId('create').disabled = byId('join').disabled = byId('solo').disabled = byId('trial').disabled = true;
+  note('Connecting to the race room…');
+  try {
+    const { connectRoom } = await import('./downhill-online.js');
+    connection = await connectRoom({ requested, name, create, onRoom: updateRoom, onError: () => note('Room connection interrupted. Try rejoining.') });
+    mySlot = connection.slot;
+    cpu.clear();
+    setAddress(connection.code);
+    try { localStorage.setItem('albion-downhill-name', name); } catch {}
+    note('');
+    if (room) updateRoom(room);
+  } catch (error) {
+    note(error.message || 'Could not connect to the race.');
+  } finally {
+    connectedBusy = false;
+    byId('create').disabled = byId('join').disabled = byId('solo').disabled = byId('trial').disabled = false;
+  }
+}
+
+async function startOnline() {
+  if (!connection?.host || slots(room?.seats).length < 2 || connectedBusy) return;
+  connectedBusy = true;
+  byId('start').disabled = byId('rematch').disabled = true;
+  try {
+    await connection.start({ round: (room.race?.round || 0) + 1, seed: seed(), starts: Date.now() + 2300 });
+  } catch {
+    note('Could not start the race. Try again.');
+  } finally {
+    connectedBusy = false;
+    byId('start').disabled = byId('rematch').disabled = false;
+  }
+}
+
+async function leave() {
+  const active = connection;
+  if (active?.host && race && !race.done) {
+    const ended = { ...race, done: true, winner: '' };
+    active.state(ended).catch(() => {});
+  }
+  connection = undefined;
+  active?.close(!room?.race).catch(() => {});
+  room = race = undefined;
+  setAddress('');
+  note('');
+  screen('entry');
+}
+
+function steer(slot, fallback) {
+  if (slot === mySlot) return sawControls ? aim : fallback;
+  const uid = room?.seats?.[slot]?.uid;
+  const intent = room?.inputs?.[uid];
+  return intent?.round === race.round ? intent.x : fallback;
+}
+
+function synchronise(now) {
+  if (!connection || now - lastSync < 95) return;
+  const active = connection;
+  lastSync = now;
+  if (connection.host && !pendingState && !sentFinish) {
+    pendingState = true;
+    const report = structuredClone(race);
+    active.state(report).then(() => {
+      if (active === connection && race?.round === report.round && report.done) sentFinish = true;
+    }).catch(() => {}).finally(() => { pendingState = false; });
+  } else if (!connection.host && !pendingInput && sawControls && !race.done) {
+    const input = { round: race.round, x: Math.round(aim) };
+    const signature = input.round + ':' + input.x;
+    if (signature === lastInput) return;
+    pendingInput = true;
+    active.steer(input).then(() => { if (connection === active) lastInput = signature; })
+      .catch(() => {}).finally(() => { pendingInput = false; });
+  }
+}
+
+function rectangle(x,y,w,h,colour) { ctx.fillStyle = colour; ctx.fillRect(x,y,w,h); }
+function disk(x,y,r,colour) {
+  ctx.fillStyle = colour;
+  ctx.beginPath(); ctx.arc(x,y,r,0,2*Math.PI); ctx.fill();
+}
+function text(x,y,label,colour,font) {
+  ctx.font = font; ctx.fillStyle = colour; ctx.textAlign = 'center'; ctx.fillText(label,x,y);
+}
+
+function drawObstacle(obstacle, y) {
+  const { x, type, r } = obstacle;
+  if (type === 'mud') {
+    disk(x,y,r,'#6a493a');
+    for (let i = 0; i < 3; i++) disk(x - 16 + i * 16,y + (i % 2) * 12 - 6,6,'#b07852');
+  } else if (type === 'gate') {
+    rectangle(x - r, y - 3, r * 2, 6, '#ffe384');
+    disk(x-r,y,7,'#fbcc42'); disk(x+r,y,7,'#fbcc42');
+    text(x,y-9,'BOOST','#fff1bc','bold 12px system-ui');
+  } else if (type === 'keeper') {
+    disk(x,y,r + 3,'#45202c'); disk(x,y,r,'#a3344c');
+    text(x,y+4,'KEEPER','#fff5de','bold 11px system-ui');
+  } else {
+    disk(x,y,r,'#273739');
+    ctx.fillStyle = '#ff9e41';
+    ctx.beginPath(); ctx.moveTo(x,y-17); ctx.lineTo(x+15,y+14); ctx.lineTo(x-15,y+14); ctx.fill();
+    rectangle(x-7,y+1,14,4,'#fff5e1');
+  }
+}
+
+function draw(delta) {
+  const local = race.players[mySlot];
+  const leader = Math.max(...Object.values(race.players).map(p => p.y));
+  const targetCamera = local?.status === 'caught' ? leader : local?.y || 0;
+  camera += (targetCamera - camera) * Math.min(1, delta * 14);
+  const anchor = screenHeight * .58; // About 226 course units ahead.
+  const project = y => anchor + camera - y;
+  rectangle(0,0,width,screenHeight,'#125341');
+  for (let row = Math.floor((camera - screenHeight) / 48); row < Math.ceil((camera + screenHeight) / 48); row++) {
+    rectangle(0,project(row * 48),width,48,row % 2 ? '#17714f' : '#126449');
+  }
+  rectangle(8,0,2,screenHeight,'#a3d8ac'); rectangle(width-10,0,2,screenHeight,'#a3d8ac');
+  const goalY = project(finish);
+  if (goalY > -60 && goalY < screenHeight + 80) {
+    const [left,right] = goal;
+    rectangle(left,goalY-46,right-left,46,'#175149');
+    for(let x=left;x<=right;x+=16) rectangle(x,goalY-46,1,46,'#8db8ae');
+    for(let y=goalY-46;y<=goalY;y+=10) rectangle(left,y,right-left,1,'#8db8ae');
+    rectangle(left,goalY-4,right-left,4,'#fff4bd');
+    disk(left,goalY,5,'white'); disk(right,goalY,5,'white');
+    text(width/2,goalY-18,'GOAL','#fff5ca','bold 16px system-ui');
+  }
+  for (const obstacle of course) {
+    const y = project(obstacle.y);
+    if (y > -42 && y < screenHeight + 42) drawObstacle(obstacle,y);
+  }
+  for (const slot of slots(race.players)) {
+    const player = race.players[slot];
+    if (player.status === 'caught') continue;
+    const v = view[slot] ||= { x:player.x, y:player.y };
+    v.x += (player.x - v.x) * Math.min(1, delta * 20);
+    v.y += (player.y - v.y) * Math.min(1, delta * 20);
+    const y = project(v.y);
+    if (y < -20 || y > screenHeight + 25) continue;
+    disk(v.x,y+4,ballRadius+3,'#083e38');
+    disk(v.x,y,ballRadius+3,colours[Number(slot.slice(1))]);
+    disk(v.x,y,ballRadius-2,'#fff8ed');
+    disk(v.x-2,y-2,3,'#17283c'); disk(v.x+4,y+4,2,'#17283c');
+    text(v.x,y+30,slot === mySlot ? 'YOU' : playerName(slot).slice(0,11),'#fff9e8','bold 12px system-ui');
+  }
+}
+
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = lastFrame ? limit((now - lastFrame) / 1000, 0, .05) : 0;
+  lastFrame = now;
+  if (!race) return;
+  if (now < roundStart) {
+    setText('position','Kick-off in ' + Math.ceil((roundStart - now) / 1000));
+    draw(dt);
+    return;
+  }
+  if (!connection || connection.host) {
+    clock += dt;
+    while (clock >= 1/60) {
+      advanceRace(race, course, steer, cpu);
+      clock -= 1/60;
+    }
+  }
+  synchronise(now);
+  if (race.done) {
+    results();
+    return;
+  }
+  const mine = race.players[mySlot];
+  const ahead = Object.values(race.players).filter(p => p.status === 'racing' && p.y > mine?.y).length;
+  setText('position', mine?.status === 'caught' ? 'Caught · spectating' : 'Position ' + (ahead + 1) + ' / ' + slots(race.players).length);
+  setText('remaining', Math.max(0, Math.ceil((finish - camera) / 10)) + ' m to goal');
+  if (connection && !connection.host && now - lastSnapshotAt > 4500) setText('feedback','Waiting for the host to reconnect…');
+  else if (mine?.status === 'caught') setText('feedback','A keeper caught your ball.');
+  else if (mine && mine.hit !== previousHit) {
+    previousHit = mine.hit;
+    const type = course[mine.hit]?.type;
+    setText('feedback', type === 'gate' ? 'Boost!' : type === 'mud' ? 'Stuck in the mud!' : 'Clipped a cone!');
+  } else if (mine?.y > finish - 190) setText('feedback','Line up your shot between the posts!');
+  else if (mine && mine.slow === 0 && mine.boost === 0) setText('feedback','');
+  draw(dt);
+}
+
+function point(event) {
+  const rect = canvas.getBoundingClientRect();
+  aim = limit((event.clientX - rect.left) * width / rect.width, ballRadius, width - ballRadius);
+  sawControls = true;
+}
+canvas.addEventListener('pointerdown', event => {
+  if (!event.isPrimary) return;
+  canvas.setPointerCapture(event.pointerId);
+  point(event);
+});
+canvas.addEventListener('pointermove', event => {
+  if (canvas.hasPointerCapture(event.pointerId)) point(event);
+});
+canvas.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  aim = limit(aim + (event.key === 'ArrowLeft' ? -28 : 28), ballRadius, width - ballRadius);
+  sawControls = true;
+});
+
+byId('solo').onclick = () => solo('race');
+byId('trial').onclick = () => solo('trial');
+byId('create').onclick = () => join(true);
+byId('join').onclick = () => join(false);
+byId('start').onclick = startOnline;
+byId('rematch').onclick = () => connection ? startOnline() : solo(soloMode);
+for (const id of ['leave','quit','exit']) byId(id).onclick = leave;
+byId('invite').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    note('Invite copied.');
+  } catch { note('Share room code ' + connection.code + '.'); }
+};
+const params = new URLSearchParams(location.search);
+byId('code').value = params.get('room') || '';
+if (params.has('room') || params.get('mode') === 'online') byId('name').focus({ preventScroll: true });
+try { byId('name').value = localStorage.getItem('albion-downhill-name') || ''; } catch {}
+requestAnimationFrame(tick);
