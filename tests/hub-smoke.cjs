@@ -9,8 +9,8 @@ const base = (process.env.ALBION_BASE || 'http://127.0.0.1:8765').replace(/\/$/,
 const url = path => new URL(path, base).toString();
 const sections = {
   Quizzes: ['index.html', 'index.html#who-am-i', 'topten.html?v=6', 'higher-lower.html', 'albion-bridge.html?v=5'],
-  Arcade: ['penalty.html', 'palace-wall.html', 'downhill-dribble.html?v=6'],
-  'Play with mates': ['starting-xi-together.html?v=5', 'multiplayer.html', 'topten.html?v=6&mode=together', 'penalty-multi.html?v=4', 'downhill-dribble.html?mode=online&v=6'],
+  Arcade: ['penalty.html', 'palace-wall.html', 'downhill-dribble.html?v=7'],
+  'Play with mates': ['starting-xi-together.html?v=5', 'multiplayer.html', 'topten.html?v=6&mode=together', 'penalty-multi.html?v=4', 'downhill-dribble.html?mode=online&v=7'],
   Matchday: ['matchday.html?v=4', 'albion-news.html?v=3']
 };
 const expected = Object.values(sections).flat();
