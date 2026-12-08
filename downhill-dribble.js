@@ -51,7 +51,7 @@ function playerName(slot) {
 }
 function setAddress(code) {
   const url = new URL(location.href);
-  url.searchParams.set('v', '3');
+  url.searchParams.set('v', '4');
   if (code) url.searchParams.set('room', code);
   else url.searchParams.delete('room');
   history.replaceState(null, '', url);
@@ -242,23 +242,38 @@ function text(x,y,label,colour,font) {
   ctx.font = font; ctx.fillStyle = colour; ctx.textAlign = 'center'; ctx.fillText(label,x,y);
 }
 
-function drawObstacle(obstacle, y) {
-  const { x, type, r } = obstacle;
-  if (type === 'mud') {
-    disk(x,y,r,'#6a493a');
-    for (let i = 0; i < 3; i++) disk(x - 16 + i * 16,y + (i % 2) * 12 - 6,6,'#b07852');
-  } else if (type === 'gate') {
-    rectangle(x - r, y - 3, r * 2, 6, '#ffe384');
-    disk(x-r,y,7,'#fbcc42'); disk(x+r,y,7,'#fbcc42');
-    text(x,y-9,'BOOST','#fff1bc','bold 12px system-ui');
+function drawObstacle({ x, type, r }, y, ballRadius, ballReach) {
+  // The outer marking shows where the centre of the football triggers the obstacle.
+  const triggerRadius = r + ballRadius;
+  if (type === 'gate') {
+    const halfOpening = ballReach + triggerRadius * .7;
+    disk(x, y, triggerRadius, '#f7ca4644');
+    rectangle(x - halfOpening, y - 2, halfOpening * 2, 4, '#ffe3849c');
+    rectangle(x - triggerRadius, y - 4, triggerRadius * 2, 8, '#ffe384');
+    for (const post of [x - halfOpening, x + halfOpening]) {
+      rectangle(post - 6, y - 30, 12, 30, '#f6ac33');
+      disk(post, y - 30, 8, '#ffe384');
+      disk(post, y, 8, '#ffc64d');
+    }
+    text(x, y - 16, 'BOOST', '#fff1bc', 'bold 17px system-ui');
+  } else if (type === 'mud') {
+    disk(x, y, triggerRadius, '#9e7454');
+    disk(x, y, triggerRadius - 4, '#6a493a');
+    for (let i = 0; i < 3; i++) disk(x - 23 + i * 23, y + (i % 2) * 16 - 8, 9, '#b07852');
   } else if (type === 'keeper') {
-    disk(x,y,r + 3,'#45202c'); disk(x,y,r,'#a3344c');
-    text(x,y+4,'KEEPER','#fff5de','bold 11px system-ui');
+    disk(x, y, triggerRadius, '#f28899');
+    disk(x, y, triggerRadius - 4, '#8c2942');
+    text(x, y + 5, 'KEEPER', '#fff5de', 'bold 15px system-ui');
   } else {
-    disk(x,y,r,'#273739');
+    disk(x, y, triggerRadius, '#ffc186');
+    disk(x, y, triggerRadius - 4, '#473831');
     ctx.fillStyle = '#ff9e41';
-    ctx.beginPath(); ctx.moveTo(x,y-17); ctx.lineTo(x+15,y+14); ctx.lineTo(x-15,y+14); ctx.fill();
-    rectangle(x-7,y+1,14,4,'#fff5e1');
+    ctx.beginPath();
+    ctx.moveTo(x, y - 26);
+    ctx.lineTo(x + 23, y + 21);
+    ctx.lineTo(x - 23, y + 21);
+    ctx.fill();
+    rectangle(x - 11, y + 3, 22, 6, '#fff5e1');
   }
 }
 
@@ -307,6 +322,7 @@ function draw(delta) {
   const targetCamera = local?.status === 'caught' ? leader : local?.y || 0;
   camera += (targetCamera - camera) * Math.min(1, delta * 14);
   const { finish, radius: ballRadius } = settings;
+  const reach = (ballRadius + 3) * ballScale;
   ctx.setTransform(canvasScale, 0, 0, canvasScale, gutter * canvasScale, 0);
   const anchor = screenHeight * settings.camera;
   const horizon = Math.max(0, anchor - 390 * settings.camera);
@@ -319,20 +335,23 @@ function draw(delta) {
   const goalY = project(finish);
   if (goalY > horizon - 60 && goalY < screenHeight + 80) {
     const [left,right] = goal;
-    rectangle(left,goalY-46,right-left,46,'#175149');
-    for(let x=left;x<=right;x+=16) rectangle(x,goalY-46,1,46,'#8db8ae');
-    for(let y=goalY-46;y<=goalY;y+=10) rectangle(left,y,right-left,1,'#8db8ae');
+    const depth = reach + 12;
+    rectangle(left,goalY-depth,right-left,depth,'#175149');
+    for(let x=left;x<=right;x+=16) rectangle(x,goalY-depth,1,depth,'#8db8ae');
+    for(let y=goalY-depth;y<=goalY;y+=10) rectangle(left,y,right-left,1,'#8db8ae');
     rectangle(left,goalY-4,right-left,4,'#fff4bd');
-    disk(left,goalY,5,'white'); disk(right,goalY,5,'white');
+    disk(left,goalY,9,'white'); disk(right,goalY,9,'white');
     text(width/2,goalY-18,'GOAL','#fff5ca','bold 16px system-ui');
   }
   for (const obstacle of course) {
     const y = project(obstacle.y);
-    if (y > horizon - 42 && y < screenHeight + 42) drawObstacle(obstacle,y);
+    const triggerRadius = obstacle.r + ballRadius;
+    if (y > horizon - triggerRadius && y < screenHeight + triggerRadius) {
+      drawObstacle(obstacle, y, ballRadius, reach);
+    }
   }
   if (horizon > 0) rectangle(-gutter, 0, fieldWidth, horizon, '#125341');
   const visible = [];
-  const reach = (ballRadius + 3) * ballScale;
   for (const slot of slots(race.players)) {
     const player = race.players[slot];
     if (player.status === 'caught') continue;
