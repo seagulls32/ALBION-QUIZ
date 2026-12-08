@@ -1,4 +1,4 @@
-import { advanceRace, ballRadius, colours, finish, goal, limit, makeCourse, makeRace, width } from './downhill-race.mjs';
+import { advanceRace, colours, fasterCourse, goal, limit, makeCourse, makeRace, originalCourse, width } from './downhill-race.mjs?v=2';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('track');
@@ -9,6 +9,7 @@ const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const slots = players => Object.keys(players || {}).sort();
 
 let connection, room, race, course, soloMode;
+let settings = fasterCourse;
 let mySlot = 'p0';
 let cpu = new Set();
 let aim = width / 2;
@@ -43,6 +44,7 @@ function playerName(slot) {
 }
 function setAddress(code) {
   const url = new URL(location.href);
+  url.searchParams.set('v', '2');
   if (code) url.searchParams.set('room', code);
   else url.searchParams.delete('room');
   history.replaceState(null, '', url);
@@ -67,7 +69,7 @@ function results() {
     const li = document.createElement('li');
     const player = race.players[slot];
     li.textContent = playerName(slot) + ' · ' + (player.status === 'scored' ? 'Goal' : player.status === 'caught'
-      ? 'Caught by a keeper' : Math.floor(100 * player.y / finish) + '% of course');
+      ? 'Caught by a keeper' : Math.floor(100 * player.y / settings.finish) + '% of course');
     return li;
   }));
   byId('rematch').hidden = Boolean(connection && !connection.host);
@@ -76,7 +78,8 @@ function results() {
 }
 
 function initialise(config, entrants, snapshot) {
-  course = makeCourse(config.seed);
+  settings = config.course === 2 ? fasterCourse : originalCourse;
+  course = makeCourse(config.seed, settings);
   race = snapshot || makeRace(entrants, config.round);
   view = {};
   camera = race.players[mySlot]?.y || 0;
@@ -99,7 +102,7 @@ function solo(mode) {
   const entrants = mode === 'trial' ? ['p0'] : ['p0','p1','p2','p3'];
   mySlot = 'p0';
   cpu = new Set(entrants.slice(1));
-  initialise({ seed: mode === 'trial' ? 58219 : seed(), round: 1, starts: Date.now() + 1800 }, entrants);
+  initialise({ seed: mode === 'trial' ? 58219 : seed(), round: 1, starts: Date.now() + 1800, course: 2 }, entrants);
 }
 
 function lobby(update) {
@@ -173,7 +176,7 @@ async function startOnline() {
   connectedBusy = true;
   byId('start').disabled = byId('rematch').disabled = true;
   try {
-    await connection.start({ round: (room.race?.round || 0) + 1, seed: seed(), starts: Date.now() + 2300 });
+    await connection.start({ round: (room.race?.round || 0) + 1, seed: seed(), starts: Date.now() + 2300, course: 2 });
   } catch {
     note('Could not start the race. Try again.');
   } finally {
@@ -257,7 +260,8 @@ function draw(delta) {
   const leader = Math.max(...Object.values(race.players).map(p => p.y));
   const targetCamera = local?.status === 'caught' ? leader : local?.y || 0;
   camera += (targetCamera - camera) * Math.min(1, delta * 14);
-  const anchor = screenHeight * .58; // About 226 course units ahead.
+  const { finish, radius: ballRadius } = settings;
+  const anchor = screenHeight * settings.camera;
   const project = y => anchor + camera - y;
   rectangle(0,0,width,screenHeight,'#125341');
   for (let row = Math.floor((camera - screenHeight) / 48); row < Math.ceil((camera + screenHeight) / 48); row++) {
@@ -289,8 +293,8 @@ function draw(delta) {
     disk(v.x,y+4,ballRadius+3,'#083e38');
     disk(v.x,y,ballRadius+3,colours[Number(slot.slice(1))]);
     disk(v.x,y,ballRadius-2,'#fff8ed');
-    disk(v.x-2,y-2,3,'#17283c'); disk(v.x+4,y+4,2,'#17283c');
-    text(v.x,y+30,slot === mySlot ? 'YOU' : playerName(slot).slice(0,11),'#fff9e8','bold 12px system-ui');
+    disk(v.x-ballRadius*.15,y-ballRadius*.15,ballRadius*.25,'#17283c'); disk(v.x+ballRadius*.32,y+ballRadius*.32,ballRadius*.17,'#17283c');
+    text(v.x,y+ballRadius+18,slot === mySlot ? 'YOU' : playerName(slot).slice(0,11),'#fff9e8','bold 12px system-ui');
   }
 }
 
@@ -307,7 +311,7 @@ function tick(now) {
   if (!connection || connection.host) {
     clock += dt;
     while (clock >= 1/60) {
-      advanceRace(race, course, steer, cpu);
+      advanceRace(race, course, steer, cpu, 1 / 60, settings);
       clock -= 1/60;
     }
   }
@@ -319,20 +323,21 @@ function tick(now) {
   const mine = race.players[mySlot];
   const ahead = Object.values(race.players).filter(p => p.status === 'racing' && p.y > mine?.y).length;
   setText('position', mine?.status === 'caught' ? 'Caught · spectating' : 'Position ' + (ahead + 1) + ' / ' + slots(race.players).length);
-  setText('remaining', Math.max(0, Math.ceil((finish - camera) / 10)) + ' m to goal');
+  setText('remaining', Math.max(0, Math.ceil((settings.finish - camera) / 10)) + ' m to goal');
   if (connection && !connection.host && now - lastSnapshotAt > 4500) setText('feedback','Waiting for the host to reconnect…');
   else if (mine?.status === 'caught') setText('feedback','A keeper caught your ball.');
   else if (mine && mine.hit !== previousHit) {
     previousHit = mine.hit;
     const type = course[mine.hit]?.type;
     setText('feedback', type === 'gate' ? 'Boost!' : type === 'mud' ? 'Stuck in the mud!' : 'Clipped a cone!');
-  } else if (mine?.y > finish - 190) setText('feedback','Line up your shot between the posts!');
+  } else if (mine?.y > settings.finish - 190) setText('feedback','Line up your shot between the posts!');
   else if (mine && mine.slow === 0 && mine.boost === 0) setText('feedback','');
   draw(dt);
 }
 
 function point(event) {
   const rect = canvas.getBoundingClientRect();
+  const ballRadius = settings.radius;
   aim = limit((event.clientX - rect.left) * width / rect.width, ballRadius, width - ballRadius);
   sawControls = true;
 }
@@ -347,6 +352,7 @@ canvas.addEventListener('pointermove', event => {
 canvas.addEventListener('keydown', event => {
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
   event.preventDefault();
+  const ballRadius = settings.radius;
   aim = limit(aim + (event.key === 'ArrowLeft' ? -28 : 28), ballRadius, width - ballRadius);
   sawControls = true;
 });
