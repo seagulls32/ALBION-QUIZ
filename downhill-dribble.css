@@ -1,0 +1,27 @@
+body.dribble { margin: 0; background: #eaf2f9; color: #102645; font: 1rem system-ui, sans-serif; }
+.dribble main { max-width: 50rem; margin: auto; padding: 12px 14px 20px; }
+.dribble .matchday-hero { padding: 16px 18px; }
+.dribble .matchday-hero h1 { margin: 0; }
+.dribble .matchday-hero p { margin: 5px 0 0; }
+.dribble-panel { background: white; border: 1px solid #b9cee0; border-radius: 14px; padding: 14px; margin: 12px 0; }
+.dribble-panel h2 { font-size: 1.2rem; margin: 0 0 9px; }
+.dribble-panel label { display: block; margin: 8px 0 4px; font-weight: 650; }
+.dribble-panel input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px; font: inherit; color: inherit; border: 1px solid #6386a5; border-radius: 8px; }
+.actions, .race-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.actions { margin-top: 10px; }
+.dribble button { min-height: 44px; padding: 7px 12px; font: 700 1rem system-ui; color: white; background: #0860ac; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+.dribble button:disabled { opacity: .55; cursor: default; }
+.race-bar { justify-content: space-between; margin-bottom: 5px; }
+#quit, #leave, #exit { background: #234760; }
+#track { max-width: 100%; height: auto; display: block; margin: auto; touch-action: none; background: #183e33; border-radius: 10px; }
+#notice { margin: 8px 0; }
+.dribble #notice:empty, .dribble #feedback:empty { display: none; }
+.dribble #feedback { margin: 5px 0; font-weight: 700; }
+.rotate-tip { font-size: .8rem; margin: 4px 0; }
+.dribble.racing .matchday-hero, .dribble.racing #instructions { display: none; }
+@media (orientation: landscape) {
+  .rotate-tip { display: none; }
+  .dribble.racing main { padding-block: 4px; }
+  .dribble.racing .matchday-toolbar { display: none; }
+  #track { height: min(390px, calc(100svh - 74px)); width: auto; }
+}
