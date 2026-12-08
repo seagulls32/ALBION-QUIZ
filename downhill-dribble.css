@@ -7,7 +7,11 @@ body.dribble { margin: 0; background: #eaf2f9; color: #102645; font: 1rem system
 .dribble-panel h2 { font-size: 1.2rem; margin: 0 0 9px; }
 .dribble-panel label { display: block; margin: 8px 0 4px; font-weight: 650; }
 .dribble-panel input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px; font: inherit; color: inherit; border: 1px solid #6386a5; border-radius: 8px; }
-.actions, .race-bar {
+.actions, .race-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.actions { margin-top: 10px; }
+.dribble button { min-height: 44px; padding: 7px 12px; font: 700 1rem system-ui; color: white; background: #0860ac; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+.dribble button:disabled { opacity: .55; cursor: default; }
+.race-bar {
   position: absolute;
   z-index: 1;
   inset: max(5px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) auto max(8px, env(safe-area-inset-left));
