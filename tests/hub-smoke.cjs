@@ -1,3 +1,168 @@
+seagulls32
+ALBION-QUIZ
+Repository navigation
+Code
+Issues
+Pull requests
+Agents
+Actions
+Projects
+Wiki
+Security and quality
+1
+ (1)
+Insights
+Settings
+Files
+
+t
+T
+.github
+tests
+check-pages.py
+hub-smoke.cjs
+matchday-browser.py
+penalty-browser.py
+release-static.cjs
+starting-xi-browser.cjs
+whoami-browser.py
+whoami-firebase-smoke.py
+ALBION_DEVELOPMENT.md
+STARTING_XI_SOURCES.md
+WHO_AM_I_SOURCES.md
+albion-bridge-bank.js
+albion-bridge.html
+albion-bridge.js
+albion-headlines.js
+albion-home-icon-192.png
+albion-link-icon.png
+albion-news.html
+amex-photo-credits.md
+amex-stadium.webp
+downhill-dribble.css
+downhill-dribble.html
+downhill-dribble.js
+downhill-firebase-rules.json
+downhill-online.js
+downhill-race.mjs
+game-effects.js
+higher-lower-bank.js
+higher-lower.html
+higher-lower.js
+hub-icon-192.png
+hub-icon-512.png
+hub.css
+hub.html
+hub.webmanifest
+icon-192.png
+icon-512.png
+index.html
+manifest.webmanifest
+matchday-challenge.js
+matchday-firebase-fixtures.json
+matchday-firebase-rules.json
+matchday-fixtures.json
+matchday-shared.js
+matchday-votes.js
+matchday.css
+matchday.html
+multiplayer.html
+palace-wall.css
+palace-wall.html
+palace-wall.js
+penalty-multi.html
+penalty.html
+question-report.js
+starting-xi-matches.js
+starting-xi-together.html
+starting-xi-together.js
+sw.js
+topten-animation.js
+topten-sources.md
+topten-together.js
+topten.html
+topten.test.cjs
+usage-dashboard.html
+usage-firebase-rules.json
+usage-metrics.mjs
+usage-stats.js
+ALBION-QUIZ/tests
+/
+
+in
+main
+
+Edit
+
+Preview
+Indent mode
+
+Indent size
+
+Line wrap mode
+
+Editing hub-smoke.cjs file contents
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
 /*
  * Run with a local static server, Chromium, and Playwright installed:
  * ALBION_BASE=http://127.0.0.1:8765 node tests/hub-smoke.cjs
@@ -9,8 +174,8 @@ const base = (process.env.ALBION_BASE || 'http://127.0.0.1:8765').replace(/\/$/,
 const url = path => new URL(path, base).toString();
 const sections = {
   Quizzes: ['index.html', 'index.html#who-am-i', 'topten.html?v=6', 'higher-lower.html', 'albion-bridge.html?v=5'],
-  Arcade: ['penalty.html', 'palace-wall.html', 'downhill-dribble.html?v=3'],
-  'Play with mates': ['starting-xi-together.html?v=5', 'multiplayer.html', 'topten.html?v=6&mode=together', 'penalty-multi.html?v=4', 'downhill-dribble.html?mode=online&v=3'],
+  Arcade: ['penalty.html', 'palace-wall.html', 'downhill-dribble.html?v=5'],
+  'Play with mates': ['starting-xi-together.html?v=5', 'multiplayer.html', 'topten.html?v=6&mode=together', 'penalty-multi.html?v=4', 'downhill-dribble.html?mode=online&v=5'],
   Matchday: ['matchday.html?v=4', 'albion-news.html?v=3']
 };
 const expected = Object.values(sections).flat();
@@ -59,35 +224,4 @@ const expected = Object.values(sections).flat();
         assert.equal(await sound.getAttribute('aria-pressed'), 'false');
         await sound.click();
         assert.equal(await sound.getAttribute('aria-pressed'), 'true');
-        await page.reload({ waitUntil: 'domcontentloaded' });
-        assert.equal(await sound.getAttribute('aria-pressed'), 'true');
-        await sound.click();
-        assert.equal(await sound.getAttribute('aria-pressed'), 'false');
-        for (const href of hrefs) {
-          const endpoint = await context.request.get(url(href));
-          assert.ok(endpoint.ok(), href + ' responds');
-        }
-        const quizzes = page.getByRole('button', { name: 'Quizzes' });
-        await quizzes.focus();
-        await page.keyboard.press('Space');
-        await page.reload({ waitUntil: 'domcontentloaded' });
-        assert.equal(await quizzes.getAttribute('aria-expanded'), 'true');
-        await page.getByRole('link', { name: /Albion Bridge/ }).focus();
-        await page.keyboard.press('Enter');
-        await page.locator('#board .stone').first().waitFor({ state: 'visible' });
-        assert.equal(await page.locator('#board .stone').count(), 32);
-        assert.equal(await page.locator('#board .stone:enabled').count(), 4);
-        const rows = page.locator('#board .bridge-row');
-        assert.equal(await rows.first().getAttribute('aria-label'), 'Amex, finish');
-        assert.equal(await rows.last().getAttribute('aria-label'), 'Goldstone, start');
-        assert.equal(await rows.last().locator('.stone:enabled').count(), 4);
-        assert.ok(await page.locator('#board').evaluate(board => {
-          const bounds = board.getBoundingClientRect();
-          return bounds.top >= 0 && bounds.bottom <= innerHeight;
-        }), label + ': all Bridge rows fit in the opening viewport');
-        assert.deepEqual(errors, [], label + ': no uncaught Hub or Bridge errors');
-        console.log('PASS:', label, 'four Hub sections, every destination, manifest, sound preference, and full Bridge board');
-      } finally { await context.close(); }
-    }
-  } finally { await browser.close(); }
-})().catch(err => { console.error(err); process.exitCode = 1; });
+Use Control + Shift + m to toggle the tab key moving focus. Alternatively, use esc then tab to move to the next interactive element on the page.
