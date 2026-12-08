@@ -4,14 +4,17 @@ export const maxPlayers = 8;
 export const originalCourse = Object.freeze({ finish: 3600, radius: 12, speed: 141, cpuSpeed: 129, steer: 270, camera: .58 });
 export const fasterCourse = Object.freeze({ finish: 4400, radius: 16, speed: 165, cpuSpeed: 151, steer: 295, camera: .54 });
 export const boostTrapCourse = Object.freeze({ ...fasterCourse, boostMultiplier: 1.65, boostDuration: 2 });
+export const openCourse = Object.freeze({ ...boostTrapCourse });
 export const limit = (v, min, max) => Math.max(min, Math.min(max, v));
 export const colours = ['#70b6ff', '#fa737e', '#ffcf63', '#8ae6a8', '#d39bff', '#ff9c60', '#68dfda', '#f5a8df'];
 
-// Firebase already accepts fractional start times. Legacy clients always write
-// whole milliseconds, so new rounds can opt in without changing existing rules.
+// Fractional start times identify the layout using the existing room schema.
+// Whole milliseconds are the original format, and .5 identifies the boost/trap release.
 export function courseForRound({ course, starts }) {
   if (course !== 2) return originalCourse;
-  return starts % 1 === .5 ? boostTrapCourse : fasterCourse;
+  const layout = starts % 1;
+  if (layout === .75) return openCourse;
+  return layout === .5 ? boostTrapCourse : fasterCourse;
 }
 
 const boostRows = new Set([1, 5, 10, 15, 19]);
@@ -20,13 +23,26 @@ const keeperRows = new Set([7, 12, 17]);
 const obstacleRadii = { mud: 36, cone: 22, keeper: 25, gate: 28, trap: 32 };
 const endsRun = type => type === 'keeper' || type === 'trap';
 
-export function makeCourse(seed, settings = boostTrapCourse) {
+const openLayout = [
+  'gate', 'mud', 'trap', 'cone', 'gate',
+  'mud', 'trap', 'gate', 'keeper', 'trap',
+  'gate', 'cone', 'trap', 'mud', 'gate'
+];
+
+export function makeCourse(seed, settings = openCourse) {
   const { finish } = settings;
   const modern = settings === boostTrapCourse;
   let value = seed >>> 0;
   function random() {
     value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
     return value / 4294967296;
+  }
+  if (settings === openCourse) {
+    return openLayout.map((type, id) => ({
+      id, type, r: obstacleRadii[type],
+      x: 95 + Math.round(random() * 530),
+      y: 440 + id * 255
+    }));
   }
   const features = [];
   let id = 0;
@@ -75,7 +91,7 @@ function cpuTarget(player, course, slot, finish) {
   return candidate.reduce((best, x) => merit(x) < merit(best) ? x : best) + Math.sin(player.y / 63 + Number(slot.slice(1))) * 24;
 }
 
-export function advanceRace(race, course, getTarget, cpu = new Set(), dt = 1 / 60, settings = boostTrapCourse) {
+export function advanceRace(race, course, getTarget, cpu = new Set(), dt = 1 / 60, settings = openCourse) {
   const { finish, radius: ballRadius, boostMultiplier = 1.24, boostDuration = 1.35 } = settings;
   if (race.done) return;
   race.time += dt;
