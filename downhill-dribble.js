@@ -1,4 +1,4 @@
-import { advanceRace, colours, fasterCourse, goal, limit, makeCourse, makeRace, originalCourse, width } from './downhill-race.mjs?v=2';
+import { advanceRace, boostTrapCourse, colours, courseForRound, goal, limit, makeCourse, makeRace, width } from './downhill-race.mjs?v=5';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('track');
@@ -13,8 +13,8 @@ const codePattern = /^[A-F0-9]{12}$/;
 const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const slots = players => Object.keys(players || {}).sort();
 
-let connection, room, race, course, soloMode;
-let settings = fasterCourse;
+let connection, room, race, course, obstaclesById, soloMode;
+let settings = boostTrapCourse;
 let mySlot = 'p0';
 let cpu = new Set();
 let aim = width / 2;
@@ -51,10 +51,14 @@ function playerName(slot) {
 }
 function setAddress(code) {
   const url = new URL(location.href);
-  url.searchParams.set('v', '4');
+  url.searchParams.set('v', '5');
   if (code) url.searchParams.set('room', code);
   else url.searchParams.delete('room');
   history.replaceState(null, '', url);
+}
+
+function elimination(player) {
+  return obstaclesById.get(player.hit)?.type === 'trap' ? 'Swallowed by a trap' : 'Caught by a keeper';
 }
 
 function results() {
@@ -64,7 +68,9 @@ function results() {
   const won = winner === mySlot;
   screen('results');
   window.AlbionEffects?.play(won ? 'finish' : 'clue');
-  setText('result-title', winner ? (won ? 'You scored the winner!' : playerName(winner) + ' scored the winner!') : 'No goal scored');
+  const mine = race.players[mySlot];
+  setText('result-title', winner ? (won ? 'You scored the winner!' : playerName(winner) + ' scored the winner!')
+    : mine?.status === 'caught' && soloMode === 'trial' && !connection ? elimination(mine) + '!' : 'No goal scored');
   setText('trial-time', winner ? 'Winning time · ' + race.time.toFixed(1) + ' seconds' : '');
   const ordered = slots(race.players).sort((a,b) => {
     if (a === winner) return -1;
@@ -76,7 +82,7 @@ function results() {
     const li = document.createElement('li');
     const player = race.players[slot];
     li.textContent = playerName(slot) + ' · ' + (player.status === 'scored' ? 'Goal' : player.status === 'caught'
-      ? 'Caught by a keeper' : Math.floor(100 * player.y / settings.finish) + '% of course');
+      ? elimination(player) : Math.floor(100 * player.y / settings.finish) + '% of course');
     return li;
   }));
   byId('rematch').hidden = Boolean(connection && !connection.host);
@@ -85,8 +91,9 @@ function results() {
 }
 
 function initialise(config, entrants, snapshot) {
-  settings = config.course === 2 ? fasterCourse : originalCourse;
+  settings = courseForRound(config);
   course = makeCourse(config.seed, settings);
+  obstaclesById = new Map(course.map(obstacle => [obstacle.id, obstacle]));
   race = snapshot || makeRace(entrants, config.round);
   view = {};
   camera = race.players[mySlot]?.y || 0;
@@ -109,7 +116,7 @@ function solo(mode) {
   const entrants = mode === 'trial' ? ['p0'] : ['p0','p1','p2','p3'];
   mySlot = 'p0';
   cpu = new Set(entrants.slice(1));
-  initialise({ seed: mode === 'trial' ? 58219 : seed(), round: 1, starts: Date.now() + 1800, course: 2 }, entrants);
+  initialise({ seed: mode === 'trial' ? 58219 : seed(), round: 1, starts: Date.now() + 1800.5, course: 2 }, entrants);
 }
 
 function lobby(update) {
@@ -183,7 +190,7 @@ async function startOnline() {
   connectedBusy = true;
   byId('start').disabled = byId('rematch').disabled = true;
   try {
-    await connection.start({ round: (room.race?.round || 0) + 1, seed: seed(), starts: Date.now() + 2300, course: 2 });
+    await connection.start({ round: (room.race?.round || 0) + 1, seed: seed(), starts: Date.now() + 2300.5, course: 2 });
   } catch {
     note('Could not start the race. Try again.');
   } finally {
@@ -260,6 +267,11 @@ function drawObstacle({ x, type, r }, y, ballRadius, ballReach) {
     disk(x, y, triggerRadius, '#9e7454');
     disk(x, y, triggerRadius - 4, '#6a493a');
     for (let i = 0; i < 3; i++) disk(x - 23 + i * 23, y + (i % 2) * 16 - 8, 9, '#b07852');
+  } else if (type === 'trap') {
+    disk(x, y, triggerRadius, '#ffb05c');
+    disk(x, y, triggerRadius - 5, '#5c284e');
+    disk(x, y + 3, triggerRadius * .68, '#171324');
+    text(x, y + 6, 'TRAP', '#fff0d2', 'bold 17px system-ui');
   } else if (type === 'keeper') {
     disk(x, y, triggerRadius, '#f28899');
     disk(x, y, triggerRadius - 4, '#8c2942');
@@ -291,12 +303,16 @@ function resizePitch() {
 
 new ResizeObserver(resizePitch).observe(canvas);
 
-function drawBall(slot, x, y, radius, crowded) {
+function drawBall(slot, x, y, radius, crowded, boosting) {
   const isYou = slot === mySlot;
   const outer = (radius + 3) * ballScale;
   const inner = (radius - 2) * ballScale;
   ctx.save();
   ctx.globalAlpha = crowded && !isYou ? .65 : 1;
+  if (boosting) {
+    rectangle(x - outer * .6, y + outer * .5, outer * 1.2, outer * 1.6, '#ffcc5366');
+    disk(x, y + 4, outer + 6, '#ffd76b');
+  }
   disk(x, y + 4, outer + 2, '#083e38');
   disk(x, y, outer, colours[Number(slot.slice(1))]);
   disk(x, y, inner, '#fff8ed');
@@ -365,7 +381,8 @@ function draw(delta) {
   const me = visible.find(ball => ball.slot === mySlot);
   for (const ball of visible) {
     const crowded = me && Math.hypot(ball.x - me.x, ball.y - me.y) < reach * 2;
-    drawBall(ball.slot, ball.x, ball.y, ballRadius, crowded);
+    const player = race.players[ball.slot];
+    drawBall(ball.slot, ball.x, ball.y, ballRadius, crowded, player.boost > 0 && player.slow === 0);
   }
   for (const {slot, x, y} of visible) {
     const isYou = slot === mySlot;
@@ -401,14 +418,17 @@ function tick(now) {
   }
   const mine = race.players[mySlot];
   const ahead = Object.values(race.players).filter(p => p.status === 'racing' && p.y > mine?.y).length;
-  setText('position', mine?.status === 'caught' ? 'Caught · spectating' : 'Position ' + (ahead + 1) + ' / ' + slots(race.players).length);
+  setText('position', mine?.status === 'caught' ? 'Out · spectating' : 'Position ' + (ahead + 1) + ' / ' + slots(race.players).length);
   setText('remaining', Math.max(0, Math.ceil((settings.finish - camera) / 10)) + ' m to goal');
   if (connection && !connection.host && now - lastSnapshotAt > 4500) setText('feedback','Waiting for the host to reconnect…');
-  else if (mine?.status === 'caught') setText('feedback','A keeper caught your ball.');
+  else if (mine?.status === 'caught') setText('feedback', elimination(mine) + '. You’re out for this race.');
   else if (mine && mine.hit !== previousHit) {
     previousHit = mine.hit;
-    const type = course[mine.hit]?.type;
+    const type = obstaclesById.get(mine.hit)?.type;
     setText('feedback', type === 'gate' ? 'Boost!' : type === 'mud' ? 'Stuck in the mud!' : 'Clipped a cone!');
+  } else if (mine?.boost > 0 && mine.slow === 0) {
+    const percent = Math.round(((settings.boostMultiplier || 1.24) - 1) * 100);
+    setText('feedback', 'Boost · ' + percent + '% faster');
   } else if (mine?.y > settings.finish - 190) setText('feedback','Line up your shot between the posts!');
   else if (mine && mine.slow === 0 && mine.boost === 0) setText('feedback','');
   draw(dt);
