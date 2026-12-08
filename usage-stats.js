@@ -1,6 +1,7 @@
 (() => {
   const preference = 'albion-usage-enabled';
   const sampleKey = 'albion-usage-sample-v1';
+  const hubSampleKey = 'albion-usage-hub-sample-v1';
   const databaseURL = 'https://albion-quiz-multiplayer-default-rtdb.europe-west1.firebasedatabase.app';
   let metricsModule;
   let participationWeek;
@@ -26,20 +27,23 @@
       if (!enabled()) return;
       metricsModule ||= import('./usage-metrics.mjs');
       const metrics = await metricsModule;
-      if (!enabled() || !Object.hasOwn(metrics.games, game)) return;
+      const hubVisit = game === null;
+      if (!enabled() || (!hubVisit && !Object.hasOwn(metrics.games, game))) return;
+      const key = hubVisit ? hubSampleKey : sampleKey;
+      const audiencePath = hubVisit ? 'hubAudience' : 'audience';
       const week = metrics.weekNumber(Date.now());
-      const sample = JSON.parse(localStorage.getItem(sampleKey) || '{}');
+      const sample = JSON.parse(localStorage.getItem(key) || '{}');
       sample.all ||= metrics.contribution();
       if (sample.week !== week) {
         sample.week = week;
         sample.current = metrics.contribution();
         sample.weekSent = false;
       }
-      localStorage.setItem(sampleKey, JSON.stringify(sample));
+      localStorage.setItem(key, JSON.stringify(sample));
       const writes = [];
       // Rejected register updates usually mean this bucket already has a larger rank.
-      if (!sample.allSent) writes.push(write('audience/b' + sample.all.bucket, sample.all.rank));
-      if (!sample.weekSent) writes.push(write('weeks/' + week + '/audience/b' + sample.current.bucket, sample.current.rank));
+      if (!sample.allSent) writes.push(write(audiencePath + '/b' + sample.all.bucket, sample.all.rank));
+      if (!sample.weekSent) writes.push(write('weeks/' + week + '/' + audiencePath + '/b' + sample.current.bucket, sample.current.rank));
       if (!writes.length && !countRound) return;
       if (countRound) writes.push(write('weeks/' + week + '/rounds/' + game, {'.sv': {increment: 1}}));
       const results = await Promise.allSettled(writes);
@@ -48,7 +52,7 @@
       let index = 0;
       if (!sample.allSent) sample.allSent = accepted(results[index++]);
       if (!sample.weekSent) sample.weekSent = accepted(results[index]);
-      localStorage.setItem(sampleKey, JSON.stringify(sample));
+      localStorage.setItem(key, JSON.stringify(sample));
     }).catch(() => {});
   }
 
@@ -60,7 +64,7 @@
     const info = document.createElement('p');
     const toggle = document.createElement('button');
     summary.textContent = 'Usage stats';
-    info.textContent = 'We use aggregate counts to see which games are played. This browser stores a random sample to estimate repeat use. Firebase receives only count contributions, without names, room codes or guesses.';
+    info.textContent = 'We use aggregate counts to see how many browsers visit the Hub and which games are played. This browser stores a random sample to estimate repeat use. Firebase receives only count contributions, without names, room codes or guesses.';
     toggle.type = 'button';
     details.className = 'usage-settings';
     details.append(summary, info, toggle);
@@ -72,7 +76,12 @@
       try {
         const next = !enabled();
         localStorage.setItem(preference, next ? 'on' : 'off');
-        if (!next) localStorage.removeItem(sampleKey);
+        if (!next) {
+          localStorage.removeItem(sampleKey);
+          localStorage.removeItem(hubSampleKey);
+        } else {
+          recordHubVisit();
+        }
         participationWeek = undefined;
         render();
       } catch {}
@@ -91,5 +100,13 @@
       queueMetric(game, false);
     }
   };
-  document.addEventListener('DOMContentLoaded', showControls);
+  function recordHubVisit() {
+    if (!document.hidden && document.body.classList.contains('hub')) queueMetric(null, false);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    showControls();
+    recordHubVisit();
+  });
+  document.addEventListener('visibilitychange', recordHubVisit);
 })();

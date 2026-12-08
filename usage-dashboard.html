@@ -14,18 +14,21 @@
 </style>
 <main>
   <h1>Albion Games usage</h1>
-  <p>In the <a href="https://console.firebase.google.com/project/albion-quiz-multiplayer/database/albion-quiz-multiplayer-default-rtdb/data">Firebase database</a>, open <code>albionUsageV1</code> and export that section as JSON. Choose the exported file below. This dashboard reads it on your device.</p>
+  <p>In the <a href="https://console.firebase.google.com/project/albion-quiz-multiplayer/database/albion-quiz-multiplayer-default-rtdb/data/~2FalbionUsageV1">Firebase database</a>, open <code>albionUsageV1</code> and export that section as JSON. Choose the exported file below. This dashboard reads it on your device.</p>
   <label>Stats export <input id="export" type="file" accept=".json,application/json"></label>
   <p id="status" role="status"></p>
   <section id="report" hidden>
     <label>Week beginning <select id="weeks"></select></label>
+    <h2>Hub visitors</h2>
     <dl class="metrics">
-      <div><dt>Unique browsers to date (estimate)</dt><dd id="all"></dd></div>
-      <div><dt>Unique browsers this week (estimate)</dt><dd id="week"></dd></div>
+      <div><dt>Unique browsers since Hub tracking began</dt><dd id="hub-all"></dd></div>
+      <div><dt>Unique browsers in selected week</dt><dd id="hub-week"></dd></div>
     </dl>
-    <p>Tracking starts from launch. A person playing on several browsers may count more than once.</p>
+    <p>Opening the Hub counts even if no game is played. Figures estimate browsers, so someone using two devices can count twice.</p>
+    <h2>Game popularity</h2>
+    <p>Browsers that played in the selected week: <strong id="week"></strong>. Browsers that have played since game tracking began: <strong id="all"></strong>.</p>
     <table>
-      <thead><tr><th scope="col">Game</th><th scope="col">Rounds started this week</th></tr></thead>
+      <thead><tr><th scope="col">Game</th><th scope="col">Rounds started in selected week</th></tr></thead>
       <tbody id="rounds"></tbody>
     </table>
   </section>
@@ -39,6 +42,8 @@
 
   function render() {
     const week = data.weeks?.[byId('weeks').value];
+    byId('hub-all').textContent = data.hubAudience ? number.format(estimate(data.hubAudience)) : '—';
+    byId('hub-week').textContent = week?.hubAudience ? number.format(estimate(week.hubAudience)) : '—';
     byId('all').textContent = number.format(estimate(data.audience || {}));
     byId('week').textContent = number.format(estimate(week?.audience || {}));
     byId('rounds').replaceChildren(...Object.entries(games).map(([game, title]) => {
@@ -61,7 +66,7 @@
     try {
       const parsed = JSON.parse(await file.text());
       data = parsed?.albionUsageV1 || parsed;
-      if (!data || (!data.audience && !data.weeks)) throw Error();
+      if (!data || (!data.audience && !data.hubAudience && !data.weeks)) throw Error();
       const now = weekNumber(Date.now());
       const weeks = new Set([now, ...Object.keys(data.weeks || {}).map(Number).filter(week =>
         Number.isInteger(week) && week > 0 && week <= now)]);
