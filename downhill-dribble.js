@@ -1,10 +1,10 @@
-import { advanceRace, colours, courseForRound, goal, limit, makeCourse, makeRace, openCourse, width } from './downhill-race.mjs?v=6';
+import { advanceRace, colours, courseForRound, goal, limit, makeCourse, makeRace, quickOpenCourse, width } from './downhill-race.mjs?v=7';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('track');
 const ctx = canvas.getContext('2d');
 const gameScreen = byId('game');
-const ballScale = 3;
+const ballScale = 1.5;
 const gutter = 45;
 const fieldWidth = width + 2 * gutter;
 let screenHeight = canvas.height;
@@ -14,7 +14,7 @@ const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const slots = players => Object.keys(players || {}).sort();
 
 let connection, room, race, course, obstaclesById, soloMode;
-let settings = openCourse;
+let settings = quickOpenCourse;
 let mySlot = 'p0';
 let cpu = new Set();
 let aim = width / 2;
@@ -51,7 +51,7 @@ function playerName(slot) {
 }
 function setAddress(code) {
   const url = new URL(location.href);
-  url.searchParams.set('v', '6');
+  url.searchParams.set('v', '7');
   if (code) url.searchParams.set('room', code);
   else url.searchParams.delete('room');
   history.replaceState(null, '', url);
@@ -116,7 +116,7 @@ function solo(mode) {
   const entrants = mode === 'trial' ? ['p0'] : ['p0','p1','p2','p3'];
   mySlot = 'p0';
   cpu = new Set(entrants.slice(1));
-  initialise({ seed: mode === 'trial' ? 58219 : seed(), round: 1, starts: Date.now() + 1800.75, course: 2 }, entrants);
+  initialise({ seed: mode === 'trial' ? 58219 : seed(), round: 1, starts: Date.now() + 1800.875, course: 2 }, entrants);
 }
 
 function lobby(update) {
@@ -190,7 +190,7 @@ async function startOnline() {
   connectedBusy = true;
   byId('start').disabled = byId('rematch').disabled = true;
   try {
-    await connection.start({ round: (room.race?.round || 0) + 1, seed: seed(), starts: Date.now() + 2300.75, course: 2 });
+    await connection.start({ round: (room.race?.round || 0) + 1, seed: seed(), starts: Date.now() + 2300.875, course: 2 });
   } catch {
     note('Could not start the race. Try again.');
   } finally {
@@ -258,34 +258,34 @@ function drawObstacle({ x, type, r }, y, ballRadius, ballReach) {
     rectangle(x - halfOpening, y - 2, halfOpening * 2, 4, '#ffe3849c');
     rectangle(x - triggerRadius, y - 4, triggerRadius * 2, 8, '#ffe384');
     for (const post of [x - halfOpening, x + halfOpening]) {
-      rectangle(post - 6, y - 30, 12, 30, '#f6ac33');
-      disk(post, y - 30, 8, '#ffe384');
-      disk(post, y, 8, '#ffc64d');
+      rectangle(post - 4.5, y - 23, 9, 23, '#f6ac33');
+      disk(post, y - 23, 6, '#ffe384');
+      disk(post, y, 6, '#ffc64d');
     }
-    text(x, y - 16, 'BOOST', '#fff1bc', 'bold 17px system-ui');
+    text(x, y - 11, 'BOOST', '#fff1bc', 'bold 14px system-ui');
   } else if (type === 'mud') {
     disk(x, y, triggerRadius, '#9e7454');
     disk(x, y, triggerRadius - 4, '#6a493a');
-    for (let i = 0; i < 3; i++) disk(x - 23 + i * 23, y + (i % 2) * 16 - 8, 9, '#b07852');
+    for (let i = 0; i < 3; i++) disk(x - 17 + i * 17, y + (i % 2) * 12 - 6, 7, '#b07852');
   } else if (type === 'trap') {
     disk(x, y, triggerRadius, '#ffb05c');
     disk(x, y, triggerRadius - 5, '#5c284e');
     disk(x, y + 3, triggerRadius * .68, '#171324');
-    text(x, y + 6, 'TRAP', '#fff0d2', 'bold 17px system-ui');
+    text(x, y + 6, 'TRAP', '#fff0d2', 'bold 14px system-ui');
   } else if (type === 'keeper') {
     disk(x, y, triggerRadius, '#f28899');
     disk(x, y, triggerRadius - 4, '#8c2942');
-    text(x, y + 5, 'KEEPER', '#fff5de', 'bold 15px system-ui');
+    text(x, y + 5, 'KEEPER', '#fff5de', 'bold 12px system-ui');
   } else {
     disk(x, y, triggerRadius, '#ffc186');
     disk(x, y, triggerRadius - 4, '#473831');
     ctx.fillStyle = '#ff9e41';
     ctx.beginPath();
-    ctx.moveTo(x, y - 26);
-    ctx.lineTo(x + 23, y + 21);
-    ctx.lineTo(x - 23, y + 21);
+    ctx.moveTo(x, y - 20);
+    ctx.lineTo(x + 17, y + 16);
+    ctx.lineTo(x - 17, y + 16);
     ctx.fill();
-    rectangle(x - 11, y + 3, 22, 6, '#fff5e1');
+    rectangle(x - 8, y + 2, 16, 5, '#fff5e1');
   }
 }
 
@@ -311,12 +311,12 @@ function drawBall(slot, x, y, radius, crowded, boosting) {
   ctx.globalAlpha = crowded && !isYou ? .65 : 1;
   if (boosting) {
     rectangle(x - outer * .6, y + outer * .5, outer * 1.2, outer * 1.6, '#ffcc5366');
-    disk(x, y + 4, outer + 6, '#ffd76b');
+    disk(x, y + 2, outer + 4, '#ffd76b');
   }
-  disk(x, y + 4, outer + 2, '#083e38');
+  disk(x, y + 2, outer + 1, '#083e38');
   disk(x, y, outer, colours[Number(slot.slice(1))]);
   disk(x, y, inner, '#fff8ed');
-  disk(x - 7, y - 6, inner * .2, '#17283c');
+  disk(x - inner / 6, y - inner / 7, inner * .2, '#17283c');
   disk(x + inner * .51, y + inner * .5, inner * .13, '#17283c');
   disk(x - inner * .66, y + inner * .45, inner * .13, '#17283c');
   disk(x + inner * .4, y - inner * .62, inner * .13, '#17283c');
@@ -350,13 +350,13 @@ function draw(delta) {
   rectangle(0,0,2,screenHeight,'#a3d8ac'); rectangle(width-2,0,2,screenHeight,'#a3d8ac');
   const goalY = project(finish);
   if (goalY > horizon - 60 && goalY < screenHeight + 80) {
-    const [left,right] = goal;
+    const [left,right] = settings.goalPosts || goal;
     const depth = reach + 12;
     rectangle(left,goalY-depth,right-left,depth,'#175149');
     for(let x=left;x<=right;x+=16) rectangle(x,goalY-depth,1,depth,'#8db8ae');
     for(let y=goalY-depth;y<=goalY;y+=10) rectangle(left,y,right-left,1,'#8db8ae');
     rectangle(left,goalY-4,right-left,4,'#fff4bd');
-    disk(left,goalY,9,'white'); disk(right,goalY,9,'white');
+    disk(left,goalY,6,'white'); disk(right,goalY,6,'white');
     text(width/2,goalY-18,'GOAL','#fff5ca','bold 16px system-ui');
   }
   for (const obstacle of course) {
@@ -388,7 +388,7 @@ function draw(delta) {
   for (const {slot, x, y} of visible.slice().reverse()) {
     const isYou = slot === mySlot;
     const label = isYou ? 'YOU' : playerName(slot).slice(0, 10);
-    const lift = isYou ? reach * .57 : -reach - 8;
+    const lift = isYou ? reach + 14 : -reach - 8;
     const labelWidth = 10 + label.length * 7;
     const labelY = y + lift;
     if (labels.some(label => Math.abs(label.y - labelY) < 20 &&

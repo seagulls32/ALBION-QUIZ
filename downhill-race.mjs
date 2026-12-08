@@ -4,7 +4,11 @@ export const maxPlayers = 8;
 export const originalCourse = Object.freeze({ finish: 3600, radius: 12, speed: 141, cpuSpeed: 129, steer: 270, camera: .58 });
 export const fasterCourse = Object.freeze({ finish: 4400, radius: 16, speed: 165, cpuSpeed: 151, steer: 295, camera: .54 });
 export const boostTrapCourse = Object.freeze({ ...fasterCourse, boostMultiplier: 1.65, boostDuration: 2 });
-export const openCourse = Object.freeze({ ...boostTrapCourse });
+export const openCourse = Object.freeze({ ...boostTrapCourse, openLayout: true });
+export const quickOpenCourse = Object.freeze({
+  ...openCourse, pace: 1.2, steer: openCourse.steer * 1.2,
+  obstacleScale: .75, goalPosts: Object.freeze([285, 435])
+});
 export const limit = (v, min, max) => Math.max(min, Math.min(max, v));
 export const colours = ['#70b6ff', '#fa737e', '#ffcf63', '#8ae6a8', '#d39bff', '#ff9c60', '#68dfda', '#f5a8df'];
 
@@ -13,6 +17,7 @@ export const colours = ['#70b6ff', '#fa737e', '#ffcf63', '#8ae6a8', '#d39bff', '
 export function courseForRound({ course, starts }) {
   if (course !== 2) return originalCourse;
   const layout = starts % 1;
+  if (layout === .875) return quickOpenCourse;
   if (layout === .75) return openCourse;
   return layout === .5 ? boostTrapCourse : fasterCourse;
 }
@@ -29,17 +34,17 @@ const openLayout = [
   'gate', 'cone', 'trap', 'mud', 'gate'
 ];
 
-export function makeCourse(seed, settings = openCourse) {
-  const { finish } = settings;
+export function makeCourse(seed, settings = quickOpenCourse) {
+  const { finish, obstacleScale = 1 } = settings;
   const modern = settings === boostTrapCourse;
   let value = seed >>> 0;
   function random() {
     value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
     return value / 4294967296;
   }
-  if (settings === openCourse) {
+  if (settings.openLayout) {
     return openLayout.map((type, id) => ({
-      id, type, r: obstacleRadii[type],
+      id, type, r: Math.round(obstacleRadii[type] * obstacleScale),
       x: 95 + Math.round(random() * 530),
       y: 440 + id * 255
     }));
@@ -79,8 +84,8 @@ export function makeRace(slots, round) {
   return { round, players, time: 0, winner: '', done: false };
 }
 
-function cpuTarget(player, course, slot, finish) {
-  if (player.y > finish - 250) return (goal[0] + goal[1]) / 2;
+function cpuTarget(player, course, slot, finish, goalPosts) {
+  if (player.y > finish - 250) return (goalPosts[0] + goalPosts[1]) / 2;
   const close = course.filter(o => o.y >= player.y - 10 && o.y < player.y + 170);
   const candidate = [0, 1, 2, 3, 4, 5].map(i => 48 + i * 124);
   const merit = x => Math.abs(x - player.x) * .43 + close.reduce((total, o) => {
@@ -91,18 +96,19 @@ function cpuTarget(player, course, slot, finish) {
   return candidate.reduce((best, x) => merit(x) < merit(best) ? x : best) + Math.sin(player.y / 63 + Number(slot.slice(1))) * 24;
 }
 
-export function advanceRace(race, course, getTarget, cpu = new Set(), dt = 1 / 60, settings = openCourse) {
-  const { finish, radius: ballRadius, boostMultiplier = 1.24, boostDuration = 1.35 } = settings;
+export function advanceRace(race, course, getTarget, cpu = new Set(), dt = 1 / 60, settings = quickOpenCourse) {
+  const { finish, radius: ballRadius, boostMultiplier = 1.24, boostDuration = 1.35, pace = 1, goalPosts = goal } = settings;
   if (race.done) return;
   race.time += dt;
   const active = Object.entries(race.players).filter(([, player]) => player.status === 'racing');
   for (const [slot, player] of active) {
-    const target = cpu.has(slot) ? cpuTarget(player, course, slot, finish) : getTarget(slot, player.x);
+    const target = cpu.has(slot) ? cpuTarget(player, course, slot, finish, goalPosts) : getTarget(slot, player.x);
     player.x = limit(player.x + limit((target - player.x) * 9, -settings.steer, settings.steer) * dt, ballRadius, width - ballRadius);
     player.slow = Math.max(0, player.slow - dt);
     player.boost = Math.max(0, player.boost - dt);
     const base = cpu.has(slot) ? settings.cpuSpeed + Number(slot.slice(1)) % 4 * 3 : settings.speed;
-    const speed = player.slow > 0 ? base * .47 : (player.boost > 0 ? base * boostMultiplier : base);
+    const modifier = player.slow > 0 ? .47 : (player.boost > 0 ? boostMultiplier : 1);
+    const speed = base * pace * modifier;
     player.y = Math.min(finish, player.y + speed * dt);
     for (const obstacle of course) {
       if (obstacle.id === player.hit || Math.abs(player.y - obstacle.y) >= obstacle.r + ballRadius ||
@@ -119,7 +125,7 @@ export function advanceRace(race, course, getTarget, cpu = new Set(), dt = 1 / 6
       break;
     }
     if (player.status === 'caught') continue;
-    if (player.y === finish && player.x > goal[0] + ballRadius && player.x < goal[1] - ballRadius) {
+    if (player.y === finish && player.x > goalPosts[0] + ballRadius && player.x < goalPosts[1] - ballRadius) {
       player.status = 'scored';
       race.winner = slot;
       race.done = true;
