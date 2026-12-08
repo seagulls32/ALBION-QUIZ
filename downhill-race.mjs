@@ -1,12 +1,12 @@
 export const width = 720;
-export const finish = 3600;
 export const goal = [264, 456];
-export const ballRadius = 12;
 export const maxPlayers = 8;
+export const originalCourse = Object.freeze({ finish: 3600, radius: 12, speed: 141, cpuSpeed: 129, steer: 270, camera: .58 });
+export const fasterCourse = Object.freeze({ finish: 4400, radius: 16, speed: 165, cpuSpeed: 151, steer: 295, camera: .54 });
 export const limit = (v, min, max) => Math.max(min, Math.min(max, v));
 export const colours = ['#70b6ff', '#fa737e', '#ffcf63', '#8ae6a8', '#d39bff', '#ff9c60', '#68dfda', '#f5a8df'];
 
-export function makeCourse(seed) {
+export function makeCourse(seed, { finish } = fasterCourse) {
   let value = seed >>> 0;
   function random() {
     value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
@@ -36,7 +36,7 @@ export function makeRace(slots, round) {
   return { round, players, time: 0, winner: '', done: false };
 }
 
-function cpuTarget(player, course, slot) {
+function cpuTarget(player, course, slot, finish) {
   if (player.y > finish - 250) return (goal[0] + goal[1]) / 2;
   const close = course.filter(o => o.y >= player.y - 10 && o.y < player.y + 170);
   const candidate = [0, 1, 2, 3, 4, 5].map(i => 48 + i * 124);
@@ -48,16 +48,17 @@ function cpuTarget(player, course, slot) {
   return candidate.reduce((best, x) => merit(x) < merit(best) ? x : best) + Math.sin(player.y / 63 + Number(slot.slice(1))) * 24;
 }
 
-export function advanceRace(race, course, getTarget, cpu = new Set(), dt = 1 / 60) {
+export function advanceRace(race, course, getTarget, cpu = new Set(), dt = 1 / 60, settings = fasterCourse) {
+  const { finish, radius: ballRadius } = settings;
   if (race.done) return;
   race.time += dt;
   const active = Object.entries(race.players).filter(([, player]) => player.status === 'racing');
   for (const [slot, player] of active) {
-    const target = cpu.has(slot) ? cpuTarget(player, course, slot) : getTarget(slot, player.x);
-    player.x = limit(player.x + limit((target - player.x) * 9, -270, 270) * dt, ballRadius, width - ballRadius);
+    const target = cpu.has(slot) ? cpuTarget(player, course, slot, finish) : getTarget(slot, player.x);
+    player.x = limit(player.x + limit((target - player.x) * 9, -settings.steer, settings.steer) * dt, ballRadius, width - ballRadius);
     player.slow = Math.max(0, player.slow - dt);
     player.boost = Math.max(0, player.boost - dt);
-    const base = cpu.has(slot) ? 129 + Number(slot.slice(1)) % 4 * 3 : 141;
+    const base = cpu.has(slot) ? settings.cpuSpeed + Number(slot.slice(1)) % 4 * 3 : settings.speed;
     const speed = player.slow > 0 ? base * .47 : (player.boost > 0 ? base * 1.24 : base);
     player.y = Math.min(finish, player.y + speed * dt);
     for (let i = 0; i < course.length; i++) {
@@ -86,7 +87,7 @@ export function advanceRace(race, course, getTarget, cpu = new Set(), dt = 1 / 6
       const dx = second.x - first.x;
       const dy = second.y - first.y;
       const xOverlap = 2 * ballRadius - Math.abs(dx);
-      if (xOverlap <= 0 || Math.abs(dy) >= 18) continue;
+      if (xOverlap <= 0 || Math.abs(dy) >= ballRadius * 1.5) continue;
       const direction = dx < 0 ? -1 : 1;
       const move = xOverlap * .45;
       first.x = limit(first.x - direction * move, ballRadius, width - ballRadius);
