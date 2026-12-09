@@ -9,7 +9,7 @@
             <link>https://www.bbc.co.uk/sport/football/teams/brighton-and-hove-albion</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Wed, 09 Dec 2026 08:52:01 GMT</lastBuildDate>
+        <lastBuildDate>Wed, 09 Dec 2026 15:58:48 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Copyright: (C) British Broadcasting Corporation, see https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds for terms and conditions of reuse.]]></copyright>
         <language><![CDATA[en-gb]]></language>
@@ -126,14 +126,6 @@
             <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/videos/c63r5g0evw5po#0</guid>
             <pubDate>Sun, 08 Nov 2026 20:09:08 GMT</pubDate>
             <media:thumbnail width="240" height="426" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/aa53/live/05f0f300-dbb0-11f1-a701-fddedf244c16.jpg"/>
-        </item>
-        <item>
-            <title><![CDATA[Are 'outstanding' Brighton now Arsenal's main title challengers?]]></title>
-            <description><![CDATA[After moving up to second in the Premier League, could Brighton really be Arsenal's main title challengers?]]></description>
-            <link>https://www.bbc.co.uk/sport/football/articles/cjx23rwxdn64o?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/articles/cjx23rwxdn64o#0</guid>
-            <pubDate>Sun, 08 Nov 2026 19:24:36 GMT</pubDate>
-            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/8de0/live/2f31e2f0-db93-11f1-9029-d35c55297624.jpg"/>
         </item>
     </channel>
 </rss>
