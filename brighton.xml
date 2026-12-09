@@ -9,11 +9,19 @@
             <link>https://www.bbc.co.uk/sport/football/teams/brighton-and-hove-albion</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Tue, 08 Dec 2026 09:33:22 GMT</lastBuildDate>
+        <lastBuildDate>Wed, 09 Dec 2026 06:42:34 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Copyright: (C) British Broadcasting Corporation, see https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds for terms and conditions of reuse.]]></copyright>
         <language><![CDATA[en-gb]]></language>
         <ttl>15</ttl>
+        <item>
+            <title><![CDATA[Seagulls fans face travel disruption ahead of game]]></title>
+            <description><![CDATA[Due to strike action, Brighton & Hove Buses will only be operating a skeleton service on Thursday. ]]></description>
+            <link>https://www.bbc.co.uk/news/articles/cvde1pd5dd6no?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.co.uk/news/articles/cvde1pd5dd6no#0</guid>
+            <pubDate>Wed, 09 Dec 2026 06:04:09 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/b338/live/9013fa60-737d-11f0-9004-d9dc4108587b.jpg"/>
+        </item>
         <item>
             <title><![CDATA['Frustrated' Brighton fan on goalless draw to Forest]]></title>
             <description><![CDATA[Brighton fan Maz Mirzadeh reacts to his side's 0-0 draw away to Nottingham Forest.
