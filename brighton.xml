@@ -9,11 +9,19 @@
             <link>https://www.bbc.co.uk/sport/football/teams/brighton-and-hove-albion</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Wed, 09 Dec 2026 15:58:48 GMT</lastBuildDate>
+        <lastBuildDate>Wed, 09 Dec 2026 17:29:27 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Copyright: (C) British Broadcasting Corporation, see https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds for terms and conditions of reuse.]]></copyright>
         <language><![CDATA[en-gb]]></language>
         <ttl>15</ttl>
+        <item>
+            <title><![CDATA['Built for her' - Brighton unveil updated women's stadium plans]]></title>
+            <description><![CDATA[Brighton women unveil updated plans for their bespoke stadium, which is proposed to open for the 2030-31 season.]]></description>
+            <link>https://www.bbc.co.uk/sport/football/articles/cwz0k2442pdro?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/articles/cwz0k2442pdro#0</guid>
+            <pubDate>Wed, 09 Dec 2026 17:10:14 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/3bda/live/a808dd80-f2e2-11f1-9540-23dedee026a3.jpg"/>
+        </item>
         <item>
             <title><![CDATA[Seagulls fans face travel disruption ahead of game]]></title>
             <description><![CDATA[Due to strike action, Brighton & Hove Buses will only be operating a skeleton service on Thursday. ]]></description>
@@ -118,14 +126,6 @@
             <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/articles/c6n9r93dnr9do#0</guid>
             <pubDate>Mon, 09 Nov 2026 14:34:19 GMT</pubDate>
             <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/de64/live/33dca940-dc36-11f1-95cf-a38331e6cb4b.jpg"/>
-        </item>
-        <item>
-            <title><![CDATA['Going into the international break second is huge']]></title>
-            <description><![CDATA[Brighton fan Maz Mirzadeh on the importance of the Seagulls heading into the international break in second place in the Premier League table. ]]></description>
-            <link>https://www.bbc.co.uk/sport/football/videos/c63r5g0evw5po?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/videos/c63r5g0evw5po#0</guid>
-            <pubDate>Sun, 08 Nov 2026 20:09:08 GMT</pubDate>
-            <media:thumbnail width="240" height="426" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/aa53/live/05f0f300-dbb0-11f1-a701-fddedf244c16.jpg"/>
         </item>
     </channel>
 </rss>
