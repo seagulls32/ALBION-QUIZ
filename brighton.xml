@@ -9,7 +9,7 @@
             <link>https://www.bbc.co.uk/sport/football/teams/brighton-and-hove-albion</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Wed, 09 Dec 2026 17:29:27 GMT</lastBuildDate>
+        <lastBuildDate>Thu, 10 Dec 2026 23:20:42 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Copyright: (C) British Broadcasting Corporation, see https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds for terms and conditions of reuse.]]></copyright>
         <language><![CDATA[en-gb]]></language>
@@ -118,14 +118,6 @@
             <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/videos/cmy4x4vkn9vjo#0</guid>
             <pubDate>Mon, 09 Nov 2026 15:08:47 GMT</pubDate>
             <media:thumbnail width="240" height="426" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/fe34/live/46fda0b0-dc4f-11f1-b441-2b33b063138f.jpg"/>
-        </item>
-        <item>
-            <title><![CDATA[Incident-by-incident: Was it a bad weekend for VAR?]]></title>
-            <description><![CDATA[Almost every game had a controversial VAR decision in the Premier League this weekend. But how many might go down as errors?]]></description>
-            <link>https://www.bbc.co.uk/sport/football/articles/c6n9r93dnr9do?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/articles/c6n9r93dnr9do#0</guid>
-            <pubDate>Mon, 09 Nov 2026 14:34:19 GMT</pubDate>
-            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/de64/live/33dca940-dc36-11f1-95cf-a38331e6cb4b.jpg"/>
         </item>
     </channel>
 </rss>
