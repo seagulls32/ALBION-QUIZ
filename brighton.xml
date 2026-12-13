@@ -9,11 +9,19 @@
             <link>https://www.bbc.co.uk/sport/football/teams/brighton-and-hove-albion</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Sun, 13 Dec 2026 17:38:08 GMT</lastBuildDate>
+        <lastBuildDate>Sun, 13 Dec 2026 22:04:22 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Copyright: (C) British Broadcasting Corporation, see https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds for terms and conditions of reuse.]]></copyright>
         <language><![CDATA[en-gb]]></language>
         <ttl>15</ttl>
+        <item>
+            <title><![CDATA[Brighton end winless run with victory against Everton]]></title>
+            <description><![CDATA[Pascal Gross and Charalampos Kostoulas were on target as Brighton ende a four-match winless run in the Premier League with a deserved victory over a tepid Everton.]]></description>
+            <link>https://www.bbc.co.uk/sport/football/videos/cmr4g11qy16go?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/videos/cmr4g11qy16go#0</guid>
+            <pubDate>Sun, 13 Dec 2026 21:28:04 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/c256/live/3c35ff40-f71d-11f1-a177-cdd300155b36.jpg"/>
+        </item>
         <item>
             <title><![CDATA[Fabian Hurzeler post-match interview - Brighton v Everton ]]></title>
             <description><![CDATA[Brighton & Hove Albion head coach Fabian Hurzeler reacts after his side beat Everton 2-1 to move up to third in the Premier League. ]]></description>
