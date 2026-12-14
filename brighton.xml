@@ -9,7 +9,7 @@
             <link>https://www.bbc.co.uk/sport/football/teams/brighton-and-hove-albion</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Mon, 14 Dec 2026 07:43:34 GMT</lastBuildDate>
+        <lastBuildDate>Mon, 14 Dec 2026 10:09:02 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Copyright: (C) British Broadcasting Corporation, see https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds for terms and conditions of reuse.]]></copyright>
         <language><![CDATA[en-gb]]></language>
@@ -142,14 +142,6 @@
             <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/videos/cx1l0m00qgrdo#0</guid>
             <pubDate>Sun, 22 Nov 2026 18:46:36 GMT</pubDate>
             <media:thumbnail width="240" height="426" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/0886/live/546d72c0-e6a4-11f1-99b6-a35a62fa4264.jpg"/>
-        </item>
-        <item>
-            <title><![CDATA[Hurzeler on team fitness, his 'non-negotiables' and Hull City]]></title>
-            <description><![CDATA[Brighton boss Fabian Hurzeler has been speaking to the media before Sunday's Premier League game against Hull City at MKM Stadium.]]></description>
-            <link>https://www.bbc.co.uk/sport/football/articles/cmy0ed5kjg06o?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/articles/cmy0ed5kjg06o#0</guid>
-            <pubDate>Fri, 20 Nov 2026 11:37:13 GMT</pubDate>
-            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/30b1/live/efbdfd60-55b6-11f0-960d-e9f1088a89fe.jpg"/>
         </item>
     </channel>
 </rss>
