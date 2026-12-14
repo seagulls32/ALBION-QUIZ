@@ -9,11 +9,19 @@
             <link>https://www.bbc.co.uk/sport/football/teams/brighton-and-hove-albion</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Sun, 13 Dec 2026 22:04:22 GMT</lastBuildDate>
+        <lastBuildDate>Mon, 14 Dec 2026 07:43:34 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Copyright: (C) British Broadcasting Corporation, see https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds for terms and conditions of reuse.]]></copyright>
         <language><![CDATA[en-gb]]></language>
         <ttl>15</ttl>
+        <item>
+            <title><![CDATA[Brighton's skating rebels join forces with Albion]]></title>
+            <description><![CDATA[A Brighton skate brand with a rebellious past joins forces with the Premier League club.]]></description>
+            <link>https://www.bbc.co.uk/news/articles/c6lymezj85kyo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.co.uk/news/articles/c6lymezj85kyo#0</guid>
+            <pubDate>Mon, 14 Dec 2026 06:17:18 GMT</pubDate>
+            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/16b1/live/ded1aa20-f4b0-11f1-9c42-6d6f284401b6.jpg"/>
+        </item>
         <item>
             <title><![CDATA[Brighton end winless run with victory against Everton]]></title>
             <description><![CDATA[Pascal Gross and Charalampos Kostoulas were on target as Brighton ende a four-match winless run in the Premier League with a deserved victory over a tepid Everton.]]></description>
