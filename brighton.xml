@@ -9,7 +9,7 @@
             <link>https://www.bbc.co.uk/sport/football/teams/brighton-and-hove-albion</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Mon, 14 Dec 2026 10:09:02 GMT</lastBuildDate>
+        <lastBuildDate>Mon, 14 Dec 2026 14:15:32 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Copyright: (C) British Broadcasting Corporation, see https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds for terms and conditions of reuse.]]></copyright>
         <language><![CDATA[en-gb]]></language>
@@ -21,14 +21,6 @@
             <guid isPermaLink="false">https://www.bbc.co.uk/news/articles/c6lymezj85kyo#0</guid>
             <pubDate>Mon, 14 Dec 2026 06:17:18 GMT</pubDate>
             <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/16b1/live/ded1aa20-f4b0-11f1-9c42-6d6f284401b6.jpg"/>
-        </item>
-        <item>
-            <title><![CDATA[Brighton end winless run with victory against Everton]]></title>
-            <description><![CDATA[Pascal Gross and Charalampos Kostoulas were on target as Brighton ende a four-match winless run in the Premier League with a deserved victory over a tepid Everton.]]></description>
-            <link>https://www.bbc.co.uk/sport/football/videos/cmr4g11qy16go?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/videos/cmr4g11qy16go#0</guid>
-            <pubDate>Sun, 13 Dec 2026 21:28:04 GMT</pubDate>
-            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/c256/live/3c35ff40-f71d-11f1-a177-cdd300155b36.jpg"/>
         </item>
         <item>
             <title><![CDATA[Fabian Hurzeler post-match interview - Brighton v Everton ]]></title>
@@ -142,6 +134,14 @@
             <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/videos/cx1l0m00qgrdo#0</guid>
             <pubDate>Sun, 22 Nov 2026 18:46:36 GMT</pubDate>
             <media:thumbnail width="240" height="426" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/0886/live/546d72c0-e6a4-11f1-99b6-a35a62fa4264.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Hurzeler on team fitness, his 'non-negotiables' and Hull City]]></title>
+            <description><![CDATA[Brighton boss Fabian Hurzeler has been speaking to the media before Sunday's Premier League game against Hull City at MKM Stadium.]]></description>
+            <link>https://www.bbc.co.uk/sport/football/articles/cmy0ed5kjg06o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/articles/cmy0ed5kjg06o#0</guid>
+            <pubDate>Fri, 20 Nov 2026 11:37:13 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/30b1/live/efbdfd60-55b6-11f0-960d-e9f1088a89fe.jpg"/>
         </item>
     </channel>
 </rss>
