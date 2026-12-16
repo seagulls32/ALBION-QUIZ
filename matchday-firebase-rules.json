@@ -1,4 +1,28 @@
 {
+  "matchdayManagerRounds": {
+    ".read": true
+  },
+  "matchdayManagerPicks": {
+    "$round": {
+      "$code": {
+        ".read": "auth != null && root.child('matchdayGroups').child($code).child('members').child(auth.uid).exists() && root.child('matchdayManagerRounds').child($round).child('result').child('at').isNumber() && now >= root.child('matchdayManagerRounds').child($round).child('result').child('at').val()",
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid && root.child('matchdayGroups').child($code).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && auth.uid == $uid && root.child('matchdayGroups').child($code).child('members').child(auth.uid).exists() && root.child('matchdayManagerRounds').child($round).child('opensAt').isNumber() && root.child('matchdayManagerRounds').child($round).child('closesAt').isNumber() && now >= root.child('matchdayManagerRounds').child($round).child('opensAt').val() && now < root.child('matchdayManagerRounds').child($round).child('closesAt').val() && !root.child('matchdayManagerRounds').child($round).child('result').exists() && newData.exists() && (!data.exists() || data.child('manager').val() != newData.child('manager').val())",
+          ".validate": "newData.hasChildren(['manager','submittedAt'])",
+          "manager": {
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
+          },
+          "submittedAt": {
+            ".validate": "newData.isNumber() && newData.val() == now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  },
   "matchdayFixtures": {
     ".read": true
   },

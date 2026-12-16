@@ -12,13 +12,15 @@
     "id": "2026-12-10-monaco",
     "home": "Albion", "away": "AS Monaco",
     "competition": "UEFA Conference League", "kickoff": "2026-12-10T20:00:00Z",
-    "source": "https://www.brightonandhovealbion.com/uefa-conference-supporter-info"
+    "source": "https://www.skysports.com/football/brighton-and-hove-albion-vs-monaco/577959",
+    "result": [2, 2], "firstAlbionScorer": "Ibrahim Osman"
   },
   {
     "id": "2026-12-13-everton",
     "home": "Albion", "away": "Everton",
     "competition": "Premier League", "kickoff": "2026-12-13T14:00:00Z",
-    "source": "https://www.brightonandhovealbion.com/media-article/albion-fixture-changes-for-december"
+    "source": "https://www.premierleague.com/en/news/4793734/everton-consigned-to-defeat-at-brighton-despite-late-onslaught",
+    "result": [2, 1], "firstAlbionScorer": "Pascal Groß"
   },
   {
     "id": "2026-12-17-panathinaikos",

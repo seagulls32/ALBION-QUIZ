@@ -11,7 +11,7 @@ const sections = {
   Quizzes: ['index.html', 'index.html#who-am-i', 'topten.html?v=6', 'higher-lower.html', 'albion-bridge.html?v=5'],
   Arcade: ['penalty.html', 'palace-wall.html', 'downhill-dribble.html?v=7'],
   'Play with mates': ['starting-xi-together.html?v=5', 'multiplayer.html', 'topten.html?v=6&mode=together', 'penalty-multi.html?v=4', 'downhill-dribble.html?mode=online&v=7'],
-  Matchday: ['matchday.html?v=4', 'albion-news.html?v=3']
+  Matchday: ['matchday.html?v=5', 'albion-news.html?v=3']
 };
 const expected = Object.values(sections).flat();
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#081b37">
   <link rel="stylesheet" href="matchday.css">
-  <script src="matchday-votes.js?v=4" defer></script>
+  <script src="matchday-votes.js?v=5" defer></script>
   <title>Albion Matchday | Albion Games</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -52,7 +52,7 @@
   <div id="matchday" hidden>
     <label for="fixture">Choose a match</label>
     <select id="fixture"></select>
-    <button type="button" id="recent" hidden>Rate the latest finished match</button>
+    <button type="button" id="recent" hidden>Latest result and points</button>
     <section class="match-panel" aria-labelledby="group-heading">
       <h2 id="group-heading">Matchday group</h2>
       <div id="group-setup">
@@ -83,7 +83,7 @@
       <h2 id="match-name"></h2>
       <p id="match-info"></p>
       <p id="match-score" hidden></p>
-      <a id="source" target="_blank" rel="noopener">Club fixture or match report ↗</a>
+      <a id="source" target="_blank" rel="noopener">Fixture or match report ↗</a>
     </section>
     <section class="match-panel" aria-labelledby="prediction-title">
       <h2 id="prediction-title">Match prediction</h2>
@@ -101,6 +101,26 @@
       </form>
       <p id="prediction-status" role="status"></p>
     </section>
+    <section class="match-panel" aria-labelledby="standings-title">
+      <h2 id="standings-title">Prediction points and mini league</h2>
+      <p id="my-prediction-points" class="match-note"></p>
+      <div id="group-league" aria-live="polite"><p>Join a Matchday group to see its league table.</p></div>
+      <div id="match-prediction-results" hidden>
+        <h3>Group picks for this match</h3>
+        <div id="group-predictions"></div>
+      </div>
+    </section>
+    <section class="match-panel" aria-labelledby="manager-title">
+      <h2 id="manager-title">Next manager to be sacked</h2>
+      <p class="match-note">Pick the next permanent Premier League manager whose club officially announces their dismissal. A correct pick earns 10 points at 90+ days, 6 at 30–89 days, 3 at 14–29 days, or 1 inside 14 days. Changing your pick starts the clock again.</p>
+      <form id="manager-prediction" hidden>
+        <label for="manager-name">Manager’s full name</label>
+        <input id="manager-name" name="manager" maxlength="80" required autocomplete="off">
+        <div class="actions"><button type="submit">Save manager pick</button></div>
+      </form>
+      <p id="manager-status" role="status">Join a Matchday group to make a manager pick.</p>
+      <div id="manager-results"></div>
+    </section>
     <section class="match-panel" aria-labelledby="ratings-title">
       <h2 id="ratings-title">Team ratings &amp; Man of the Match</h2>
       <p id="ratings-note" class="match-note"></p>
@@ -114,10 +134,6 @@
     </section>
     <section id="group-results" class="match-panel" aria-labelledby="group-results-title" hidden>
       <h2 id="group-results-title">Group results</h2>
-      <h3>Mini league</h3>
-      <div id="group-league" aria-live="polite"></div>
-      <h3>Match predictions</h3>
-      <div id="group-predictions"></div>
       <h3>Player ratings &amp; Man of the Match</h3>
       <div id="group-ratings"></div>
     </section>

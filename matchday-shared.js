@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { getDatabase, get, onValue, ref, set } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
+import { getDatabase, get, onValue, ref, serverTimestamp, set } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 
 const app = initializeApp({
   apiKey: 'AIzaSyCTF7TwSVH3gsOC1DDf6aOQ7PF7YF2BNAE',
@@ -9,6 +9,8 @@ const app = initializeApp({
   databaseURL: 'https://albion-quiz-multiplayer-default-rtdb.europe-west1.firebasedatabase.app/',
   appId: '1:92166175608:web:02c73c5b62d842746ce68d'
 });
+import { managerLeadPoints, managerNameKey } from './matchday-manager.mjs?v=1';
+
 const auth = getAuth(app);
 const database = getDatabase(app);
 const byId = id => document.getElementById(id);
@@ -37,6 +39,19 @@ export function matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, a
   const leaguePicks = new Map();
   const finishedFixtures = matches.filter(item => Array.isArray(item.result));
   let kickOffTimer;
+  let managerRounds = {};
+  let managerPick;
+  let stopRounds;
+  let stopManager = [];
+  let managerReadError = false;
+  let managerTimer;
+  const managerPicks = new Map();
+  const managerForm = byId('manager-prediction');
+  const managerStatus = byId('manager-status');
+  const currentManagerRound = () => Object.entries(managerRounds)
+    .filter(([, round]) => Number.isFinite(round.opensAt) && Number.isFinite(round.closesAt) &&
+      round.opensAt <= Date.now() && Date.now() < round.closesAt && !round.result)
+    .sort((a, b) => b[1].opensAt - a[1].opensAt)[0];
 
   async function identify() {
     await auth.authStateReady();
@@ -46,7 +61,7 @@ export function matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, a
 
   function inviteURL(code) {
     const url = new URL('./matchday.html', location.href);
-    url.searchParams.set('v', '4');
+    url.searchParams.set('v', '5');
     url.searchParams.set('group', code);
     return url.href;
   }
@@ -66,6 +81,9 @@ export function matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, a
     byId('group-setup').hidden = Boolean(group);
     byId('group-controls').hidden = !group;
     groupResults.hidden = !group;
+    byId('match-prediction-results').hidden = !group;
+    renderLeague();
+    renderManager();
     if (group) {
       byId('group-name').textContent = 'Joined as ' + group.nickname + '.';
       byId('group-link').value = inviteURL(group.code);
@@ -127,36 +145,120 @@ export function matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, a
 
   function renderLeague() {
     const container = byId('group-league');
-    if (!group) return;
-    if ([...leaguePicks.values()].includes(undefined)) {
-      showMessage(container, 'The mini league is temporarily unavailable. Reopen Matchday to retry.');
+    if (!group) {
+      showMessage(container, 'Join a Matchday group to see its league table.');
       return;
     }
     if (leaguePicks.size < finishedFixtures.length) {
       showMessage(container, 'Loading mini league…');
       return;
     }
-    const totals = new Map();
+    const totals = new Map(Object.keys(members).map(id => [id, { games: 0, scorers: 0, manager: 0, points: 0 }]));
+    const statsFor = id => {
+      if (!totals.has(id)) totals.set(id, { games: 0, scorers: 0, manager: 0, points: 0 });
+      return totals.get(id);
+    };
     for (const item of finishedFixtures) {
       for (const [id, pick] of Object.entries(leaguePicks.get(item.id) || {})) {
-        const stats = totals.get(id) || { games: 0, scorers: 0, points: 0 };
+        const stats = statsFor(id);
         const bonus = scorerPoints(pick.scorer, item);
         stats.games++;
         stats.scorers += bonus;
         stats.points += scorePoints([pick.home, pick.away], item.result) + bonus;
-        totals.set(id, stats);
+      }
+    }
+    for (const [roundId, picks] of managerPicks) {
+      const round = managerRounds[roundId];
+      for (const [id, pick] of Object.entries(picks || {})) {
+        const points = managerLeadPoints(pick, round);
+        const stats = statsFor(id);
+        stats.manager += points;
+        stats.points += points;
       }
     }
     if (!totals.size) {
-      showMessage(container, 'Standings appear after the group’s first finished match.');
+      showMessage(container, 'Loading group members…');
       return;
     }
     const rows = [...totals].map(([id, stats]) => [
-      members[id]?.nickname || 'Group member', stats.games, stats.scorers, stats.points
+      members[id]?.nickname || 'Group member', stats.games, stats.scorers, stats.manager, stats.points
     ]);
-    rows.sort((a, b) => b[3] - a[3] || a[0].localeCompare(b[0], 'en'));
-    container.replaceChildren(makeTable(['Player', 'Played', 'Scorer points', 'Total points'], rows));
+    rows.sort((a, b) => b[4] - a[4] || a[0].localeCompare(b[0], 'en'));
+    container.replaceChildren(makeTable(['Player', 'Scored picks', 'Scorer bonus', 'Manager bonus', 'Total'], rows));
+    if ([...leaguePicks.values(), ...managerPicks.values()].includes(undefined) ||
+        Object.entries(managerRounds).some(([id, round]) => round.result && !managerPicks.has(id))) {
+      const note = document.createElement('p');
+      note.textContent = 'Some results are still loading or unavailable. Totals may be incomplete.';
+      container.prepend(note);
+    }
   }
+
+  function renderManager() {
+    const active = group && currentManagerRound();
+    managerForm.hidden = !active;
+    const outcome = Object.values(managerRounds).filter(round => round.result).sort((a, b) => b.result.at - a.result.at)[0];
+    const results = byId('manager-results');
+    if (outcome && group) {
+      showMessage(results, 'Latest confirmed dismissal · ' + outcome.result.manager + '. Points appear in the mini league.');
+    } else results.replaceChildren();
+    if (!group) managerStatus.textContent = 'Join a Matchday group to make a manager pick.';
+    else if (managerReadError) managerStatus.textContent = 'Manager picks are temporarily unavailable.';
+    else if (!active) managerStatus.textContent = 'A new manager round will appear here when it opens.';
+    else if (!managerPick) managerStatus.textContent = 'Your pick stays private until the round is settled.';
+    else managerStatus.textContent = 'Your saved pick · ' + managerPick.manager + '.';
+  }
+
+  function watchManagerPicks() {
+    for (const stop of stopManager) stop();
+    stopManager = [];
+    managerPicks.clear();
+    managerPick = undefined;
+    managerForm.elements.manager.value = '';
+    clearTimeout(managerTimer);
+    const code = group?.code;
+    if (!code) return;
+    const active = currentManagerRound();
+    if (active) {
+      const [id, round] = active;
+      managerTimer = setTimeout(watchManagerPicks, Math.min(round.closesAt - Date.now() + 10, 2147483647));
+      stopManager.push(onValue(at('matchdayManagerPicks', id, code, uid), snap => {
+        managerPick = snap.val();
+        managerForm.elements.manager.value = managerPick?.manager || '';
+        renderManager();
+      }, () => { managerReadError = true; renderManager(); }));
+    }
+    for (const [id, round] of Object.entries(managerRounds)) {
+      if (!round.result) continue;
+      stopManager.push(onValue(at('matchdayManagerPicks', id, code), snap => {
+        managerPicks.set(id, snap.val());
+        renderLeague();
+      }, () => { managerPicks.set(id, undefined); renderLeague(); }));
+    }
+    renderManager();
+    renderLeague();
+  }
+
+  managerForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const active = group && currentManagerRound();
+    const manager = managerForm.elements.manager.value.trim().replace(/\s+/g, ' ');
+    if (!active || !managerNameKey(manager)) return;
+    if (managerNameKey(manager) === managerNameKey(managerPick?.manager)) {
+      managerStatus.textContent = 'This pick is already saved. Your original date still counts.';
+      return;
+    }
+    const [id] = active;
+    const code = group.code;
+    const button = managerForm.querySelector('button');
+    button.disabled = true;
+    try {
+      await set(at('matchdayManagerPicks', id, code, uid), { manager, submittedAt: serverTimestamp() });
+    } catch {
+      if (group?.code === code) managerStatus.textContent = 'The pick could not be saved. Check whether the round is still open.';
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   function watchLeague() {
     for (const stop of stopLeague) stop();
@@ -232,7 +334,7 @@ export function matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, a
     renderPredictions();
     renderRatings();
     refreshPicks();
-    if (item.result) {
+    if (item.result && item.starters?.length) {
       unfollowVotes = onValue(at('matchdayRatings', active, item.id), snap => {
         votes = snap.val();
         renderRatings();
@@ -270,6 +372,13 @@ export function matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, a
       renderControls();
       watchFixture(match);
       watchLeague();
+      stopRounds?.();
+      managerReadError = false;
+      stopRounds = onValue(at('matchdayManagerRounds'), snap => {
+        managerRounds = snap.val() || {};
+        managerReadError = false;
+        watchManagerPicks();
+      }, () => { managerReadError = true; renderManager(); });
     } catch {
       status.textContent = name ? 'Could not join this group. Check the invite code and try again.'
         : 'Enter your nickname to rejoin this group.';
@@ -319,6 +428,9 @@ export function matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, a
   });
   byId('group-leave').addEventListener('click', () => {
     group = undefined;
+    stopRounds?.();
+    managerRounds = {};
+    watchManagerPicks();
     unfollowMembers?.();
     setGroupAddress('');
     codeField.value = '';

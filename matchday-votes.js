@@ -68,7 +68,21 @@
     return correct && scorerKey(pick) === correct ? 3 : 0;
   }
 
+  function renderPersonalPoints() {
+    const settled = matches.filter(item => validScore(item.result));
+    const scored = settled.flatMap(item => {
+      const saved = readEntry(item.id);
+      return validScore(saved.pick) ? [{ item, points: scorePoints(saved.pick, item.result) + scorerPoints(saved.scorer, item) }] : [];
+    });
+    const selected = scored.find(({ item }) => item.id === match.id);
+    const total = scored.reduce((sum, row) => sum + row.points, 0);
+    const summary = scored.length ? `Your match points on this device: ${total} from ${scored.length} scored ${scored.length === 1 ? 'pick' : 'picks'}.`
+      : 'Your match points appear here once a saved pick has a confirmed result.';
+    byId('my-prediction-points').textContent = selected ? `${selected.points} points for this match. ${summary}` : summary;
+  }
+
   function updatePrediction() {
+    renderPersonalPoints();
     const locked = pickLocked();
     for (const control of prediction.elements) control.disabled = locked;
     prediction.hidden = locked && !validScore(entry.pick);
@@ -263,7 +277,7 @@
       if (!response.ok) throw new Error('Fixtures unavailable');
       matches = await response.json();
       const now = Date.now();
-      const latest = matches.findLast(item => validScore(item.result) && item.starters?.length);
+      const latest = matches.findLast(item => validScore(item.result));
       const next = matches.find(item => !item.result && Date.parse(item.kickoff) > now);
       const requested = new URL(location.href).searchParams.get('fixture');
       const first = matches.find(item => item.id === requested) || next || latest || matches[0];
@@ -275,7 +289,7 @@
       choose(first.id);
       byId('load-status').hidden = true;
       byId('matchday').hidden = false;
-      import('./matchday-shared.js?v=3').then(({ matchdayGroup }) => {
+      import('./matchday-shared.js?v=5').then(({ matchdayGroup }) => {
         group = matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, actualScorer });
         group.watchFixture(match);
       }).catch(() => {
