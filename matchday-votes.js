@@ -65,7 +65,9 @@
 
   function scorerPoints(pick, item) {
     const correct = scorerKey(actualScorer(item));
-    return correct && scorerKey(pick) === correct ? 3 : 0;
+    const key = scorerKey(pick);
+    const aliases = Array.isArray(item.firstAlbionScorerAliases) ? item.firstAlbionScorerAliases : [];
+    return correct && key && (key === correct || aliases.some(alias => scorerKey(alias) === key)) ? 3 : 0;
   }
 
   function renderPersonalPoints() {

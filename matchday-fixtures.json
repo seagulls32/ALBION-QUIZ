@@ -24,14 +24,49 @@
   },
   {
     "id": "2026-12-17-panathinaikos",
-    "home": "Panathinaikos", "away": "Albion",
-    "competition": "UEFA Conference League", "kickoff": "2026-12-17T20:00:00Z",
-    "source": "https://www.brightonandhovealbion.com/uefa-conference-supporter-info"
+    "home": "Panathinaikos",
+    "away": "Albion",
+    "competition": "UEFA Conference League",
+    "kickoff": "2026-12-17T20:00:00Z",
+    "source": "https://www.uefa.com/newsfiles/uefaeuropaconferenceleague/2027/2050406_FR.pdf#page=1",
+    "result": [
+      1,
+      1
+    ],
+    "firstAlbionScorer": "Babis Kostoulas",
+    "firstAlbionScorerAliases": [
+      "Charalampos Kostoulas",
+      "Kostoulas"
+    ]
   },
   {
     "id": "2026-12-20-ipswich",
     "home": "Albion", "away": "Ipswich Town",
     "competition": "Premier League", "kickoff": "2026-12-20T14:00:00Z",
     "source": "https://www.brightonandhovealbion.com/media-article/albion-fixture-changes-for-december"
+  },
+  {
+    "id": "2026-12-26-fulham",
+    "home": "Fulham",
+    "away": "Albion",
+    "competition": "Premier League",
+    "kickoff": "2026-12-26T15:00:00Z",
+    "source": "https://www.brightonandhovealbion.com/fixtures-first-team-men"
+  },
+  {
+    "id": "2026-12-29-tottenham",
+    "home": "Tottenham Hotspur",
+    "away": "Albion",
+    "competition": "Premier League",
+    "kickoff": "2026-12-29T19:30:00Z",
+    "source": "https://www.brightonandhovealbion.com/fixtures-first-team-men"
+  },
+  {
+    "id": "2027-01-02-man-utd",
+    "home": "Albion",
+    "away": "Manchester United",
+    "competition": "Premier League",
+    "kickoff": "2027-01-02T12:30:00Z",
+    "source": "https://www.brightonandhovealbion.com/fixtures-first-team-men"
   }
 ]
