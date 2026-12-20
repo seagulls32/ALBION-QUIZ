@@ -41,9 +41,39 @@
   },
   {
     "id": "2026-12-20-ipswich",
-    "home": "Albion", "away": "Ipswich Town",
-    "competition": "Premier League", "kickoff": "2026-12-20T14:00:00Z",
-    "source": "https://www.brightonandhovealbion.com/media-article/albion-fixture-changes-for-december"
+    "home": "Albion",
+    "away": "Ipswich Town",
+    "competition": "Premier League",
+    "kickoff": "2026-12-20T14:00:00Z",
+    "source": "https://www.brightonandhovealbion.com/match-centre?gameId=2645348",
+    "result": [
+      4,
+      0
+    ],
+    "firstAlbionScorer": "Diego Gómez",
+    "firstAlbionScorerAliases": [
+      "Gómez"
+    ],
+    "starters": [
+      "Bart Verbruggen",
+      "Ferdi Kadıoğlu",
+      "Luka Vušković",
+      "Pascal Struijk",
+      "Olivier Boscagli",
+      "Chema Andrés",
+      "Pascal Groß",
+      "Diego Gómez",
+      "Jack Hinshelwood",
+      "Maxim De Cuyper",
+      "Charalampos Kostoulas"
+    ],
+    "substitutes": [
+      "Yasin Ayari",
+      "Georginio Rutter",
+      "Yankuba Minteh",
+      "Costinha",
+      "Ibrahim Osman"
+    ]
   },
   {
     "id": "2026-12-26-fulham",
