@@ -9,7 +9,7 @@
             <link>https://www.bbc.co.uk/sport/football/teams/brighton-and-hove-albion</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Sun, 20 Dec 2026 21:45:54 GMT</lastBuildDate>
+        <lastBuildDate>Tue, 22 Dec 2026 08:54:33 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Copyright: (C) British Broadcasting Corporation, see https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds for terms and conditions of reuse.]]></copyright>
         <language><![CDATA[en-gb]]></language>
@@ -126,14 +126,6 @@
             <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/articles/crgqxn1k283zo#0</guid>
             <pubDate>Fri, 27 Nov 2026 07:17:13 GMT</pubDate>
             <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/ae39/live/a021d870-e9ae-11f1-859a-37130cd3a1d7.jpg"/>
-        </item>
-        <item>
-            <title><![CDATA[The youngest Premier League goalscorers this season]]></title>
-            <description><![CDATA[After the stellar performances of Liverpool's Rio Ngumoha and Tottenham's Luca Williams-Barnett, BBC Sport looks at the youngest players to score in the Premier League this season.]]></description>
-            <link>https://www.bbc.co.uk/sport/football/videos/cme39v4w7ykqo?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/videos/cme39v4w7ykqo#0</guid>
-            <pubDate>Tue, 24 Nov 2026 09:10:34 GMT</pubDate>
-            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/329e/live/957cac80-e7c7-11f1-99a1-253766e7ad8b.jpg"/>
         </item>
     </channel>
 </rss>
