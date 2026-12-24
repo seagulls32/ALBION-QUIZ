@@ -9,11 +9,19 @@
             <link>https://www.bbc.co.uk/sport/football/teams/brighton-and-hove-albion</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Tue, 22 Dec 2026 08:54:33 GMT</lastBuildDate>
+        <lastBuildDate>Thu, 24 Dec 2026 13:58:03 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Copyright: (C) British Broadcasting Corporation, see https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds for terms and conditions of reuse.]]></copyright>
         <language><![CDATA[en-gb]]></language>
         <ttl>15</ttl>
+        <item>
+            <title><![CDATA[Sutton's predictions v Everything Everything drummer Michael Spearman]]></title>
+            <description><![CDATA[BBC Sport football expert Chris Sutton takes on Everything Everything drummer Michael Spearman, plus the BBC readers and AI, with his predictions for this weekend's Premier League fixtures.]]></description>
+            <link>https://www.bbc.co.uk/sport/football/articles/cme33101z2pzo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/articles/cme33101z2pzo#0</guid>
+            <pubDate>Thu, 24 Dec 2026 13:56:24 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/3a63/live/d7dc3750-fd5f-11f1-b462-6bbda1ac84cb.png"/>
+        </item>
         <item>
             <title><![CDATA['What a guy!' Brighton fan is thrilled by Gomez's goals]]></title>
             <description><![CDATA[Brighton fan Mirzadeh is thrilled with Gomez's worldie of a goal against Ipswich.]]></description>
