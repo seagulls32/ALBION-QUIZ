@@ -39,7 +39,7 @@ function recordGuess(room, answerIndex) {
   if (answerIndex === -1) {
     room.lives--;
     room.message = 'Incorrect guess. One life lost.';
-    if (room.lives === 0) closeQuestion(room, 'No lives left.');
+    if (room.lives === 0) closeQuestion(room, 'Incorrect. No lives left.');
     return;
   }
 
@@ -142,18 +142,21 @@ export async function startTogether({ questions, legacyV3Bank, previousBank, nor
     const actionDisabled = busy || !online;
     $('players').textContent = room.playerCount === 1 ? '1 player joined' : `${room.playerCount} players joined`;
     $('room-title').textContent = 'Room ' + code + (isHost ? ' · Host' : '');
-    $('stats').textContent = isFinished
+    const stats = isFinished
       ? `Final team score: ${room.score}/${(room.round + 1) * 10}`
       : `Lives: ${room.lives} • Team score: ${room.score} • Round ${room.round + 1}/${room.deck.length}`;
     $('question').textContent = question;
-    renderBoard($('board'), names.split('|'), values.split('|'), new Set(room.found || []), !isPlaying, room.lives, code + ':' + room.round, $('feedback'));
+    renderBoard(
+      $('board'), names.split('|'), values.split('|'), new Set(room.found || []),
+      !isPlaying, room.lives, code + ':' + room.round, $('feedback'), room.message || '',
+      () => { $('stats').textContent = stats; }
+    );
     $('guess-form').hidden = !isPlaying;
     $('guess').disabled = $('submit').disabled = actionDisabled;
     $('host-controls').hidden = !isHost || isFinished;
     $('reveal').hidden = !isPlaying;
     $('next').hidden = room.phase !== 'revealed';
     $('reveal').disabled = $('next').disabled = $('end').disabled = actionDisabled;
-    $('feedback').textContent = room.message || '';
   }
 
   function action(work) {

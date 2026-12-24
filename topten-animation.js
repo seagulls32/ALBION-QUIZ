@@ -10,6 +10,11 @@
     draw(board, snapshot.names, snapshot.values, found, revealAll);
   }
 
+  function showResult(next, cue) {
+    if (next.feedback) next.feedback.textContent = next.message;
+    if (cue) window.AlbionEffects?.feedback(cue, next.feedback);
+  }
+
   function cancel(board, state) {
     clearTimeout(state.timer);
     state.timer = undefined;
@@ -22,6 +27,8 @@
     state.current = next;
     if (!previous || previous.ended || board.closest('[hidden]')) {
       paint(board, next);
+      showResult(next);
+      next.onComplete?.();
       return;
     }
 
@@ -39,9 +46,14 @@
 
     if (!scan.length && !remaining.length) {
       paint(board, next);
+      showResult(next);
+      next.onComplete?.();
       return;
     }
 
+    const showMissBeforeReveal = missed && remaining.length > 0;
+    if (next.feedback) next.feedback.textContent = '';
+    window.AlbionEffects?.clearFeedback(next.feedback);
     board.setAttribute('aria-busy', 'true');
     let highlighted;
     let scanIndex = 0;
@@ -60,12 +72,14 @@
             displayed.add(index);
             paint(board, next, displayed, false);
           }
-          if (scanIndex === scan.length && !board.closest('[hidden]')) {
-            const cue = missed ? 'miss' : next.found.size === next.names.length ? 'finish' : 'correct';
-            window.AlbionEffects?.feedback(cue, next.feedback);
-          }
           step();
         }, reducedMotion.matches ? 75 : 250);
+        return;
+      }
+      if (showMissBeforeReveal && scanIndex === scan.length) {
+        scanIndex++;
+        showResult(next, board.closest('[hidden]') ? undefined : 'miss');
+        state.timer = setTimeout(step, 500);
         return;
       }
       if (revealIndex < remaining.length) {
@@ -84,14 +98,19 @@
       paint(board, next);
       const pending = state.pending;
       cancel(board, state);
+      const cue = scan.length && !board.closest('[hidden]')
+        ? missed ? 'miss' : next.found.size === next.names.length ? 'finish' : 'correct'
+        : undefined;
+      if (!showMissBeforeReveal) showResult(next, cue);
+      next.onComplete?.();
       if (pending) apply(board, state, pending);
     }
     step();
   }
 
-  window.renderBoard = function renderWithCountdown(board, names, values, found, ended, lives, roundKey = '', feedback) {
+  window.renderBoard = function renderWithCountdown(board, names, values, found, ended, lives, roundKey = '', feedback, message = '', onComplete) {
     const next = {
-      names, values, found: new Set(found), ended, lives, feedback,
+      names, values, found: new Set(found), ended, lives, feedback, message, onComplete,
       key: JSON.stringify([roundKey, names, values])
     };
     let state = boards.get(board);
@@ -104,7 +123,7 @@
         [...previous.found].some(index => !next.found.has(index))) {
       cancel(board, state);
       state.current = undefined;
-    } else if (previous.ended === ended && previous.lives === lives && previous.found.size === next.found.size) {
+    } else if (previous.ended === ended && previous.lives === lives && previous.found.size === next.found.size && previous.message === message) {
       return;
     }
     if (state.timer === undefined) apply(board, state, next);
@@ -116,3 +135,4 @@
     window.renderBoard(document.getElementById('board'), names, values, found, ended, lives, count);
   }
 })();
+
