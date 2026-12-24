@@ -58,6 +58,7 @@
     let highlighted;
     let scanIndex = 0;
     let revealIndex = 0;
+    let scanFinished = false;
     function step() {
       highlighted?.classList.remove('tt-scan');
       if (scanIndex < scan.length) {
@@ -76,10 +77,15 @@
         }, reducedMotion.matches ? 75 : 250);
         return;
       }
-      if (showMissBeforeReveal && scanIndex === scan.length) {
-        scanIndex++;
-        showResult(next, board.closest('[hidden]') ? undefined : 'miss');
-        state.timer = setTimeout(step, 500);
+      if (scan.length && !scanFinished) {
+        scanFinished = true;
+        highlighted = undefined;
+        if (showMissBeforeReveal) {
+          showResult(next, board.closest('[hidden]') ? undefined : 'miss');
+          state.timer = setTimeout(step, 500);
+          return;
+        }
+        state.timer = setTimeout(step, reducedMotion.matches ? 150 : 400);
         return;
       }
       if (revealIndex < remaining.length) {
