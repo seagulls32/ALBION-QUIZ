@@ -81,7 +81,35 @@
     "away": "Albion",
     "competition": "Premier League",
     "kickoff": "2026-12-26T15:00:00Z",
-    "source": "https://www.brightonandhovealbion.com/fixtures-first-team-men"
+    "source": "https://www.brightonandhovealbion.com/match-centre?gameId=2645359",
+    "result": [
+      0,
+      4
+    ],
+    "firstAlbionScorer": "Jack Hinshelwood",
+    "firstAlbionScorerAliases": [
+      "Hinshelwood"
+    ],
+    "starters": [
+      "Bart Verbruggen",
+      "Ferdi Kadıoğlu",
+      "Luka Vušković",
+      "Pascal Struijk",
+      "Olivier Boscagli",
+      "Chema Andrés",
+      "Pascal Groß",
+      "Diego Gómez",
+      "Jack Hinshelwood",
+      "Maxim De Cuyper",
+      "Charalampos Kostoulas"
+    ],
+    "substitutes": [
+      "Jaouen Hadjam",
+      "Costinha",
+      "Yasin Ayari",
+      "Mats Wieffer",
+      "Yankuba Minteh"
+    ]
   },
   {
     "id": "2026-12-29-tottenham",
@@ -98,5 +126,21 @@
     "competition": "Premier League",
     "kickoff": "2027-01-02T12:30:00Z",
     "source": "https://www.brightonandhovealbion.com/fixtures-first-team-men"
+  },
+  {
+    "id": "2027-01-05-bournemouth",
+    "home": "Albion",
+    "away": "AFC Bournemouth",
+    "competition": "Premier League",
+    "kickoff": "2027-01-05T19:30:00Z",
+    "source": "https://www.premierleague.com/en/news/4713230"
+  },
+  {
+    "id": "2027-01-09-fulham-fa-cup",
+    "home": "Fulham",
+    "away": "Albion",
+    "competition": "FA Cup",
+    "kickoff": "2027-01-09T15:00:00Z",
+    "source": "https://www.brightonandhovealbion.com/media-article/fulham-fa-cup-ticket-information"
   }
 ]
