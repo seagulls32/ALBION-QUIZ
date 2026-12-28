@@ -17,6 +17,9 @@
 - [x] Verify room join/rejoin, scoring, duplicate answers, legacy room compatibility and end states without changing Firebase settings.
 - [ ] When deploying, recheck cross-version join with the actual served build.
 
+- [ ] Matchday: verify each public fixture ID and kick-off has a matching Firebase registration before opening picks.
+- [ ] Matchday: test private group prediction acknowledgement after reopening and failed-sync retry before kick-off; verify group standings separately from local points after settlement.
+
 ## Experience and release
 - [x] Test from the existing Hub entry point with narrow and wide mobile viewports; verify optional audio and Amex artwork.
 - [x] Run independent browser sessions and identify what requires a real handset or authenticated Firebase check.

@@ -18,7 +18,7 @@ const groupStore = 'albion-matchday-group-v1';
 const codePattern = /^[a-f0-9]{32}$/;
 const at = (...parts) => ref(database, parts.join('/'));
 
-export function matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, actualScorer }) {
+export function matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, actualScorer, onGroupChanged = () => {} }) {
   const status = byId('group-status');
   const nickname = byId('group-nickname');
   const codeField = byId('group-code');
@@ -372,6 +372,7 @@ export function matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, a
       renderControls();
       watchFixture(match);
       watchLeague();
+      onGroupChanged();
       stopRounds?.();
       managerReadError = false;
       stopRounds = onValue(at('matchdayManagerRounds'), snap => {
@@ -438,6 +439,7 @@ export function matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, a
     renderControls();
     watchFixture(match);
     watchLeague();
+    onGroupChanged();
   });
 
   let stored;
@@ -451,12 +453,22 @@ export function matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, a
   return {
     watchFixture,
     active: () => Boolean(group),
+    predictionIdentity: () => group && uid ? group.code + ':' + uid : '',
+    async readOwnPrediction(item) {
+      if (!group || !uid) return null;
+      const code = group.code;
+      const member = uid;
+      const snap = await get(at('matchdayPredictions', code, item.id, member));
+      return { group: code + ':' + member, pick: snap.val() };
+    },
     async savePrediction(item, pick, scorer) {
-      if (!group) return false;
+      if (!group || !uid || item.result || Date.now() >= Date.parse(item.kickoff)) return false;
+      const code = group.code;
+      const member = uid;
       const data = { home: pick[0], away: pick[1] };
       if (scorer) data.scorer = scorer;
-      await set(at('matchdayPredictions', group.code, item.id, uid), data);
-      return true;
+      await set(at('matchdayPredictions', code, item.id, member), data);
+      return code + ':' + member;
     },
     async saveRatings(item, entry) {
       if (!group) return false;

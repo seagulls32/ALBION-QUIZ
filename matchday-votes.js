@@ -17,6 +17,7 @@
   let storageAvailable = true;
   let group;
   const sessionEntries = new Map();
+  const predictionAttempts = new Map();
 
   function readEntry(id) {
     if (sessionEntries.has(id)) return sessionEntries.get(id);
@@ -27,13 +28,18 @@
     return {};
   }
 
-  function saveEntry() {
-    sessionEntries.set(match.id, entry);
+  function storeEntry(id, saved) {
+    sessionEntries.set(id, saved);
+    if (match?.id === id) entry = saved;
     try {
-      localStorage.setItem(storagePrefix + match.id, JSON.stringify(entry));
+      localStorage.setItem(storagePrefix + id, JSON.stringify(saved));
     } catch {
       storageAvailable = false;
     }
+  }
+
+  function saveEntry() {
+    storeEntry(match.id, entry);
     share.hidden = false;
   }
 
@@ -83,6 +89,63 @@
     byId('my-prediction-points').textContent = selected ? `${selected.points} points for this match. ${summary}` : summary;
   }
 
+  const groupIdentity = () => group?.predictionIdentity() || '';
+  const samePrediction = (saved, pick, scorer) => validScore(saved?.pick) &&
+    saved.pick.every((value, index) => value === pick[index]) && (saved.scorer || '') === scorer;
+
+  function groupReceiptMatches(saved, identity) {
+    return Boolean(identity && saved.predictionReceipt?.group === identity &&
+      samePrediction(saved.predictionReceipt, saved.pick, saved.scorer || ''));
+  }
+
+  function predictionSyncStatus(locked) {
+    if (!validScore(entry.pick)) return '';
+    const identity = groupIdentity();
+    if (groupReceiptMatches(entry, identity)) return locked
+      ? 'Saved to your group.'
+      : 'Saved to your group. Your pick stays hidden from them until kick-off.';
+    if (!identity) return 'Saved on this device. Join or reopen your group to confirm the shared pick.';
+    if (predictionAttempts.get(match.id)?.sending === identity && !locked) return 'Saved on this device. Sending to your group…';
+    return locked
+      ? 'Saved on this device. Group save not confirmed.'
+      : 'Saved on this device. Group save not confirmed. Tap Save prediction again before kick-off.';
+  }
+
+  async function verifyGroupPrediction() {
+    if (!match || !validScore(entry?.pick)) return;
+    const identity = groupIdentity();
+    if (!identity || predictionAttempts.get(match.id)?.sending === identity) return;
+    const item = match;
+    const pick = [...entry.pick];
+    const scorer = entry.scorer || '';
+    const attempt = {};
+    predictionAttempts.set(item.id, attempt);
+    try {
+      const record = await group.readOwnPrediction(item);
+      if (predictionAttempts.get(item.id) !== attempt || record?.group !== identity || groupIdentity() !== identity) return;
+      const saved = readEntry(item.id);
+      if (!samePrediction(saved, pick, scorer)) return;
+      const remote = record.pick;
+      if (remote && remote.home === pick[0] && remote.away === pick[1] && (remote.scorer || '') === scorer) {
+        storeEntry(item.id, { ...saved, predictionReceipt: { group: identity, pick, scorer } });
+      } else if (saved.predictionReceipt?.group === identity) {
+        const { predictionReceipt, ...localOnly } = saved;
+        storeEntry(item.id, localOnly);
+      }
+    } catch {
+      // Some rules deliberately hide predictions until kick-off. Keep any acknowledged receipt.
+    } finally {
+      if (predictionAttempts.get(item.id) === attempt) predictionAttempts.delete(item.id);
+      if (match?.id === item.id) updatePrediction();
+    }
+  }
+
+  function groupChanged() {
+    if (!match) return;
+    updatePrediction();
+    verifyGroupPrediction();
+  }
+
   function updatePrediction() {
     renderPersonalPoints();
     const locked = pickLocked();
@@ -90,7 +153,7 @@
     prediction.hidden = locked && !validScore(entry.pick);
     const scorer = entry.scorer ? ' · ' + entry.scorer : '';
     const pick = validScore(entry.pick) ? 'Your pick ' + scoreText(entry.pick) + scorer + '.' : '';
-    let status = locked ? 'Predictions closed at kick-off.' : pick ? savedMessage('Saved. You can change your pick until kick-off.') : '';
+    let status = locked ? 'Predictions closed at kick-off.' : pick ? savedMessage(predictionSyncStatus(locked) + ' You can change your pick until kick-off.') : '';
     if (locked && pick) {
       status = pick + ' ' + status;
       if (validScore(match.result)) {
@@ -99,6 +162,7 @@
         status += ` You earned ${total} ${total === 1 ? 'point' : 'points'}${bonus ? ' including 3 for the scorer' : ''}.`;
         if (entry.scorer && !actualScorer(match)) status += ' Scorer points pending.';
       }
+      status += ' ' + predictionSyncStatus(locked);
     }
     byId('prediction-status').textContent = status;
   }
@@ -177,6 +241,7 @@
     updatePrediction();
     renderPlayers();
     group?.watchFixture(match);
+    verifyGroupPrediction();
     if (!pickLocked()) {
       const checkLock = () => {
         if (pickLocked()) updatePrediction();
@@ -196,20 +261,33 @@
     if (!validScore(pick)) return;
     const value = prediction.elements.scorer.value.trim().replace(/\s+/g, ' ');
     const scorer = scorerKey(value) === scorerKey(noScorer) ? noScorer : value;
-    entry = { ...entry, pick, scorer };
+    const item = match;
+    const identity = groupIdentity();
+    const { predictionReceipt, ...localEntry } = entry;
+    entry = { ...localEntry, pick, scorer };
+    // Retain a prior acknowledgement only if this exact prediction was already accepted.
+    if (samePrediction(predictionReceipt, pick, scorer)) entry.predictionReceipt = predictionReceipt;
+    const attempt = { sending: identity };
+    predictionAttempts.set(item.id, attempt);
     saveEntry();
     updatePrediction();
-    if (group?.active()) {
-      const item = match;
-      const message = byId('prediction-status');
-      message.textContent = 'Saved on this device. Sending to your group…';
-      try {
-        if (await group.savePrediction(item, pick, scorer) && match === item && !pickLocked()) {
-          message.textContent = 'Saved to your group. Your pick stays hidden from them until kick-off.';
+    if (!identity) {
+      predictionAttempts.delete(item.id);
+      return;
+    }
+    try {
+      const accepted = await group.savePrediction(item, pick, scorer);
+      if (accepted === identity && predictionAttempts.get(item.id) === attempt) {
+        const saved = readEntry(item.id);
+        if (samePrediction(saved, pick, scorer)) {
+          storeEntry(item.id, { ...saved, predictionReceipt: { group: identity, pick: [...pick], scorer } });
         }
-      } catch {
-        if (match === item) message.textContent = 'Saved on this device only. The group did not accept the pick.';
       }
+    } catch {
+      // A local save is not a group acknowledgement; a retry is possible before kick-off.
+    } finally {
+      if (predictionAttempts.get(item.id) === attempt) predictionAttempts.delete(item.id);
+      if (match?.id === item.id) updatePrediction();
     }
   });
 
@@ -291,9 +369,10 @@
       choose(first.id);
       byId('load-status').hidden = true;
       byId('matchday').hidden = false;
-      import('./matchday-shared.js?v=5').then(({ matchdayGroup }) => {
-        group = matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, actualScorer });
+      import('./matchday-shared.js?v=6').then(({ matchdayGroup }) => {
+        group = matchdayGroup({ matches, scorePoints, scoreText, scorerPoints, actualScorer, onGroupChanged: groupChanged });
         group.watchFixture(match);
+        groupChanged();
       }).catch(() => {
         byId('group-setup').hidden = true;
         byId('group-status').textContent = 'Group results are temporarily unavailable. You can still save your own picks.';
