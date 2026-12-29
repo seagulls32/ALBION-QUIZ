@@ -113,11 +113,38 @@
   },
   {
     "id": "2026-12-29-tottenham",
-    "home": "Tottenham Hotspur",
-    "away": "Albion",
-    "competition": "Premier League",
-    "kickoff": "2026-12-29T19:30:00Z",
-    "source": "https://www.brightonandhovealbion.com/fixtures-first-team-men"
+    "home": "Tottenham Hotspur", "away": "Albion",
+    "competition": "Premier League", "kickoff": "2026-12-29T19:30:00Z",
+    "source": "https://www.brightonandhovealbion.com/match-centre-lineups?gameId=2645374",
+    "result": [
+      1,
+      1
+    ],
+    "firstAlbionScorer": "Babis Kostoulas",
+    "firstAlbionScorerAliases": [
+      "Charalampos Kostoulas",
+      "Kostoulas"
+    ],
+    "starters": [
+      "Bart Verbruggen",
+      "Ferdi Kadıoğlu",
+      "Luka Vušković",
+      "Pascal Struijk",
+      "Jaouen Hadjam",
+      "Chema Andrés",
+      "Pascal Groß",
+      "Diego Gómez",
+      "Jack Hinshelwood",
+      "Maxim De Cuyper",
+      "Charalampos Kostoulas"
+    ],
+    "substitutes": [
+      "Yasin Ayari",
+      "Mats Wieffer",
+      "Costinha",
+      "Yankuba Minteh",
+      "Georginio Rutter"
+    ]
   },
   {
     "id": "2027-01-02-man-utd",
