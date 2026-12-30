@@ -9,11 +9,35 @@
             <link>https://www.bbc.co.uk/sport/football/teams/brighton-and-hove-albion</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Mon, 28 Dec 2026 17:08:42 GMT</lastBuildDate>
+        <lastBuildDate>Wed, 30 Dec 2026 01:42:12 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Copyright: (C) British Broadcasting Corporation, see https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds for terms and conditions of reuse.]]></copyright>
         <language><![CDATA[en-gb]]></language>
         <ttl>15</ttl>
+        <item>
+            <title><![CDATA[Marmoush scores but Tottenham held at home by Brighton ]]></title>
+            <description><![CDATA[Omar Marmoush responds to recent criticism from his manager Roberto De Zerbi by scoring for Tottenham, but it's not enough for victory, as the home side are held to a 1-1 draw with Brighton in the Premier League. ]]></description>
+            <link>https://www.bbc.co.uk/sport/football/videos/cr0jx666v1yjo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/videos/cr0jx666v1yjo#0</guid>
+            <pubDate>Tue, 29 Dec 2026 22:29:05 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/27c9/live/d7ce2fa0-03d8-11f2-857b-116d6e26972c.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Hurzeler post-match interview - Tottenham Hotspur 1-1 Brighton & Hove Albion]]></title>
+            <description><![CDATA[Brighton & Hove Albion manager Fabian Hurzeler shares his thoughts on his side's 1-1 draw away to Tottenham Hotspur in the Premier League.]]></description>
+            <link>https://www.bbc.co.uk/sport/football/videos/cqwyy9n94wgyo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/videos/cqwyy9n94wgyo#0</guid>
+            <pubDate>Tue, 29 Dec 2026 22:19:15 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/94aa/live/26a08c80-03d5-11f2-857b-116d6e26972c.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[De Zerbi post-match interview - Tottenham Hotspur 1-1 Brighton & Hove Albion]]></title>
+            <description><![CDATA[Roberto De Zerbi reacts to his side's 1-1 draw at home against Brighton & Hove Albion in the Premier League.]]></description>
+            <link>https://www.bbc.co.uk/sport/football/videos/c6pww5d8ednpo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/videos/c6pww5d8ednpo#0</guid>
+            <pubDate>Tue, 29 Dec 2026 22:12:00 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/6619/live/7da959a0-03d3-11f2-83aa-1be806eb3ef7.jpg"/>
+        </item>
         <item>
             <title><![CDATA[Sutton's predictions v superstar DJ Paul Oakenfold]]></title>
             <description><![CDATA[BBC Sport football expert Chris Sutton takes on superstar DJ Paul Oakenfold, plus the BBC readers and AI, with his predictions for the midweek Premier League fixtures.]]></description>
