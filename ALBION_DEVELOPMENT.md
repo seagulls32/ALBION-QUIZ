@@ -36,3 +36,10 @@
 - Hub smoke tests passed in compact Android, iPhone-sized and desktop Chromium profiles. These are not physical devices or Safari.
 - All 21 app assets on the live site matched the backed-up baseline before any deployment.
 - Production URL: https://seagulls32.github.io/ALBION-QUIZ/hub.html
+
+
+## 30 December 2026 — Top Ten rotation
+- [x] Add five sourced, dated Solo boards (35 total); accept Bruno and Igor aliases.
+- [x] Test the 35-board rotation, prior deck migration, historical weekly choices and intact legacy answer positions.
+- [x] Keep live Play Together at 30 boards; two independent mobile-browser sessions confirmed room creation, copied invitation, joining, correct scoring, duplicates, mistakes, reconnect, reveal, advance and end against real Firebase.
+- [ ] Expand shared bank to 35 only after the new version is accepted by Firebase and a real two-player test passes. The candidate version 6 passed a mocked two-player flow, but live Firebase rejected new room creation; no settings were changed.

@@ -61,3 +61,14 @@ by the new solo deck or the prepared version-4 shared deck.
 - Albion’s last ten League Cup opponents up to the end of 2024/25 · [Results or table](https://www.fchd.info/BRIGHTHA.HTM)
 - The Championship top ten in Albion’s 2016/17 promotion season · [Results or table](https://www.rsssf.org/tablese/eng2017.html)
 - The Premier League top ten in 2024/25, when Albion finished eighth · [Results or table](https://www.rsssf.org/tablese/eng2025.html)
+
+
+## Expansion boards 31–35 (30 December 2026)
+
+- First ten distinct Premier League home wins (2017–2018): [2017/18 results](https://www.11v11.com/teams/brighton-and-hove-albion/tab/matches/season/2018/) and [2018/19 results](https://www.11v11.com/teams/brighton-and-hove-albion/tab/matches/season/2019/). Repeat wins against an already included club do not count twice.
+- 2016/17 Championship appearances: [Statbunker appearances](https://www.statbunker.com/competitions/SeasonAppearances?club_id=749&comp_id=557) and [FBref season statistics](https://fbref.com/en/squads/d07537b9/2016-2017/Brighton-and-Hove-Alb). League matches only, including substitute appearances; the next total is 31.
+- 2010/11 League One starts: [Statbunker starts](https://betl.statbunker.com/competitions/SeasonAppearances?club_id=749&comp_id=326) and [FBref League One statistics](https://fbref.com/en/squads/d07537b9/2010-2011/c15/Brighton-and-Hove-Albion-Stats-League-One). Starts only, excluding substitute appearances.
+- Ajax away, 9 November 2023: [UEFA tactical line-up](https://www.uefa.com/newsfiles/uefacup/2024/2039242_LU.pdf#page=1). Outfield starters only; exclude Bart Verbruggen.
+- Marseille home, 14 December 2023: [UEFA tactical line-up](https://www.uefa.com/newsfiles/uefacup/2024/2039285_LU.pdf#page=1). Outfield starters only; exclude Jason Steele.
+
+The additional five are enabled in Solo. A returning player's existing 30-board rotation migrates by dealing the five new boards first, then its originally remaining questions; new players get a shuffled deck of 35. All previously published weekly links retain their selected board. Shared rooms still use the previously working 30-board version 5 (version 6 creation was rejected by live Firebase during testing); old room banks and Firebase rules remain unchanged. A future shared expansion must be verified against the deployed rules before promotion.

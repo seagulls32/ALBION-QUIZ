@@ -3,7 +3,7 @@
   <button type="button" class="sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="false" hidden>Sound <span data-sound-state>Off</span></button>
 </div><header class="matchday-hero">
 <h1>Albion Top Ten</h1>
-<small>30 boards · Albion in the last 25 years</small>
+<small>35 solo boards · Albion in the last 25 years</small>
 </header>
 <nav class="row mode-picker" aria-label="Game mode">
   <button id="choose-solo" type="button" aria-pressed="true">Solo</button>
@@ -84,7 +84,12 @@ const raw=[
 ["Albion’s first ten League Cup opponents after Premier League promotion in 2017", "Barnet|AFC Bournemouth|Southampton|Bristol Rovers|Aston Villa|Portsmouth|Preston North End|Manchester United|Cardiff City|Swansea City", "2017/18 R2|2017/18 R3|2018/19 R2|2019/20 R2|2019/20 R3|2020/21 R2|2020/21 R3|2020/21 R4|2021/22 R2|2021/22 R3"],
 ["Albion’s last ten League Cup opponents up to the end of 2024/25", "Cardiff City|Swansea City|Leicester City|Forest Green Rovers|Arsenal|Charlton Athletic|Chelsea|Crawley Town|Wolverhampton Wanderers|Liverpool", "2021/22 R2|2021/22 R3|2021/22 R4|2022/23 R2|2022/23 R3|2022/23 R4|2023/24 R3|2024/25 R2|2024/25 R3|2024/25 R4"],
 ["The Championship top ten in Albion’s 2016/17 promotion season", "Newcastle United|Brighton & Hove Albion|Reading|Sheffield Wednesday|Huddersfield Town|Fulham|Leeds United|Norwich City|Derby County|Brentford", "94|93|85|81|81|80|75|70|67|64"],
-["The Premier League top ten in 2024/25, when Albion finished eighth", "Liverpool|Arsenal|Manchester City|Chelsea|Newcastle United|Aston Villa|Nottingham Forest|Brighton & Hove Albion|AFC Bournemouth|Brentford", "84|74|71|69|66|66|65|61|56|56"]
+["The Premier League top ten in 2024/25, when Albion finished eighth", "Liverpool|Arsenal|Manchester City|Chelsea|Newcastle United|Aston Villa|Nottingham Forest|Brighton & Hove Albion|AFC Bournemouth|Brentford", "84|74|71|69|66|66|65|61|56|56"],
+["First ten distinct clubs Albion beat at the Amex in the Premier League (2017–2018)","West Bromwich Albion|Newcastle United|Watford|West Ham United|Swansea City|Arsenal|Manchester United|Wolverhampton Wanderers|Crystal Palace|Everton","3–1|1–0|1–0|3–1|4–1|2–1|1–0|1–0|3–1|1–0"],
+["Most Championship appearances for Albion in the 2016/17 promotion season","Anthony Knockaert|David Stockdale|Glenn Murray|Lewis Dunk|Bruno Saltor|Dale Stephens|Tomer Hemed|Jamie Murphy|Steve Sidwell|Oliver Norwood","45|45|45|43|42|39|37|35|34|33"],
+["Most League One starts for Albion in the 2010/11 title season","Marcos Painter|Casper Ankergren|Elliott Bennett|Iñigo Calderón|Gary Dicker|Glenn Murray|Adam El-Abd|Gordon Greer|Ashley Barnes|Liam Bridcutt","46|45|45|44|38|38|36|32|31|31"],
+["Albion’s ten outfield starters away at Ajax (Europa League, 9 November 2023)","Lewis Dunk|James Milner|Mahmoud Dahoud|João Pedro|Pascal Groß|Kaoru Mitoma|Simon Adingra|Jan-Paul van Hecke|Ansu Fati|Joël Veltman","#5|#6|#8|#9|#13|#22|#24|#29|#31|#34"],
+["Albion’s ten outfield starters at home to Marseille (Europa League, 14 December 2023)","Igor Julio|Lewis Dunk|João Pedro|Billy Gilmour|Pascal Groß|Kaoru Mitoma|Simon Adingra|Jan-Paul van Hecke|Facundo Buonanotte|Jack Hinshelwood","#3|#5|#9|#11|#13|#22|#24|#29|#40|#41"]
 ];
 const legacyV3Bank=[
 ["Biggest player sales (FootballTransfers, October 2026)","Moises Caicedo|Carlos Baleba|Marc Cucurella|Joao Pedro|Jan Paul van Hecke|Ben White|Alexis Mac Allister|Yves Bissouma|Deniz Undav|Carl Rushworth","€116m|€75.9m|€65.3m|€63.7m|€60m|€58.5m|€42m|€29.2m|€26.7m|€25.7m"],
@@ -140,7 +145,7 @@ const extra = new Map(Object.entries({
   'Sheffield Wednesday':['Sheff Wed','Wednesday'], 'Forest Green Rovers':['Forest Green','FGR'],
   'Charlton Athletic':['Charlton'], 'Crawley Town':['Crawley'], 'Cardiff City':['Cardiff'],
   'Davy Pröpper':['Proper','Proepper'], 'Ferdi Kadıoğlu':['Kadioglu'],
-  'João Pedro':['Pedro'], 'Micky Adams':['Mickey Adams'], 'Ireland':['Republic of Ireland'],
+  'Bruno Saltor':['Bruno'], 'Igor Julio':['Igor'], 'João Pedro':['Pedro'], 'Micky Adams':['Mickey Adams'], 'Ireland':['Republic of Ireland'],
 }).map(([name, variants]) => [norm(name), variants]));
 const generic = new Set(['united', 'city', 'albion', 'town', 'county', 'wanderers']);
 function aliases(name, season) {
@@ -174,18 +179,32 @@ function match(guess, names, question) {
 }
 function renderBoard(board,names,values,found,ended,lives,roundKey,feedback,message,onComplete){board.replaceChildren(...names.map((n,i)=>{let d=document.createElement('div');d.className='slot '+(found.has(i)?'correct':ended?'revealed':'');let r=document.createElement('span'),b=document.createElement('b'),v=document.createElement('span');r.textContent=i+1;b.textContent=found.has(i)||ended?n:'—';v.textContent=found.has(i)||ended?values[i]:'';d.append(r,b,v);return d}));if(feedback)feedback.textContent=message;onComplete?.()}
 const soloRounds=5;
-const soloDeckKey = 'albion-top-ten-solo-deck-5';
+const soloDeckKey = 'albion-top-ten-solo-deck-6';
+const validDeck = (available, size) => Array.isArray(available)
+  && available.length % soloRounds === 0 && new Set(available).size === available.length
+  && available.every(index => Number.isInteger(index) && index >= 0 && index < size);
+function shuffleBoards(available) {
+  for (let index = available.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [available[index], available[other]] = [available[other], available[index]];
+  }
+  return available;
+}
 function drawSoloBoards() {
   let available;
-  try { available = JSON.parse(localStorage.getItem(soloDeckKey)); } catch {}
-  if (!Array.isArray(available) || available.length < soloRounds
-      || available.length % soloRounds || new Set(available).size !== available.length
-      || !available.every(index => Number.isInteger(index) && index >= 0 && index < raw.length)) {
-    available = raw.map((_, index) => index);
-    for (let index = available.length - 1; index > 0; index--) {
-      const other = Math.floor(Math.random() * (index + 1));
-      [available[index], available[other]] = [available[other], available[index]];
+  try {
+    const stored = localStorage.getItem(soloDeckKey);
+    available = JSON.parse(stored);
+    if (stored === null) {
+      const previous = JSON.parse(localStorage.getItem('albion-top-ten-solo-deck-5'));
+      if (validDeck(previous, 30)) {
+        // Returning players get the new boards first, then finish their old rotation.
+        available = [...shuffleBoards(raw.slice(30).map((_, index) => index + 30)), ...previous];
+      }
     }
+  } catch {}
+  if (!validDeck(available, raw.length) || available.length < soloRounds) {
+    available = shuffleBoards(raw.map((_, index) => index));
   }
   const picked = available.splice(0, soloRounds);
   try { localStorage.setItem(soloDeckKey, JSON.stringify(available)); } catch {}
@@ -297,7 +316,7 @@ function selectMode(together) {
   if (together && !togetherReady) {
     $('team-status').textContent = 'Connecting to Play Together…';
     togetherReady = import('./topten-together.js?v=13')
-      .then(({ startTogether }) => startTogether({ questions: raw, legacyV3Bank, previousBank, normalize: norm, match, renderBoard }))
+      .then(({ startTogether }) => startTogether({ questions: raw.slice(0, 30), legacyV3Bank, previousBank, normalize: norm, match, renderBoard }))
       .catch(() => {
         togetherReady = null;
         $('team-create').disabled = $('team-join-button').disabled = true;
