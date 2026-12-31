@@ -9,11 +9,19 @@
             <link>https://www.bbc.co.uk/sport/football/teams/brighton-and-hove-albion</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Wed, 30 Dec 2026 17:28:03 GMT</lastBuildDate>
+        <lastBuildDate>Thu, 31 Dec 2026 18:04:12 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Copyright: (C) British Broadcasting Corporation, see https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds for terms and conditions of reuse.]]></copyright>
         <language><![CDATA[en-gb]]></language>
         <ttl>15</ttl>
+        <item>
+            <title><![CDATA[Sutton's predictions v singer-songwriter & Spurs fan Nippa]]></title>
+            <description><![CDATA[BBC Sport football expert Chris Sutton takes on singer-songwriter and Spurs fan Nippa, plus the BBC readers and AI, with his predictions for the midweek Premier League fixtures.]]></description>
+            <link>https://www.bbc.co.uk/sport/football/articles/cmx22eqvyr2do?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/articles/cmx22eqvyr2do#0</guid>
+            <pubDate>Thu, 31 Dec 2026 15:32:45 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/b16b/live/44cdb5d0-03b6-11f2-857b-116d6e26972c.png"/>
+        </item>
         <item>
             <title><![CDATA[Brighton fan excited for 2027 after 'fantastic' draw at Spurs]]></title>
             <description><![CDATA[Brighton fan excited for 2027 after 'fantastic' draw at Spurs
@@ -135,14 +143,6 @@
             <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/videos/cm4gn7j82e1ko#0</guid>
             <pubDate>Sat, 05 Dec 2026 23:51:24 GMT</pubDate>
             <media:thumbnail width="240" height="426" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/1312/live/915e2500-f106-11f1-99b6-a35a62fa4264.jpg"/>
-        </item>
-        <item>
-            <title><![CDATA[Arsenal not at their best - but do they have realistic title rivals?]]></title>
-            <description><![CDATA[BBC Sport looks at if there is still a title race following Arsenal's draw with Manchester City.]]></description>
-            <link>https://www.bbc.co.uk/sport/football/articles/cmq8l3xvp0vdo?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/articles/cmq8l3xvp0vdo#0</guid>
-            <pubDate>Sun, 29 Nov 2026 20:30:23 GMT</pubDate>
-            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/4f00/live/da0591e0-ec46-11f1-b4d5-fd2141098ff6.jpg"/>
         </item>
     </channel>
 </rss>
