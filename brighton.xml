@@ -9,11 +9,19 @@
             <link>https://www.bbc.co.uk/sport/football/teams/brighton-and-hove-albion</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Thu, 31 Dec 2026 18:04:12 GMT</lastBuildDate>
+        <lastBuildDate>Fri, 01 Jan 2027 20:23:44 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Copyright: (C) British Broadcasting Corporation, see https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds for terms and conditions of reuse.]]></copyright>
         <language><![CDATA[en-gb]]></language>
         <ttl>15</ttl>
+        <item>
+            <title><![CDATA[Charlton sign former Brighton winger March]]></title>
+            <description><![CDATA[Charlton Athletic sign former Brighton winger Solly March on a short-term deal.]]></description>
+            <link>https://www.bbc.co.uk/sport/football/articles/cxp88d34lpgqo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.co.uk/sport/football/articles/cxp88d34lpgqo#0</guid>
+            <pubDate>Fri, 01 Jan 2027 13:16:30 GMT</pubDate>
+            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/c5cd/live/423a66c0-05e5-11f2-a858-81abf425c28e.jpg"/>
+        </item>
         <item>
             <title><![CDATA[Sutton's predictions v singer-songwriter & Spurs fan Nippa]]></title>
             <description><![CDATA[BBC Sport football expert Chris Sutton takes on singer-songwriter and Spurs fan Nippa, plus the BBC readers and AI, with his predictions for the midweek Premier League fixtures.]]></description>
