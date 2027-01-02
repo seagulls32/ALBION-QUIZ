@@ -152,7 +152,35 @@
     "away": "Manchester United",
     "competition": "Premier League",
     "kickoff": "2027-01-02T12:30:00Z",
-    "source": "https://www.brightonandhovealbion.com/fixtures-first-team-men"
+    "source": "https://www.brightonandhovealbion.com/match-centre-lineups?gameId=2645378",
+    "result": [
+      4,
+      2
+    ],
+    "firstAlbionScorer": "Maxim De Cuyper",
+    "firstAlbionScorerAliases": [
+      "De Cuyper"
+    ],
+    "starters": [
+      "Bart Verbruggen",
+      "Ferdi Kadıoğlu",
+      "Luka Vušković",
+      "Pascal Struijk",
+      "Olivier Boscagli",
+      "Pascal Groß",
+      "Chema Andrés",
+      "Diego Gómez",
+      "Jack Hinshelwood",
+      "Maxim De Cuyper",
+      "Charalampos Kostoulas"
+    ],
+    "substitutes": [
+      "Mats Wieffer",
+      "Yasin Ayari",
+      "Jaouen Hadjam",
+      "Georginio Rutter",
+      "Costinha"
+    ]
   },
   {
     "id": "2027-01-05-bournemouth",
